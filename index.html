@@ -66,8 +66,9 @@
   ul li:last-child{border-bottom:none;}
 
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px;}
+  .hero img,.ph img{width:100%;height:100%;object-fit:cover;display:block;}
   .ph{
-    aspect-ratio:1/1;
+    aspect-ratio:3/4;
     background:linear-gradient(160deg,#ece1d2,#d9c9b5);
     display:flex;align-items:center;justify-content:center;
     font-size:12px;color:#7b6a58;letter-spacing:.15em;border:1px solid var(--line);
@@ -124,7 +125,7 @@
 </header>
 
 <div class="wrap">
-  <div class="hero">作品主图 · 待替换</div>
+  <div class="hero"><img src="images/hero.jpg" alt="双狮腾起彩烟，新人站在扎了花车的车前"></div>
 
   <section>
     <h2>服务与档位</h2>
@@ -144,12 +145,12 @@
   <section>
     <h2>部分作品</h2>
     <div class="grid">
-      <div class="ph">作品图 01</div>
-      <div class="ph">作品图 02</div>
-      <div class="ph">作品图 03</div>
-      <div class="ph">作品图 04</div>
+      <div class="ph"><img src="images/01.jpg" alt="新娘穿秀禾、手持双喜抱枕坐在红床上" loading="lazy"></div>
+      <div class="ph"><img src="images/02.jpg" alt="红色喜床前，新娘与醒狮相对而坐" loading="lazy"></div>
+      <div class="ph"><img src="images/03.jpg" alt="红裙新娘倚在醒狮旁，身后是花艺与黄伞" loading="lazy"></div>
+      <div class="ph"><img src="images/04.jpg" alt="白纱新娘走过暖光走廊，裙摆扬起" loading="lazy"></div>
     </div>
-    <p class="note">这几块是占位图，把你的照片换进来就行，方法写在仓库的 README 里。</p>
+    <p class="note">照片均为本人拍摄与修片，已获新人同意用于作品展示。</p>
   </section>
 
   <section>
