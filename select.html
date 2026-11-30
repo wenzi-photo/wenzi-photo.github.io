@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>选片 · 蚊子婚礼跟拍</title>
 <meta name="description" content="婚礼选片：上传场次照片，客户逐张打 1-5 星，摄影师后台查看与导出。">
 <style>
@@ -46,13 +46,15 @@
   .card .num{position:absolute;left:8px;bottom:8px;font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);}
   .card .stars{position:absolute;right:8px;bottom:8px;font-size:12px;color:#f3d9a4;text-shadow:0 1px 3px rgba(0,0,0,.55);letter-spacing:1px;}
   .card .rate0{position:absolute;top:8px;right:8px;font-size:13px;color:#fff;background:rgba(0,0,0,.35);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;}
-  .card-rate{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:2px;padding:6px 4px;background:linear-gradient(transparent,rgba(0,0,0,.62));}
-  .card-rate button{background:none;border:none;color:#e8d9bf;font-size:15px;line-height:1;padding:2px 1px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .card-rate{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-around;align-items:center;padding:4px 2px;background:linear-gradient(transparent,rgba(0,0,0,.62));}
+  .card-rate button{background:none;border:none;color:#e8d9bf;font-size:17px;line-height:1;padding:0;width:32px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
   .card-rate button.on{color:var(--gold);}
+  .card-rate button:active{transform:scale(.88);}
   .card .num{bottom:30px;}
   .card .stars{display:none;}
 
   .dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(44,38,34,.96);color:var(--cream);}
+  .dock-inner{padding-bottom:calc(14px + env(safe-area-inset-bottom));}
   .dock-inner{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
   .dock-inner .info{flex:1;font-size:14px;}
   .dock-inner .info b{font-family:"Songti SC",serif;font-size:18px;margin-right:6px;}
@@ -610,7 +612,7 @@ function renderAlbumList(){
     var actions=document.createElement("div"); actions.className="card-actions";
     var open=mkBtn("进入管理","solid sm",function(){ openManage(a); });
     var link=mkBtn("复制客户链接","ghost sm",function(){
-      copyText(location.origin+location.pathname+"#/event/"+a.event_id);
+      copyText(location.origin+location.pathname+"?e="+encodeURIComponent(a.event_id));
     });
     var del=mkBtn("删除场次","danger sm",function(){
       if(confirm("删除该场次及其照片记录？云存储文件需另行清理。")) deleteAlbum(a);
@@ -843,6 +845,15 @@ function mkBtn(text,cls,onClick){
 }
 
 /* ======================== 路由 ======================== */
+/* 短链兼容：?e=<场次编号> → #/event/<场次编号>（微信里分享不易被截断） */
+(function(){
+  try{
+    var m=location.search.match(/[?&]e=([^&#]+)/);
+    if(m && !/^#\/?event\//.test(location.hash||"")){
+      location.hash="#/event/"+decodeURIComponent(m[1]);
+    }
+  }catch(err){}
+})();
 function route(){
   var h=location.hash.replace(/^#\/?/, "") || "";
   var m=h.match(/^event\/(.+)$/);
