@@ -1,0 +1,46 @@
+<!-- pages/gallery/gallery.wxml -->
+<view class="page">
+
+  <view class="head">
+    <view class="kicker">Portfolio</view>
+    <view class="h1 serif">作品集</view>
+    <view class="sub">每一场都不一样，这里放的是我拍过的一些瞬间。</view>
+  </view>
+
+  <scroll-view class="cats" scroll-x enable-flex show-scrollbar="{{false}}">
+    <view class="cat-row">
+      <view
+        class="cat {{activeCat===item?'on':''}}"
+        wx:for="{{cats}}"
+        wx:key="*this"
+        data-cat="{{item}}"
+        bindtap="onCat"
+      >{{item}}</view>
+    </view>
+  </scroll-view>
+
+  <view wx:if="{{loading}}" class="loading"><view class="dot"></view><text>加载作品…</text></view>
+
+  <view wx:elif="{{list.length===0}}" class="empty">
+    <view class="big">作品整理中</view>
+    <view class="sub">新的作品会陆续放到这里，先看看套餐或直接聊聊也行。</view>
+    <view class="btn ghost sm empty-btn" bindtap="goContact">聊聊档期</view>
+  </view>
+
+  <view wx:else class="grid">
+    <view class="item" wx:for="{{list}}" wx:key="work_id" data-id="{{item.work_id}}" bindtap="goWork">
+      <image wx:if="{{item.cover_url}}" class="cover" src="{{item.cover_url}}" mode="aspectFill" lazy-load />
+      <view wx:else class="cover ph">作品</view>
+      <view class="t serif">{{item.title}}</view>
+      <view class="m">
+        <text>{{item.category}}</text>
+        <text wx:if="{{item.location}}"> · {{item.location}}</text>
+        <text wx:if="{{item.count}}"> · {{item.count}} 张</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tail">
+    <view class="safe-b"></view>
+  </view>
+</view>

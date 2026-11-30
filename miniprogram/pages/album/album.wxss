@@ -1,0 +1,19 @@
+/* pages/album/album.wxss */
+.page { min-height: 100vh; background: #f7f2ea; }
+
+.head { padding: 80rpx 40rpx 40rpx; }
+.meta { margin-top: 20rpx; font-size: 23rpx; color: #a8967f; letter-spacing: 2rpx; }
+.desc { margin-top: 30rpx; font-size: 27rpx; line-height: 2; color: #4a4038; white-space: pre-wrap; }
+
+.shots { padding: 0 40rpx; }
+.shot {
+  width: 100%;
+  display: block;
+  margin-bottom: 16rpx;
+  border-radius: 4rpx;
+  background: #ece1d2;
+  min-height: 200rpx;
+}
+
+.cta { padding: 60rpx 40rpx 40rpx; text-align: center; }
+.cta-t { font-size: 32rpx; color: #2c2622; margin-bottom: 28rpx; letter-spacing: 1rpx; }

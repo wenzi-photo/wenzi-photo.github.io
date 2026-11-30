@@ -1,0 +1,49 @@
+<!-- pages/album/album.wxml -->
+<view class="page">
+
+  <view wx:if="{{loading}}" class="loading"><view class="dot"></view><text>加载中…</text></view>
+
+  <view wx:elif="{{errMsg}}" class="empty">
+    <view class="big">{{errMsg}}</view>
+    <view class="sub">回作品集看看别的吧。</view>
+  </view>
+
+  <block wx:else>
+    <view class="head">
+      <view class="kicker">{{work.category || 'Selected Work'}}</view>
+      <view class="h1 serif">{{work.title}}</view>
+      <view class="meta">
+        <text wx:if="{{work.location}}">{{work.location}}</text>
+        <text wx:if="{{work.location && work.shoot_date}}" class="dot"> · </text>
+        <text wx:if="{{work.shoot_date}}">{{work.shoot_date}}</text>
+      </view>
+      <view wx:if="{{work.desc}}" class="desc serif">{{work.desc}}</view>
+    </view>
+
+    <view class="shots">
+      <block wx:for="{{urls}}" wx:key="index">
+        <image
+          wx:if="{{item}}"
+          class="shot"
+          src="{{item}}"
+          mode="widthFix"
+          lazy-load
+          data-url="{{item}}"
+          bindtap="onPreview"
+        />
+      </block>
+    </view>
+
+    <view wx:if="{{urls.length===0}}" class="empty">
+      <view class="big">这套还没传照片</view>
+      <view class="sub">摄影师正在整理。</view>
+    </view>
+
+    <view class="cta">
+      <view class="cta-t serif">想要一场这样的记录？</view>
+      <view class="btn solid block" bindtap="goContact">看看档期</view>
+    </view>
+
+    <view class="safe-b"></view>
+  </block>
+</view>

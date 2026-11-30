@@ -1,0 +1,54 @@
+/* pages/pricing/pricing.wxss */
+.page { min-height: 100vh; background: #f7f2ea; padding-bottom: 60rpx; }
+
+.head { padding: 80rpx 40rpx 34rpx; }
+.head .sub { margin-top: 18rpx; }
+
+.list { padding: 10rpx 40rpx 0; }
+
+.item {
+  position: relative;
+  background: #fffaf3;
+  border: 1rpx solid #e4d9ca;
+  border-radius: 10rpx;
+  padding: 44rpx 36rpx 36rpx;
+  margin-bottom: 26rpx;
+}
+.item.hot { border-color: #c9a97a; background: #fffdf8; }
+
+.tag {
+  position: absolute; top: 0; right: 0;
+  background: #7a5a3f; color: #f7f2ea;
+  font-size: 20rpx; letter-spacing: 2rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 0 10rpx 0 10rpx;
+}
+
+.row { display: flex; align-items: baseline; justify-content: space-between; }
+.name { font-size: 38rpx; color: #2c2622; letter-spacing: 2rpx; }
+.price { color: #7a5a3f; }
+.price .cur { font-size: 24rpx; margin-right: 2rpx; }
+.price .num { font-size: 50rpx; }
+.price .unit { font-size: 22rpx; color: #a8967f; margin-left: 4rpx; }
+
+.desc { margin-top: 14rpx; font-size: 25rpx; color: #7d6a58; }
+.line { height: 1rpx; background: #ece1d2; margin: 28rpx 0 22rpx; }
+.inc { display: flex; font-size: 25rpx; color: #4a4038; line-height: 2; }
+.inc .tick { color: #b3a390; margin-right: 14rpx; }
+
+.gifts { margin-top: 18rpx; }
+.gift {
+  display: inline-block;
+  font-size: 21rpx; color: #a8763f;
+  border: 1rpx solid #e8d3b4; background: #fff8ec;
+  padding: 6rpx 18rpx; border-radius: 4rpx;
+  margin: 0 12rpx 12rpx 0;
+}
+
+.book { margin-top: 34rpx; }
+
+.note {
+  margin: 40rpx 40rpx 0;
+  font-size: 22rpx; color: #a8967f; line-height: 1.9;
+  text-align: center;
+}

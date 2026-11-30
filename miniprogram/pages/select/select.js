@@ -1,5 +1,6 @@
 // pages/select/select.js
 const cloud = require('../../libs/cloud');
+const store = require('../../libs/store');
 const app = getApp();
 
 Page({
@@ -36,6 +37,24 @@ Page({
     }
     this.setData({ eventId });
     this.load(eventId);
+  },
+
+  // 从大图页返回时，把那边改过的星级同步回网格
+  onShow() {
+    const s = store.state;
+    if (!s.dirty || !s.photos.length || s.eventId !== this.data.eventId) return;
+    const starMap = {};
+    s.photos.forEach((p) => { starMap[p.code] = p.star; });
+
+    const filter = this.data.filter;
+    const photos = this.data.photos.map((p) => {
+      const star = starMap[p.code] != null ? starMap[p.code] : p.star;
+      const next = Object.assign({}, p, { star });
+      next.hide = filter === 'all' ? false : !this.matchFilter(next, filter);
+      return next;
+    });
+    s.dirty = false;
+    this.setData({ photos }, () => this.recount());
   },
 
   async load(eventId) {
@@ -83,6 +102,9 @@ Page({
       this.setData({ photos, total: photos.length, loading: false, submitted });
       this.recount();
 
+      // 给大图页共享这份数据
+      store.reset(eventId, title, threshold, photos, submitted);
+
       if (photos.length) this.fillUrls();
     } catch (e) {
       console.error('[select] 加载失败', e);
@@ -110,6 +132,8 @@ Page({
         console.warn('[select] 换签名链接失败', e);
       }
     }
+    // 换完链接后，把带 url 的版本同步给大图页
+    store.reset(this.data.eventId, this.data.title, this.data.threshold, this.data.photos, this.data.submitted);
   },
 
   recount() {
@@ -132,6 +156,7 @@ Page({
     const cur = photos[idx];
     if (!cur) return;
     const next = cur.star === star ? 0 : star; // 再点一次同星可取消
+    store.setStar(cur.code, next);
 
     // 局部更新星标（5 个格子一起刷，成本很低）
     const patch = {};
@@ -162,12 +187,12 @@ Page({
   },
 
   onPreview(e) {
-    const idx = e.currentTarget.dataset.idx;
+    const code = e.currentTarget.dataset.code;
     const photos = this.data.photos;
-    const urls = photos.map((p) => p.url).filter(Boolean);
-    const cur = photos[idx] && photos[idx].url;
-    if (!cur) return;
-    wx.previewImage({ current: cur, urls });
+    let idx = -1;
+    photos.forEach((p, i) => { if (p.code === code) idx = i; });
+    if (idx < 0 || !photos[idx].url) return;
+    wx.navigateTo({ url: '/pages/viewer/viewer?code=' + code + '&index=' + idx });
   },
 
   async onSubmit() {

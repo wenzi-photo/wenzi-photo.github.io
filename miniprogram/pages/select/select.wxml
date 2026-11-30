@@ -45,6 +45,7 @@
             mode="aspectFill"
             lazy-load
             data-idx="{{index}}"
+            data-code="{{item.code}}"
             bindtap="onPreview"
           />
           <view wx:else class="pic ph">载入中</view>

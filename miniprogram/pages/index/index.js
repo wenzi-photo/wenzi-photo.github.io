@@ -1,15 +1,90 @@
 // pages/index/index.js
+const data = require('../../libs/data');
+
 Page({
   data: {
-    eventId: ''
+    profile: data.DEFAULT_PROFILE,
+    works: [],
+    featured: null,
+    loading: true,
+    eventId: '',
+    year: new Date().getFullYear()
   },
 
-  onLoad(query) {
-    const q = query || {};
-    const eventId = q.event || q.eventId || '';
-    if (eventId) {
-      wx.redirectTo({ url: '/pages/select/select?event=' + eventId });
+  onLoad() {
+    this.loadAll();
+  },
+
+  onShow() {
+    // 从别处返回时，若套餐被改过，轻量刷新
+    if (this._loadedOnce) this.loadFeatured();
+  },
+
+  async loadAll() {
+    try {
+      const [profile, works, packages] = await Promise.all([
+        data.getProfile(),
+        data.getWorks(),
+        data.getPackages()
+      ]);
+
+      const top = works.slice(0, 4);
+      const covers = top.map((w) => w.cover).filter(Boolean);
+      let coverMap = {};
+      if (covers.length) {
+        const urls = await data.signPhotos(covers, 3600);
+        covers.forEach((p, i) => { coverMap[p] = urls[i]; });
+      }
+
+      const list = top.map((w) => ({
+        work_id: w.work_id,
+        title: w.title || '',
+        category: w.category || '',
+        location: w.location || '',
+        cover_url: coverMap[w.cover] || ''
+      }));
+
+      const featured = packages.filter((p) => p.popular)[0] || packages[0] || null;
+
+      this.setData({ profile, works: list, featured, loading: false });
+      this._loadedOnce = true;
+      wx.setNavigationBarTitle({ title: profile.brand || '蚊子 · 婚礼跟拍' });
+    } catch (e) {
+      console.error('[index] 加载失败', e);
+      this.setData({ loading: false });
     }
+  },
+
+  async loadFeatured() {
+    try {
+      const packages = await data.getPackages(true);
+      const featured = packages.filter((p) => p.popular)[0] || packages[0] || null;
+      this.setData({ featured });
+    } catch (e) { /* ignore */ }
+  },
+
+  goWorks(e) {
+    const cat = (e.currentTarget.dataset.cat) || '';
+    const app = getApp();
+    app.globalData.galleryCategory = cat;
+    wx.switchTab({ url: '/pages/gallery/gallery' });
+  },
+
+  goWork(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({ url: '/pages/album/album?id=' + id });
+  },
+
+  goPricing() {
+    wx.switchTab({ url: '/pages/pricing/pricing' });
+  },
+
+  goContact() {
+    wx.switchTab({ url: '/pages/contact/contact' });
+  },
+
+  goAbout() {
+    wx.navigateTo({ url: '/pages/about/about' });
   },
 
   onInput(e) {
@@ -26,6 +101,13 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: '蚊子婚礼跟拍 · 选片', path: '/pages/index/index' };
+    return {
+      title: this.data.profile.brand + ' · ' + this.data.profile.slogan,
+      path: '/pages/index/index'
+    };
+  },
+
+  onShareTimeline() {
+    return { title: this.data.profile.brand + ' · ' + this.data.profile.slogan };
   }
 });

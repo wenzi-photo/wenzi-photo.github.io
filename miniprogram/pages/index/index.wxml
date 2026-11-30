@@ -1,21 +1,137 @@
 <!-- pages/index/index.wxml -->
 <view class="home">
-  <view class="brand serif">蚊子 · 婚礼跟拍</view>
-  <view class="en">WENZI WEDDING</view>
 
-  <view class="card">
-    <view class="h2 serif">进入选片</view>
-    <view class="desc">粘贴摄影师给的场次编号，或直接点开收到的选片卡片。</view>
-    <input
-      class="input"
-      placeholder="例如 ev-mx3i4d9muk"
-      value="{{eventId}}"
-      bindinput="onInput"
-      confirm-type="go"
-      bindconfirm="onGo"
-    />
-    <view class="go" bindtap="onGo">开始选片</view>
+  <!-- 品牌头 -->
+  <view class="hero">
+    <view class="hero-inner">
+      <view class="brand-en en">Wen Zi Wedding</view>
+      <view class="brand serif">{{profile.brand}}</view>
+      <view class="rule"></view>
+      <view class="slogan serif">{{profile.slogan}}</view>
+      <view class="meta">
+        <text>{{profile.city}}</text>
+        <text class="dot">·</text>
+        <text>{{profile.years}} 年</text>
+        <text class="dot">·</text>
+        <text>单人跟拍</text>
+      </view>
+    </view>
   </view>
 
-  <view class="foot">照片只在云端存预览图，原图由摄影师本地按编号挑出。</view>
+  <!-- 服务 -->
+  <view class="sec">
+    <view class="sec-head">
+      <view>
+        <view class="kicker">Services</view>
+        <view class="h2 serif">拍什么</view>
+      </view>
+    </view>
+    <view class="svc-list">
+      <view class="svc" data-cat="婚礼" bindtap="goWorks">
+        <view class="svc-t serif">婚礼跟拍</view>
+        <view class="svc-d">全天在场，从早妆到散场</view>
+        <view class="svc-arrow">→</view>
+      </view>
+      <view class="svc" data-cat="写真" bindtap="goWorks">
+        <view class="svc-t serif">婚纱写真</view>
+        <view class="svc-d">两个人的样子，不用演</view>
+        <view class="svc-arrow">→</view>
+      </view>
+      <view class="svc" data-cat="领证" bindtap="goWorks">
+        <view class="svc-t serif">领证跟拍</view>
+        <view class="svc-d">半天，轻轻松松记一天</view>
+        <view class="svc-arrow">→</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 精选作品 -->
+  <view class="sec" wx:if="{{works.length}}">
+    <view class="sec-head">
+      <view>
+        <view class="kicker">Selected Works</view>
+        <view class="h2 serif">最近拍的</view>
+      </view>
+      <view class="more" bindtap="goWorks">全部作品 →</view>
+    </view>
+    <scroll-view class="work-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="work-row">
+        <view class="work-card" wx:for="{{works}}" wx:key="work_id" data-id="{{item.work_id}}" bindtap="goWork">
+          <image wx:if="{{item.cover_url}}" class="work-cover" src="{{item.cover_url}}" mode="aspectFill" lazy-load />
+          <view wx:else class="work-cover ph">作品</view>
+          <view class="work-t serif">{{item.title}}</view>
+          <view class="work-m">{{item.category}}{{item.location ? ' · ' + item.location : ''}}</view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="sec" wx:else>
+    <view class="sec-head">
+      <view>
+        <view class="kicker">Selected Works</view>
+        <view class="h2 serif">最近拍的</view>
+      </view>
+    </view>
+    <view class="work-empty" bindtap="goWorks">
+      <view class="ph-empty serif">作品整理中</view>
+      <view class="muted">摄影师的婚礼作品正在陆续上传</view>
+    </view>
+  </view>
+
+  <!-- 主推套餐 -->
+  <view class="sec" wx:if="{{featured}}">
+    <view class="sec-head">
+      <view>
+        <view class="kicker">Package</view>
+        <view class="h2 serif">主推档位</view>
+      </view>
+      <view class="more" bindtap="goPricing">全部套餐 →</view>
+    </view>
+    <view class="pkg-card" bindtap="goPricing">
+      <view class="pkg-top">
+        <view class="pkg-name serif">{{featured.name}}</view>
+        <view class="pkg-price"><text class="cur">¥</text><text class="num serif">{{featured.price}}</text><text class="unit">/ {{featured.unit}}</text></view>
+      </view>
+      <view class="pkg-desc">{{featured.desc}}</view>
+      <view class="pkg-line"></view>
+      <view class="pkg-inc" wx:for="{{featured.includes}}" wx:key="*this">
+        <text class="tick">·</text><text>{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 选片入口 -->
+  <view class="sec">
+    <view class="sec-head">
+      <view>
+        <view class="kicker">Photo Selection</view>
+        <view class="h2 serif">老客户选片</view>
+      </view>
+    </view>
+    <view class="pick card card-pad">
+      <view class="sub">粘贴摄影师给的场次编号，或者直接点开收到的选片卡片。</view>
+      <input class="pick-input" placeholder="例如 ev-mx3i4d9muk" value="{{eventId}}" bindinput="onInput" confirm-type="go" bindconfirm="onGo" />
+      <view class="btn solid block" bindtap="onGo">进入选片</view>
+      <view class="pick-note muted">照片为压缩预览图，原图由摄影师按你的选片结果挑出。</view>
+    </view>
+  </view>
+
+  <!-- 关于 -->
+  <view class="sec about-row" bindtap="goAbout">
+    <view class="about-l">
+      <view class="kicker">About</view>
+      <view class="h3 serif">关于我</view>
+    </view>
+    <view class="about-r">→</view>
+  </view>
+
+  <!-- 底部 -->
+  <view class="foot">
+    <view class="foot-btn" bindtap="goContact">预约档期</view>
+    <view class="foot-meta">{{profile.city}} · {{profile.brand_en}}</view>
+    <view class="foot-note">{{profile.notice}}</view>
+    <view class="safe-b"></view>
+  </view>
+
 </view>

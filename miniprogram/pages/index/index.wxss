@@ -1,74 +1,88 @@
 /* pages/index/index.wxss */
-.home {
-  min-height: 100vh;
+.home { min-height: 100vh; background: #f7f2ea; }
+
+/* ---------- 品牌头 ---------- */
+.hero { padding: 120rpx 40rpx 40rpx; }
+.brand-en { font-size: 20rpx; color: #a8967f; letter-spacing: 8rpx; margin-bottom: 26rpx; }
+.brand { font-size: 58rpx; line-height: 1.3; letter-spacing: 3rpx; color: #2c2622; }
+.rule { width: 56rpx; height: 2rpx; background: #7a5a3f; margin: 34rpx 0; }
+.slogan { font-size: 30rpx; line-height: 1.95; color: #4a4038; letter-spacing: 1rpx; }
+.meta { margin-top: 32rpx; font-size: 23rpx; color: #a8967f; letter-spacing: 2rpx; }
+.meta .dot { margin: 0 12rpx; }
+
+/* ---------- 服务 ---------- */
+.svc-list { border-top: 1rpx solid #e4d9ca; }
+.svc {
+  position: relative;
+  padding: 34rpx 60rpx 34rpx 0;
+  border-bottom: 1rpx solid #e4d9ca;
+}
+.svc-t { font-size: 34rpx; color: #2c2622; letter-spacing: 1rpx; }
+.svc-d { font-size: 24rpx; color: #8b7c6c; margin-top: 8rpx; }
+.svc-arrow {
+  position: absolute; right: 6rpx; top: 50%; transform: translateY(-50%);
+  font-size: 28rpx; color: #b3a390;
+}
+
+/* ---------- 作品横滑 ---------- */
+.work-scroll { width: 100%; }
+.work-row { display: flex; padding-right: 40rpx; }
+.work-card { width: 320rpx; margin-right: 24rpx; flex-shrink: 0; }
+.work-cover { width: 320rpx; height: 426rpx; border-radius: 6rpx; background: #ece1d2; display: block; }
+.work-t { font-size: 28rpx; margin-top: 18rpx; color: #2c2622; }
+.work-m { font-size: 22rpx; color: #a8967f; margin-top: 6rpx; }
+
+.work-empty {
+  border: 1rpx solid #e4d9ca; background: #fffaf3; border-radius: 8rpx;
+  padding: 90rpx 40rpx; text-align: center;
+}
+.ph-empty { font-size: 34rpx; color: #b3a390; letter-spacing: 6rpx; margin-bottom: 14rpx; }
+
+/* ---------- 套餐卡 ---------- */
+.pkg-card {
+  background: #fffaf3; border: 1rpx solid #e4d9ca; border-radius: 8rpx;
+  padding: 40rpx 36rpx;
+}
+.pkg-top { display: flex; align-items: baseline; justify-content: space-between; }
+.pkg-name { font-size: 36rpx; color: #2c2622; letter-spacing: 2rpx; }
+.pkg-price { color: #7a5a3f; }
+.pkg-price .cur { font-size: 24rpx; margin-right: 4rpx; }
+.pkg-price .num { font-size: 46rpx; }
+.pkg-price .unit { font-size: 22rpx; color: #a8967f; margin-left: 6rpx; }
+.pkg-desc { font-size: 25rpx; color: #7d6a58; margin-top: 14rpx; }
+.pkg-line { height: 1rpx; background: #ece1d2; margin: 28rpx 0 24rpx; }
+.pkg-inc { font-size: 25rpx; color: #4a4038; line-height: 2.1; display: flex; }
+.pkg-inc .tick { color: #b3a390; margin-right: 14rpx; }
+
+/* ---------- 选片入口 ---------- */
+.pick { margin-top: 4rpx; }
+.pick-input {
+  margin: 24rpx 0;
+  height: 92rpx;
+  padding: 0 26rpx;
   background: #f7f2ea;
-  padding: 140rpx 48rpx 60rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.brand {
-  font-size: 40rpx;
-  letter-spacing: 4rpx;
+  border: 1rpx solid #e4d9ca;
+  border-radius: 6rpx;
+  font-size: 27rpx;
   color: #2c2622;
 }
+.pick-note { margin-top: 22rpx; text-align: center; }
 
-.en {
-  margin-top: 12rpx;
-  font-size: 20rpx;
-  letter-spacing: 10rpx;
-  color: #7a5a3f;
+/* ---------- 关于 ---------- */
+.about-row {
+  margin-top: 40rpx;
+  padding-top: 40rpx; padding-bottom: 40rpx;
+  border-top: 1rpx solid #e4d9ca;
+  display: flex; align-items: center; justify-content: space-between;
 }
+.about-r { color: #b3a390; font-size: 28rpx; }
 
-.card {
-  width: 100%;
-  margin-top: 90rpx;
-  padding: 48rpx 36rpx;
-  border: 1rpx solid #ded3c4;
-  border-radius: 16rpx;
-  background: #fffaf3;
+/* ---------- 底部 ---------- */
+.foot { padding: 70rpx 40rpx 60rpx; text-align: center; }
+.foot-btn {
+  display: inline-flex; padding: 24rpx 76rpx;
+  border: 1rpx solid #7a5a3f; color: #7a5a3f;
+  font-size: 27rpx; letter-spacing: 4rpx; border-radius: 6rpx;
 }
-
-.h2 {
-  font-size: 34rpx;
-  color: #2c2622;
-  text-align: center;
-}
-
-.desc {
-  margin-top: 18rpx;
-  font-size: 24rpx;
-  color: #8b7c6c;
-  text-align: center;
-  line-height: 1.8;
-}
-
-.input {
-  margin-top: 36rpx;
-  padding: 24rpx 26rpx;
-  border: 1rpx solid #ded3c4;
-  border-radius: 8rpx;
-  background: #fff;
-  font-size: 28rpx;
-}
-
-.go {
-  margin-top: 30rpx;
-  padding: 26rpx;
-  text-align: center;
-  background: #7a5a3f;
-  color: #f7f2ea;
-  font-size: 28rpx;
-  letter-spacing: 4rpx;
-  border-radius: 8rpx;
-}
-
-.foot {
-  margin-top: auto;
-  padding-top: 80rpx;
-  font-size: 21rpx;
-  color: #a2937f;
-  text-align: center;
-  line-height: 1.8;
-}
+.foot-meta { margin-top: 44rpx; font-size: 21rpx; color: #b3a390; letter-spacing: 3rpx; }
+.foot-note { margin-top: 12rpx; font-size: 21rpx; color: #b3a390; }

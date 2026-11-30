@@ -1,4 +1,7 @@
 {
-  "navigationBarTitleText": "蚊子婚礼跟拍",
-  "usingComponents": {}
+  "navigationBarTitleText": "蚊子 · 婚礼跟拍",
+  "navigationStyle": "default",
+  "backgroundColor": "#f7f2ea",
+  "backgroundColorTop": "#f7f2ea",
+  "backgroundColorBottom": "#f7f2ea"
 }

@@ -1,0 +1,73 @@
+<!-- pages/contact/contact.wxml -->
+<view class="page">
+
+  <view class="head">
+    <view class="kicker">Booking</view>
+    <view class="h1 serif">聊聊你的婚礼</view>
+    <view class="sub">留下婚期和联系方式，我会在当天回你。急着定的话，直接加微信更快。</view>
+  </view>
+
+  <!-- 微信号 -->
+  <view class="wx-card" bindtap="copyWechat">
+    <view class="wx-l">
+      <view class="wx-k">微信</view>
+      <view class="wx-v serif">{{profile.wechat}}</view>
+    </view>
+    <view class="wx-copy">复制</view>
+  </view>
+
+  <block wx:if="{{done}}">
+    <view class="done card card-pad">
+      <view class="done-t serif">收到了</view>
+      <view class="sub">我会尽快联系你。如果着急，也可以直接加微信 {{profile.wechat}}。</view>
+      <view class="btn ghost block" bindtap="resetForm">再约一场</view>
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="form">
+      <view class="field">
+        <view class="label">怎么称呼你</view>
+        <input class="input" placeholder="例如 小陈" value="{{form.name}}" data-field="name" bindinput="onInput" />
+      </view>
+
+      <view class="field">
+        <view class="label">微信 / 手机</view>
+        <input class="input" placeholder="方便联系上你的方式" value="{{form.contact}}" data-field="contact" bindinput="onInput" />
+      </view>
+
+      <view class="field">
+        <view class="label">婚期</view>
+        <picker mode="date" value="{{form.date}}" bindchange="onDate" start="2026-01-01" end="2030-12-31">
+          <view class="input picker {{form.date?'':'ph-text'}}">{{form.date || '还没定也可以先聊'}}</view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <view class="label">意向档位</view>
+        <picker mode="selector" range="{{pkgNames}}" value="{{form.pkgIndex}}" bindchange="onPkg">
+          <view class="input picker">{{pkgNames[form.pkgIndex] || '待定'}}</view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <view class="label">想说的话</view>
+        <textarea
+          class="textarea"
+          placeholder="婚礼在哪办、大概多少人、有没有特别想拍到的画面"
+          value="{{form.message}}"
+          data-field="message"
+          bindinput="onInput"
+          maxlength="300"
+        />
+      </view>
+
+      <view class="btn solid block submit {{submitting?'disabled':''}}" bindtap="submit">
+        {{submitting ? '提交中…' : '提交预约'}}
+      </view>
+      <view class="form-note">{{profile.notice}}</view>
+    </view>
+  </block>
+
+  <view class="safe-b"></view>
+</view>

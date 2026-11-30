@@ -1,14 +1,32 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/select/select"
+    "pages/gallery/gallery",
+    "pages/album/album",
+    "pages/pricing/pricing",
+    "pages/contact/contact",
+    "pages/about/about",
+    "pages/select/select",
+    "pages/viewer/viewer"
   ],
   "window": {
-    "navigationBarTitleText": "蚊子婚礼跟拍",
+    "navigationBarTitleText": "蚊子 · 婚礼跟拍",
     "navigationBarBackgroundColor": "#f7f2ea",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#f7f2ea",
     "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8b7c6c",
+    "selectedColor": "#7a5a3f",
+    "backgroundColor": "#fffaf3",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/index/index", "text": "首页" },
+      { "pagePath": "pages/gallery/gallery", "text": "作品" },
+      { "pagePath": "pages/pricing/pricing", "text": "套餐" },
+      { "pagePath": "pages/contact/contact", "text": "预约" }
+    ]
   },
   "style": "v2",
   "sitemapLocation": "sitemap.json",

@@ -1,0 +1,39 @@
+<!-- pages/about/about.wxml -->
+<view class="page">
+
+  <view class="head">
+    <view class="kicker">About</view>
+    <view class="h1 serif">{{profile.brand}}</view>
+    <view class="meta">{{profile.city}} · {{profile.years}} 年 · 单人跟拍</view>
+  </view>
+
+  <view class="body wrap">
+    <view class="intro serif">{{profile.intro}}</view>
+
+    <view class="block">
+      <view class="b-title serif">拍这些</view>
+      <view class="tags">
+        <view class="tag" wx:for="{{profile.services}}" wx:key="*this">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="block">
+      <view class="b-title serif">怎么拍</view>
+      <view class="step" wx:for="{{profile.process}}" wx:key="t">
+        <view class="step-t serif">{{item.t}}</view>
+        <view class="step-d">{{item.d}}</view>
+      </view>
+    </view>
+
+    <view class="block">
+      <view class="b-title serif">用什么拍</view>
+      <view class="eq" wx:for="{{profile.equipment}}" wx:key="*this">{{item}}</view>
+    </view>
+
+    <view class="cta">
+      <view class="btn solid block" bindtap="goContact">聊聊你的婚礼</view>
+    </view>
+  </view>
+
+  <view class="safe-b"></view>
+</view>
