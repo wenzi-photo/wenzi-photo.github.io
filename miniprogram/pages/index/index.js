@@ -103,8 +103,9 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: this.data.profile.brand + ' · ' + this.data.profile.slogan,
-      path: '/pages/index/index'
+      title: '蚊子 · 婚礼跟拍｜¥2180 单机全程',
+      path: '/pages/index/index',
+      imageUrl: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg'
     };
   },
 

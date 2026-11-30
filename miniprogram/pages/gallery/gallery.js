@@ -88,6 +88,10 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: '作品集 · 蚊子婚礼跟拍', path: '/pages/gallery/gallery' };
+    return {
+      title: '婚礼客片 · 蚊子婚礼跟拍',
+      path: '/pages/gallery/gallery',
+      imageUrl: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg'
+    };
   }
 });
