@@ -15,7 +15,7 @@
   },
   "compileType": "miniprogram",
   "libVersion": "3.0.0",
-  "appid": "wx2babf0cd3477553f",
+  "appid": "",
   "projectname": "wenzi-photo-select",
   "miniprogramRoot": "./",
   "condition": {}
