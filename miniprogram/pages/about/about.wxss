@@ -35,3 +35,9 @@
 .eq { font-size: 24rpx; color: #5a5048; line-height: 2.1; }
 
 .cta { margin: 70rpx 0 60rpx; }
+
+.ver {
+  text-align: center; padding: 60rpx 0 20rpx;
+  font-size: 18rpx; color: #c4b6a5; letter-spacing: 4rpx;
+  font-family: Georgia, serif;
+}

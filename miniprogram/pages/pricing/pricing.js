@@ -13,6 +13,11 @@ Page({
     this.load();
   },
 
+  onShow() {
+    if (this._shown) this.load(true);
+    this._shown = true;
+  },
+
   onPullDownRefresh() {
     this.load(true).then(() => wx.stopPullDownRefresh());
   },

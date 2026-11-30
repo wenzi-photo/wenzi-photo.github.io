@@ -33,6 +33,8 @@
     <view class="cta">
       <view class="btn solid block" bindtap="goContact">聊聊你的婚礼</view>
     </view>
+
+    <view class="ver" bindtap="onTapVer">WENZI WEDDING · v1.0</view>
   </view>
 
   <view class="safe-b"></view>

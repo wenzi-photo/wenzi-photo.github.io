@@ -104,6 +104,71 @@ function toProfile(site) {
   };
 }
 
+// 反向：把内置默认内容拼成设计台同构的结构，供小程序内编辑
+function buildDefaultSite() {
+  return {
+    brand: DEFAULT_PROFILE.brand,
+    brandEn: DEFAULT_PROFILE.brand_en,
+    slogan: DEFAULT_PROFILE.slogan,
+    sub: DEFAULT_PROFILE.city + ' · 单人婚礼跟拍 · 第 ' + DEFAULT_PROFILE.years + ' 年',
+    city: DEFAULT_PROFILE.city,
+    years: DEFAULT_PROFILE.years,
+    intro: DEFAULT_PROFILE.intro,
+    equipment: DEFAULT_PROFILE.equipment.slice(),
+    services: DEFAULT_PROFILE.services.slice(),
+    process: DEFAULT_PROFILE.process.map((p) => ({ t: p.t, d: p.d })),
+    wechat: DEFAULT_PROFILE.wechat,
+    phone: '',
+    packages: DEFAULT_PACKAGES.map((p) => ({
+      name: p.name,
+      price: p.price,
+      unit: p.unit,
+      desc: p.desc,
+      includes: (p.includes || []).slice(),
+      gifts: (p.gifts || []).slice(),
+      hot: !!p.popular
+    })),
+    works: DEFAULT_WORKS.map((w) => ({
+      id: w.work_id,
+      title: w.title,
+      en: w.en,
+      cat: w.category,
+      date: w.shoot_date,
+      place: w.location,
+      cover: w.cover,
+      photos: (w.photos || []).slice()
+    }))
+  };
+}
+
+// 保存：新增一个版本（READONLY 权限只允许新增本人数据）
+async function saveSite(site) {
+  const db = await cloud.getDB();
+  const res = await db.collection('photos').add({
+    event_id: 'site-content',
+    code: 'v' + Date.now(),
+    order: 0,
+    payload: site,
+    saved_at: Date.now()
+  });
+  cache.site = site;
+  cache.profile = null;
+  cache.packages = null;
+  cache.works = null;
+  cache.ts = 0;
+  return res;
+}
+
+// 上传一张封面图到云存储，返回可长期使用的访问地址
+async function uploadCover(tempPath, name) {
+  const st = await cloud.getStorage();
+  const path = 'site/covers/' + (name || Date.now()) + '.jpg';
+  const up = await st.upload(path, tempPath);
+  const fileID = (up && up.data && (up.data.path || up.data.id)) || path;
+  const map = await cloud.signedUrlMap([fileID], 86400 * 365 * 3);
+  return map[fileID] || fileID;
+}
+
 function toPackages(site) {
   if (!site || !site.packages || !site.packages.length) return null;
   return site.packages.map((p, i) => ({
@@ -303,6 +368,11 @@ async function addLead(payload) {
 module.exports = {
   DEFAULT_PROFILE,
   DEFAULT_PACKAGES,
+  DEFAULT_WORKS,
+  getSite,
+  buildDefaultSite,
+  saveSite,
+  uploadCover,
   getProfile,
   getPackages,
   getWorks,

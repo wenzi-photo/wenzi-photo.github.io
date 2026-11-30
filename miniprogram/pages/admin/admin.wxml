@@ -1,0 +1,115 @@
+<!-- pages/admin/admin.wxml -->
+<view class="page">
+
+  <view class="topbar">
+    <view class="tabs">
+      <view class="tb {{tab==='works'?'on':''}}" data-t="works" bindtap="onTab">作品</view>
+      <view class="tb {{tab==='pricing'?'on':''}}" data-t="pricing" bindtap="onTab">套餐</view>
+      <view class="tb {{tab==='brand'?'on':''}}" data-t="brand" bindtap="onTab">简介</view>
+    </view>
+  </view>
+
+  <view wx:if="{{!ready}}" class="loading"><view class="dot"></view><text>读取中…</text></view>
+
+  <block wx:elif="{{tab==='brand'}}">
+    <view class="sec">
+      <view class="lb">中文名</view>
+      <input class="in" value="{{site.brand}}" data-path="brand" bindinput="onField" />
+      <view class="lb">英文名</view>
+      <input class="in" value="{{site.brandEn}}" data-path="brandEn" bindinput="onField" />
+      <view class="lb">主标题（回车可换行）</view>
+      <textarea class="in ta" value="{{site.slogan}}" data-path="slogan" bindinput="onField" auto-height />
+      <view class="lb">副标</view>
+      <input class="in" value="{{site.sub}}" data-path="sub" bindinput="onField" />
+      <view class="lb">城市</view>
+      <input class="in" value="{{site.city}}" data-path="city" bindinput="onField" />
+      <view class="lb">从业年数</view>
+      <input class="in" value="{{site.years}}" data-path="years" bindinput="onField" />
+      <view class="lb">微信号</view>
+      <input class="in" value="{{site.wechat}}" data-path="wechat" bindinput="onField" />
+      <view class="lb">简介正文</view>
+      <textarea class="in ta tall" value="{{site.intro}}" data-path="intro" bindinput="onField" />
+    </view>
+  </block>
+
+  <block wx:elif="{{tab==='pricing'}}">
+    <view class="sec" wx:for="{{site.packages}}" wx:key="index" wx:for-item="p" wx:for-index="pi">
+      <view class="pk-head">
+        <text class="pk-name serif">{{p.name}}</text>
+        <view class="hot {{p.hot?'on':''}}" data-i="{{pi}}" bindtap="onHot">{{p.hot?'主推':'设为主推'}}</view>
+      </view>
+      <view class="lb">档位名</view>
+      <input class="in" value="{{p.name}}" data-path="packages[{{pi}}].name" bindinput="onField" />
+      <view class="lb">价格</view>
+      <input class="in" type="number" value="{{p.price}}" data-path="packages[{{pi}}].price" bindinput="onField" />
+      <view class="lb">一句话描述</view>
+      <input class="in" value="{{p.desc}}" data-path="packages[{{pi}}].desc" bindinput="onField" />
+      <view class="lb">包含项（每行一条）</view>
+      <textarea class="in ta" value="{{p.includesText}}" data-lines="{{pi}}" data-path="packages[{{pi}}].includes" bindinput="onLines" placeholder="4 小时跟拍&#10;精修 80 张" />
+      <view class="lb">赠品（每行一条）</view>
+      <textarea class="in ta" value="{{p.giftsText}}" data-path="packages[{{pi}}].gifts" bindinput="onLines" />
+    </view>
+  </block>
+
+  <block wx:else>
+    <view class="sec" wx:for="{{site.works}}" wx:key="id" wx:for-item="w" wx:for-index="wi">
+      <view class="wk-head">
+        <image class="wk-cover" src="{{w.cover}}" mode="aspectFill" />
+        <view class="wk-info">
+          <view class="serif">{{w.title || '未命名'}}</view>
+          <view class="wk-sub">{{w.photos.length}} 张 · {{w.cat}}</view>
+        </view>
+        <view class="wk-del" data-w="{{wi}}" bindtap="onDelWork">删除</view>
+      </view>
+
+      <view class="row">
+        <view class="col">
+          <view class="lb">作品名</view>
+          <input class="in" value="{{w.title}}" data-path="works[{{wi}}].title" bindinput="onField" />
+        </view>
+        <view class="col">
+          <view class="lb">分类</view>
+          <input class="in" value="{{w.cat}}" data-path="works[{{wi}}].cat" bindinput="onField" />
+        </view>
+      </view>
+      <view class="row">
+        <view class="col">
+          <view class="lb">日期</view>
+          <input class="in" value="{{w.date}}" data-path="works[{{wi}}].date" bindinput="onField" />
+        </view>
+        <view class="col">
+          <view class="lb">地点</view>
+          <input class="in" value="{{w.place}}" data-path="works[{{wi}}].place" bindinput="onField" />
+        </view>
+      </view>
+
+      <view class="lb">点图换封面 · 长按删图</view>
+      <scroll-view class="thumbs" scroll-x enable-flex show-scrollbar="{{false}}">
+        <view class="th-row">
+          <view class="th-wrap" wx:for="{{w.photos}}" wx:key="*this" wx:for-item="u" wx:for-index="pi">
+            <image
+              class="th {{w.cover===u?'on':''}}"
+              src="{{u}}"
+              mode="aspectFill"
+              data-w="{{wi}}"
+              data-url="{{u}}"
+              bindtap="onPickCover"
+              bindlongpress="onRemovePhoto"
+              data-p="{{pi}}"
+            />
+            <view wx:if="{{w.cover===u}}" class="th-tag">封面</view>
+          </view>
+          <view class="th-add" data-w="{{wi}}" bindtap="onAddPhoto">+</view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="add-work" bindtap="onAddWork">+ 新增一组作品</view>
+  </block>
+
+  <view class="gap"></view>
+
+  <view class="bar">
+    <view class="btn solid block" bindtap="onSave">{{saving?'保存中…':'保存并同步'}}</view>
+  </view>
+</view>

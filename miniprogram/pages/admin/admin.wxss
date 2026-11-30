@@ -1,0 +1,82 @@
+/* pages/admin/admin.wxss */
+.page { min-height: 100vh; background: #f7f2ea; padding-bottom: 160rpx; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 9;
+  background: rgba(247,242,234,.96);
+  border-bottom: 1rpx solid #e8ddcf;
+  padding: 16rpx 24rpx;
+}
+.tabs { display: flex; background: #fff; border-radius: 40rpx; padding: 6rpx; }
+.tb {
+  flex: 1; text-align: center; padding: 14rpx 0; font-size: 25rpx;
+  color: #8d7b66; letter-spacing: 2rpx; border-radius: 40rpx;
+}
+.tb.on { background: #2c2622; color: #f7f2ea; }
+
+.sec {
+  margin: 24rpx; padding: 28rpx 26rpx;
+  background: #fffdfa; border: 1rpx solid #ece2d4; border-radius: 8rpx;
+}
+.lb { font-size: 22rpx; color: #a08e79; letter-spacing: 1rpx; margin: 22rpx 0 10rpx; }
+.lb:first-child { margin-top: 0; }
+
+.in {
+  width: 100%; box-sizing: border-box;
+  border: 1rpx solid #e8ddcf; background: #fff; border-radius: 4rpx;
+  padding: 16rpx 18rpx; font-size: 27rpx; color: #2c2622;
+}
+.ta { min-height: 120rpx; line-height: 1.7; }
+.tall { min-height: 380rpx; }
+
+.row { display: flex; gap: 18rpx; }
+.col { flex: 1; }
+
+/* 套餐 */
+.pk-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6rpx; }
+.pk-name { font-size: 30rpx; color: #2c2622; }
+.hot {
+  font-size: 21rpx; color: #a08e79; border: 1rpx solid #e0d3c2;
+  padding: 6rpx 16rpx; border-radius: 30rpx; letter-spacing: 1rpx;
+}
+.hot.on { background: #7a5a3f; color: #f7f2ea; border-color: #7a5a3f; }
+
+/* 作品 */
+.wk-head { display: flex; align-items: center; gap: 18rpx; margin-bottom: 8rpx; }
+.wk-cover { width: 96rpx; height: 128rpx; border-radius: 4rpx; background: #ece1d2; flex: none; }
+.wk-info { flex: 1; font-size: 28rpx; color: #2c2622; }
+.wk-sub { font-size: 21rpx; color: #a08e79; margin-top: 6rpx; }
+.wk-del { font-size: 21rpx; color: #b08d6a; padding: 8rpx 4rpx; }
+
+.thumbs { width: 100%; margin-top: 10rpx; }
+.th-row { display: flex; align-items: center; }
+.th-wrap { position: relative; flex: none; margin-right: 12rpx; }
+.th {
+  width: 120rpx; height: 160rpx; border-radius: 4rpx;
+  background: #ece1d2; border: 3rpx solid transparent; display: block;
+}
+.th.on { border-color: #7a5a3f; }
+.th-tag {
+  position: absolute; left: 0; bottom: 0; right: 0;
+  background: rgba(122,90,63,.9); color: #fff;
+  font-size: 17rpx; text-align: center; padding: 3rpx 0; letter-spacing: 1rpx;
+}
+.th-add {
+  flex: none; width: 120rpx; height: 160rpx; border-radius: 4rpx;
+  border: 1rpx dashed #d8c9b5; color: #b8a48e; font-size: 44rpx;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.add-work {
+  margin: 0 24rpx; padding: 30rpx; text-align: center;
+  border: 1rpx dashed #d8c9b5; border-radius: 8rpx;
+  font-size: 25rpx; color: #a08e79; letter-spacing: 2rpx;
+}
+
+.gap { height: 40rpx; }
+
+.bar {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  background: rgba(250,247,242,.97); border-top: 1rpx solid #e8ddcf;
+  padding: 18rpx 32rpx calc(18rpx + env(safe-area-inset-bottom));
+}
