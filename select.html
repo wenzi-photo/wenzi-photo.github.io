@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>选片 · 蚊子婚礼跟拍</title>
-<meta name="description" content="婚礼原片选片页：标星喜欢的照片，填写称呼后提交，摄影师端实时查看。">
+<meta name="description" content="婚礼选片：标星喜欢的照片提交；摄影师口令进入后台查看。">
 <style>
   :root{
     --cream:#f7f2ea; --ink:#2c2622; --brown:#7a5a3f;
-    --line:#ded3c4; --bg-card:#fffaf3;
+    --line:#ded3c4; --bg-card:#fffaf3; --green:#5c7a5a;
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   body{
@@ -18,53 +18,42 @@
   }
   .wrap{max-width:920px;margin:0 auto;padding:0 20px;}
 
-  header.top{
-    position:sticky;top:0;z-index:20;background:rgba(247,242,234,.94);
-    backdrop-filter:blur(6px);border-bottom:1px solid var(--line);
-  }
-  .top-inner{max-width:920px;margin:0 auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  /* 顶栏 */
+  header.top{position:sticky;top:0;z-index:20;background:rgba(247,242,234,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);}
+  .top-inner{max-width:920px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
   .brand{font-family:"Songti SC","STSong",serif;font-size:16px;letter-spacing:.08em;}
   .brand small{display:block;font-size:11px;color:var(--brown);letter-spacing:.2em;}
+  .nav{display:flex;gap:8px;}
+  .nav a{font-size:13px;color:#7d6a58;text-decoration:none;padding:6px 12px;border:1px solid var(--line);border-radius:6px;}
+  .nav a.active{color:var(--brown);border-color:var(--brown);}
   .count-pill{border:1px solid var(--brown);color:var(--brown);border-radius:999px;padding:6px 16px;font-size:14px;white-space:nowrap;}
 
-  .intro{padding:44px 0 24px;text-align:center;}
-  .intro .kicker{font-size:12px;letter-spacing:.3em;color:var(--brown);text-transform:uppercase;margin-bottom:16px;}
-  .intro h1{font-family:"Songti SC","STSong",serif;font-size:28px;font-weight:600;letter-spacing:.04em;}
-  .intro p{margin-top:14px;color:#5a5048;font-size:14px;}
-  .intro .deadline{margin-top:10px;font-size:13px;color:#8b7c6c;}
+  /* 选片视图 */
+  .intro{padding:40px 0 22px;text-align:center;}
+  .intro .kicker{font-size:12px;letter-spacing:.3em;color:var(--brown);text-transform:uppercase;margin-bottom:14px;}
+  .intro h1{font-family:"Songti SC","STSong",serif;font-size:26px;font-weight:600;letter-spacing:.04em;}
+  .intro p{margin-top:12px;color:#5a5048;font-size:14px;}
+  .intro .deadline{margin-top:8px;font-size:13px;color:#8b7c6c;}
 
-  /* 表单 */
-  .form{border:1px solid var(--line);background:var(--bg-card);padding:20px;margin:8px 0 22px;}
-  .form label{display:block;font-size:13px;color:#7d6a58;margin:12px 0 6px;letter-spacing:.05em;}
-  .form label:first-child{margin-top:0;}
-  .form input,.form textarea{
-    width:100%;border:1px solid var(--line);background:#fff; padding:10px 12px;
-    font-family:inherit;font-size:14px;color:var(--ink);border-radius:4px;
-  }
-  .form textarea{resize:vertical;min-height:64px;}
-  .form .hint{font-size:12px;color:#8b7c6c;margin-top:6px;}
-
-  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:8px 0 20px;}
-  .toolbar .tip{font-size:13px;color:#8b7c6c;flex:1;min-width:160px;}
-  .btn{
-    border:1px solid var(--brown);background:transparent;color:var(--brown);
-    padding:9px 18px;font-size:13px;letter-spacing:.08em;cursor:pointer;font-family:inherit;
-  }
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 18px;}
+  .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;}
+  .seg button{border:none;background:transparent;padding:8px 16px;font-size:13px;cursor:pointer;font-family:inherit;color:#7d6a58;}
+  .seg button.active{background:var(--brown);color:var(--cream);}
+  .toolbar .tip{font-size:13px;color:#8b7c6c;margin-left:auto;}
+  .btn{border:1px solid var(--brown);background:transparent;color:var(--brown);padding:9px 18px;font-size:13px;letter-spacing:.08em;cursor:pointer;font-family:inherit;border-radius:6px;}
   .btn.solid{background:var(--brown);color:var(--cream);}
   .btn.ghost{border-color:var(--line);color:#7d6a58;}
+  .btn.sm{padding:6px 12px;font-size:12px;}
+  .btn.danger{border-color:#b06a5a;color:#b06a5a;}
   .btn:disabled{opacity:.5;cursor:not-allowed;}
 
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-bottom:120px;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px 20px 120px;}
   @media (max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:10px;}}
-  .card{position:relative;aspect-ratio:3/4;cursor:pointer;border:1px solid var(--line);background:#ece1d2;overflow:hidden;background-size:cover;background-position:center;}
+  .card{position:relative;aspect-ratio:3/4;cursor:pointer;border:1px solid var(--line);background:#ece1d2;overflow:hidden;background-size:cover;background-position:center;border-radius:4px;}
   .card img{width:100%;height:100%;object-fit:cover;display:block;}
   .card .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#7b6a58;letter-spacing:.15em;}
   .card .num{position:absolute;left:8px;bottom:8px;font-size:12px;letter-spacing:.08em;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);}
-  .card .star{
-    position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;
-    background:rgba(255,255,255,.9);color:#b9a894;display:flex;align-items:center;justify-content:center;
-    font-size:17px;transition:all .18s ease;
-  }
+  .card .star{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);color:#b9a894;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all .18s ease;}
   .card.selected{outline:2px solid var(--brown);outline-offset:-2px;}
   .card.selected .star{background:var(--brown);color:#f3d9a4;}
 
@@ -75,17 +64,43 @@
   .dock .btn{border-color:var(--cream);color:var(--cream);}
   .dock .btn.solid{background:var(--cream);color:var(--ink);}
 
-  .lightbox{position:fixed;inset:0;z-index:50;background:rgba(20,16,13,.94);display:none;align-items:center;justify-content:center;padding:20px;}
-  .lightbox.open{display:flex;}
-  .lightbox img{max-width:100%;max-height:86vh;object-fit:contain;}
-  .lightbox .lb-ph{width:min(90vw,520px);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;color:#cfc0ad;font-size:14px;letter-spacing:.2em;border:1px solid #3a322b;background:linear-gradient(160deg,#3a322b,#241e1a);}
-  .lb-bar{position:absolute;left:0;right:0;bottom:0;padding:16px 20px;display:flex;align-items:center;justify-content:center;gap:16px;color:var(--cream);font-size:14px;}
-  .lb-close{position:absolute;top:16px;right:20px;background:none;border:none;color:#fff;font-size:26px;cursor:pointer;}
-
-  .success{display:none;max-width:520px;margin:40px auto;padding:40px 24px;text-align:center;border:1px solid var(--line);background:var(--bg-card);}
-  .success.show{display:block;}
+  .success{max-width:520px;margin:40px auto;padding:40px 24px;text-align:center;border:1px solid var(--line);background:var(--bg-card);border-radius:8px;}
   .success .big{font-family:"Songti SC",serif;font-size:24px;color:var(--brown);margin-bottom:12px;}
   .success p{font-size:14px;color:#5a5048;}
+
+  /* 灯箱 */
+  .lightbox{position:fixed;inset:0;z-index:50;background:rgba(20,16,13,.94);display:none;align-items:center;justify-content:center;padding:20px;}
+  .lightbox.open{display:flex;}
+  .lightbox img{max-width:100%;max-height:80vh;object-fit:contain;}
+  .lightbox .lb-ph{width:min(90vw,520px);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;color:#cfc0ad;font-size:14px;letter-spacing:.2em;border:1px solid #3a322b;background:linear-gradient(160deg,#3a322b,#241e1a);}
+  .lb-bar{position:absolute;left:0;right:0;bottom:0;padding:16px 20px;display:flex;align-items:center;justify-content:center;gap:16px;color:var(--cream);font-size:14px;flex-wrap:wrap;}
+  .lb-close{position:absolute;top:16px;right:20px;background:none;border:none;color:#fff;font-size:26px;cursor:pointer;}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:none;border:none;color:#fff;font-size:30px;cursor:pointer;padding:10px;}
+  .lb-prev{left:8px;} .lb-next{right:8px;}
+
+  /* 后台视图 */
+  #view-admin{display:none;}
+  #gate{min-height:60vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .gate-box{width:100%;max-width:360px;border:1px solid var(--line);background:var(--bg-card);padding:32px 26px;text-align:center;border-radius:8px;}
+  .gate-box h1{font-family:"Songti SC",serif;font-size:22px;margin-bottom:6px;}
+  .gate-box p{font-size:13px;color:#8b7c6c;margin-bottom:18px;}
+  .gate-box input{width:100%;border:1px solid var(--line);background:#fff;padding:11px 12px;font-family:inherit;font-size:14px;border-radius:4px;margin-bottom:14px;}
+  .stats{padding:24px 0 8px;font-size:14px;color:#5a5048;}
+  .stats b{font-family:"Songti SC",serif;color:var(--brown);font-size:18px;margin:0 4px;}
+  .list{display:grid;gap:16px;padding:16px 0 60px;}
+  .card-admin{border:1px solid var(--line);background:var(--bg-card);padding:20px;border-radius:8px;}
+  .card-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;}
+  .card-head h2{font-family:"Songti SC",serif;font-size:17px;font-weight:600;}
+  .meta{font-size:12px;color:#8b7c6c;margin-top:4px;}
+  .badge{font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap;}
+  .badge.pending{background:#f0e4d2;color:var(--brown);}
+  .badge.done{background:#e3ece2;color:var(--green);}
+  .pick-count{font-size:14px;margin:12px 0 6px;}
+  .pick-count b{color:var(--brown);}
+  .picks{font-size:13px;color:#4a423b;word-break:break-all;border:1px dashed var(--line);padding:10px 12px;background:#fff;border-radius:4px;}
+  .card-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+  .empty{text-align:center;color:#8b7c6c;padding:60px 0;font-size:14px;}
+  .err{color:#b06a5a;font-size:13px;margin-top:8px;}
 
   .toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--cream);padding:10px 20px;border-radius:6px;font-size:13px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center;}
   .toast.show{opacity:1;}
@@ -97,43 +112,41 @@
 <header class="top">
   <div class="top-inner">
     <div class="brand"><span>蚊子 · 婚礼跟拍</span><small>WENZI WEDDING</small></div>
-    <div class="count-pill"><span id="pillCount">已选 0 张</span></div>
+    <nav class="nav">
+      <a id="navSelect" href="#/select"><span>选片</span></a>
+      <a id="navAdmin" href="#/admin"><span>后台</span></a>
+    </nav>
   </div>
 </header>
 
-<div class="wrap">
+<!-- ============ 选片视图 ============ -->
+<main id="view-select">
   <section class="intro">
     <div class="kicker">Photo Selection</div>
     <h1><span id="eventTitle"></span></h1>
-    <p><span>点开照片放大查看，点右上角星星标上喜欢的片子，选好后提交给摄影师。</span></p>
+    <p><span>点开照片放大查看，点右上角星星标上喜欢的片子，选好提交给摄影师。</span></p>
     <p class="deadline"><span id="deadlineText"></span></p>
   </section>
 
-  <!-- 提交成功后显示 -->
-  <section class="success" id="successBox">
+  <section class="success" id="successBox" style="display:none;">
     <div class="big"><span>选片已提交</span></div>
     <p id="successText"></p>
   </section>
 
-  <div id="mainArea">
-    <section class="form">
-      <label for="clientName"><span>怎么称呼你（选填）</span></label>
-      <input id="clientName" type="text" placeholder="如：新娘陈小姐">
-      <label for="clientNote"><span>想说的话（选填）</span></label>
-      <textarea id="clientNote" placeholder="如：迎宾那张想再亮一点 / 某张想留着做相框"></textarea>
-      <p class="hint"><span>称呼和留言会随选片清单一起发给摄影师。</span></p>
-    </section>
-
+  <div id="selectMain">
     <div class="toolbar">
-      <span class="tip"><span>勾选会自动保存在本手机浏览器，清缓存前都还在。</span></span>
-      <button class="btn ghost" id="clearBtn"><span>清空重选</span></button>
+      <div class="seg">
+        <button id="tabAll" class="active"><span>全部</span></button>
+        <button id="tabPicked"><span>已选</span></button>
+      </div>
+      <button class="btn ghost sm" id="clearBtn"><span>清空重选</span></button>
+      <span class="tip"><span>勾选自动保存在本手机浏览器</span></span>
     </div>
-
     <div class="grid" id="grid"></div>
   </div>
-</div>
+</main>
 
-<div class="dock">
+<div class="dock" id="dock">
   <div class="dock-inner">
     <div class="info"><b id="dockCount">0</b><span>张已选</span></div>
     <button class="btn" id="copyBtn"><span>复制清单（备用）</span></button>
@@ -141,8 +154,35 @@
   </div>
 </div>
 
+<!-- ============ 后台视图 ============ -->
+<main id="view-admin">
+  <div id="gate">
+    <div class="gate-box">
+      <h1><span>选片后台</span></h1>
+      <p><span>摄影师专属，请输入口令进入</span></p>
+      <input type="password" id="pwd" placeholder="口令">
+      <button class="btn solid" id="enterBtn" style="width:100%"><span>进入</span></button>
+    </div>
+  </div>
+
+  <div id="adminPanel" style="display:none;">
+    <div class="wrap">
+      <div class="stats"><span>共</span><b id="total">0</b><span>份选片 · 编号即电脑源文件主名</span></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin:10px 0;">
+        <button class="btn ghost sm" id="refreshBtn"><span>刷新</span></button>
+        <button class="btn ghost sm" id="exportAllBtn"><span>导出全部 CSV</span></button>
+        <button class="btn ghost sm" id="logoutBtn"><span>退出</span></button>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+  </div>
+</main>
+
+<!-- 灯箱 -->
 <div class="lightbox" id="lightbox">
   <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="上一张">‹</button>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="下一张">›</button>
   <div id="lbBody"></div>
   <div class="lb-bar">
     <span id="lbNum"></span>
@@ -153,40 +193,69 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://static.cloudbase.net/cloudbase-js-sdk/3.0.1/cloudbase.full.js"></script>
-<script src="config.js"></script>
 <script>
-/* ===== 图片清单：id 即相机源文件编号（与电脑源文件主名一致）；src 留空显示占位 ===== */
+/* ======================== 配置（开通云开发后填这里） ======================== */
+var CONFIG = {
+  env: "your-env-id",
+  accessKey: "your-publishable-key",
+  collection: "selections",
+  adminPassword: "8888",
+  event: {
+    id: "li-chen-2026",
+    title: "李先生 & 陈小姐 · 婚礼原片",
+    deadline: "2026 年 12 月 7 日"
+  }
+};
+
+/* 图片清单：id 即相机源文件编号；src 留空显示占位 */
 var PHOTOS = [
   { id:"DSC_0001", src:"images/01.jpg" },
   { id:"DSC_0002", src:"images/02.jpg" },
   { id:"DSC_0003", src:"images/03.jpg" },
   { id:"DSC_0004", src:"images/04.jpg" },
   { id:"DSC_0005", src:"images/hero.jpg" },
-  { id:"DSC_0006", src:"" },
-  { id:"DSC_0007", src:"" },
-  { id:"DSC_0008", src:"" },
-  { id:"DSC_0009", src:"" },
-  { id:"DSC_0010", src:"" },
-  { id:"DSC_0011", src:"" },
-  { id:"DSC_0012", src:"" },
-  { id:"DSC_0013", src:"" },
-  { id:"DSC_0014", src:"" },
-  { id:"DSC_0015", src:"" },
-  { id:"DSC_0016", src:"" },
-  { id:"DSC_0017", src:"" },
-  { id:"DSC_0018", src:"" },
-  { id:"DSC_0019", src:"" },
-  { id:"DSC_0020", src:"" },
-  { id:"DSC_0021", src:"" },
-  { id:"DSC_0022", src:"" },
-  { id:"DSC_0023", src:"" },
+  { id:"DSC_0006", src:"" }, { id:"DSC_0007", src:"" }, { id:"DSC_0008", src:"" },
+  { id:"DSC_0009", src:"" }, { id:"DSC_0010", src:"" }, { id:"DSC_0011", src:"" },
+  { id:"DSC_0012", src:"" }, { id:"DSC_0013", src:"" }, { id:"DSC_0014", src:"" },
+  { id:"DSC_0015", src:"" }, { id:"DSC_0016", src:"" }, { id:"DSC_0017", src:"" },
+  { id:"DSC_0018", src:"" }, { id:"DSC_0019", src:"" }, { id:"DSC_0020", src:"" },
+  { id:"DSC_0021", src:"" }, { id:"DSC_0022", src:"" }, { id:"DSC_0023", src:"" },
   { id:"DSC_0024", src:"" }
 ];
 
+/* ======================== 云端初始化（单例） ======================== */
+var _app=null, _db=null, _ready=null;
+async function getDB(){
+  if(_db) return _db;
+  if(_ready) return _ready;
+  _ready = (async function(){
+    if(typeof cloudbase === "undefined") throw new Error("SDK 未加载");
+    _app = cloudbase.init({ env: CONFIG.env, accessKey: CONFIG.accessKey });
+    try{
+      var auth = _app.auth();
+      if(auth && auth.anonymousAuthProvider) await auth.anonymousAuthProvider().signIn();
+      else if(auth && auth.signInAnonymously) await auth.signInAnonymously();
+    }catch(e){ console.warn("匿名登录跳过：", e); }
+    _db = _app.database();
+    return _db;
+  })();
+  return _ready;
+}
+
+function fmtTime(ts){
+  if(!ts) return "";
+  var d = new Date(ts);
+  if(isNaN(d.getTime())) return String(ts);
+  function p(n){ return n<10?"0"+n:""+n; }
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+
+/* ======================== 选片状态 ======================== */
 var STORE_KEY = "wenzi-select-" + CONFIG.event.id;
 var DONE_KEY = "wenzi-done-" + CONFIG.event.id;
 var selected = load();
 var submitted = localStorage.getItem(DONE_KEY) === "1";
+var filterPicked = false;
 
 function load(){
   try{ return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
@@ -197,18 +266,26 @@ function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(selected)); }
 var grid = document.getElementById("grid");
 
 function gradient(i){
-  var tones = [
-    "linear-gradient(160deg,#ece1d2,#d9c9b5)",
-    "linear-gradient(160deg,#e6d4c2,#cbb39a)",
-    "linear-gradient(160deg,#efe6d8,#d8cdb8)",
-    "linear-gradient(160deg,#e2d3c0,#c9b39c)"
-  ];
-  return tones[i % tones.length];
+  var t = ["linear-gradient(160deg,#ece1d2,#d9c9b5)","linear-gradient(160deg,#e6d4c2,#cbb39a)","linear-gradient(160deg,#efe6d8,#d8cdb8)","linear-gradient(160deg,#e2d3c0,#c9b39c)"];
+  return t[i % t.length];
+}
+
+function visiblePhotos(){
+  if(!filterPicked) return PHOTOS;
+  return PHOTOS.filter(function(p){ return selected.indexOf(p.id) > -1; });
 }
 
 function render(){
   grid.innerHTML = "";
-  PHOTOS.forEach(function(p, i){
+  var list = visiblePhotos();
+  if(list.length === 0){
+    var empty = document.createElement("div");
+    empty.style.cssText = "grid-column:1/-1;text-align:center;color:#8b7c6c;padding:40px 0;";
+    empty.textContent = filterPicked ? "还没有标星的照片" : "暂无照片";
+    grid.appendChild(empty);
+  }
+  list.forEach(function(p){
+    var i = PHOTOS.indexOf(p);
     var card = document.createElement("div");
     card.className = "card" + (selected.indexOf(p.id) > -1 ? " selected" : "");
     card.style.background = gradient(i);
@@ -238,28 +315,22 @@ function toggle(id){
   var idx = selected.indexOf(id);
   if(idx > -1){ selected.splice(idx,1); } else { selected.push(id); }
   save();
-  var card = grid.querySelector('[data-id="' + id + '"]');
-  if(card){ card.classList.toggle("selected", selected.indexOf(id) > -1); }
-  updateCount();
+  render();
 }
 
 function updateCount(){
   var n = selected.length;
-  document.getElementById("pillCount").textContent = "已选 " + n + " 张";
   document.getElementById("dockCount").textContent = n;
+  document.getElementById("tabPicked").innerHTML = "<span>已选 " + n + "</span>";
 }
 
-/* ===== 灯箱 ===== */
+/* ======================== 灯箱 ======================== */
 var lightbox = document.getElementById("lightbox");
 var lbBody = document.getElementById("lbBody");
 var lbNum = document.getElementById("lbNum");
 var current = 0;
 
-function openLightbox(i){
-  current = i; showLightbox();
-  lightbox.classList.add("open");
-  document.body.style.overflow = "hidden";
-}
+function openLightbox(i){ current = i; showLightbox(); lightbox.classList.add("open"); document.body.style.overflow="hidden"; }
 function showLightbox(){
   var p = PHOTOS[current];
   lbBody.innerHTML = "";
@@ -272,76 +343,229 @@ function showLightbox(){
     ph.className = "lb-ph"; ph.textContent = "待放原片";
     lbBody.appendChild(ph);
   }
-  lbNum.textContent = p.id + "（" + (current+1) + " / " + PHOTOS.length + "）";
+  lbNum.textContent = p.id + "（" + (current+1)+" / "+PHOTOS.length+"）";
 }
-function closeLightbox(){ lightbox.classList.remove("open"); document.body.style.overflow = ""; }
+function closeLightbox(){ lightbox.classList.remove("open"); document.body.style.overflow=""; }
+function step(dir){ current = (current+dir+PHOTOS.length)%PHOTOS.length; showLightbox(); }
+
 document.getElementById("lbClose").addEventListener("click", closeLightbox);
-lightbox.addEventListener("click", function(e){ if(e.target === lightbox){ closeLightbox(); } });
-document.getElementById("lbToggle").addEventListener("click", function(){
-  toggle(PHOTOS[current].id); showLightbox();
+document.getElementById("lbPrev").addEventListener("click", function(){ step(-1); });
+document.getElementById("lbNext").addEventListener("click", function(){ step(1); });
+lightbox.addEventListener("click", function(e){ if(e.target===lightbox) closeLightbox(); });
+document.getElementById("lbToggle").addEventListener("click", function(){ toggle(PHOTOS[current].id); showLightbox(); });
+
+/* ======================== 选片操作 ======================== */
+document.getElementById("tabAll").addEventListener("click", function(){ filterPicked=false; syncTabs(); render(); });
+document.getElementById("tabPicked").addEventListener("click", function(){ filterPicked=true; syncTabs(); render(); });
+function syncTabs(){
+  document.getElementById("tabAll").classList.toggle("active", !filterPicked);
+  document.getElementById("tabPicked").classList.toggle("active", filterPicked);
+}
+
+document.getElementById("clearBtn").addEventListener("click", function(){
+  if(selected.length===0){ showToast("当前没有已选照片"); return; }
+  if(confirm("确定清空全部标星吗？")){ selected=[]; save(); render(); showToast("已清空"); }
 });
 
-/* ===== 复制清单（备用：网络不好时可复制发微信） ===== */
 document.getElementById("copyBtn").addEventListener("click", function(){
-  if(selected.length === 0){ showToast("还没有标星照片哦"); return; }
-  var text = buildPickText(CONFIG.event.title, document.getElementById("clientName").value.trim(), selected, document.getElementById("clientNote").value.trim());
-  copyText(text); showToast("清单已复制，可发微信给摄影师");
+  if(selected.length===0){ showToast("还没有标星照片哦"); return; }
+  copyText(buildPickText(CONFIG.event.title, selected));
+  showToast("清单已复制，可发微信给摄影师");
 });
 
-function copyText(text){
-  function done(){ showToast("已复制"); }
-  if(navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).catch(function(){ fallbackCopy(text); });
-  }else{ fallbackCopy(text); }
-}
-function fallbackCopy(text){
-  var ta = document.createElement("textarea");
-  ta.value = text; document.body.appendChild(ta); ta.select();
-  try{ document.execCommand("copy"); }catch(e){}
-  document.body.removeChild(ta);
+function buildPickText(eventTitle, picks){
+  return ["【选片清单】","场次："+eventTitle,"已选 "+picks.length+" 张：",picks.join("、")].join("\n");
 }
 
-/* ===== 提交到云数据库 ===== */
 var submitBtn = document.getElementById("submitBtn");
 submitBtn.addEventListener("click", async function(){
   if(submitted){ showToast("本场次已经提交过啦"); return; }
-  if(selected.length === 0){ showToast("请先标星至少一张照片"); return; }
-  var clientName = document.getElementById("clientName").value.trim();
-  var note = document.getElementById("clientNote").value.trim();
-  submitBtn.disabled = true;
-  submitBtn.textContent = "提交中…";
+  if(selected.length===0){ showToast("请先标星至少一张照片"); return; }
+  submitBtn.disabled = true; submitBtn.textContent = "提交中…";
   try{
     var db = await getDB();
     await db.collection(CONFIG.collection).add({
       event_id: CONFIG.event.id,
       event_title: CONFIG.event.title,
-      client_name: clientName,
       picks: selected.slice().sort(),
       count: selected.length,
-      note: note,
       status: "pending",
       created_at: Date.now()
     });
     localStorage.setItem(DONE_KEY, "1");
     submitted = true;
-    document.getElementById("successText").textContent =
-      "你一共选了 " + selected.length + " 张，摄影师那边已经收到，可以关闭本页了。";
-    document.getElementById("mainArea").style.display = "none";
-    document.querySelector(".dock").style.display = "none";
-    document.getElementById("successBox").classList.add("show");
+    document.getElementById("successText").textContent = "你一共选了 "+selected.length+" 张，摄影师那边已经收到，可以关闭本页了。";
+    document.getElementById("selectMain").style.display = "none";
+    document.getElementById("dock").style.display = "none";
+    document.getElementById("successBox").style.display = "block";
   }catch(err){
     console.error(err);
     showToast("提交失败，请检查网络后重试，勾选内容还在");
-    submitBtn.disabled = false;
-    submitBtn.textContent = "提交选片";
+    submitBtn.disabled = false; submitBtn.textContent = "提交选片";
   }
 });
 
-document.getElementById("clearBtn").addEventListener("click", function(){
-  if(selected.length === 0){ showToast("当前没有已选照片"); return; }
-  if(confirm("确定清空全部标星吗？")){ selected = []; save(); render(); showToast("已清空"); }
+/* ======================== 后台 ======================== */
+var AUTH_KEY = "wenzi-admin-auth";
+var records = [];
+var timer = null;
+
+function isAuthed(){ return sessionStorage.getItem(AUTH_KEY) === "1"; }
+
+document.getElementById("enterBtn").addEventListener("click", enterAdmin);
+document.getElementById("pwd").addEventListener("keydown", function(e){ if(e.key==="Enter") enterAdmin(); });
+function enterAdmin(){
+  var v = document.getElementById("pwd").value.trim();
+  if(v === CONFIG.adminPassword){ sessionStorage.setItem(AUTH_KEY,"1"); showAdminPanel(); }
+  else { alert("口令不对"); }
+}
+document.getElementById("logoutBtn").addEventListener("click", function(){
+  sessionStorage.removeItem(AUTH_KEY); location.hash = "#/select";
 });
 
+async function loadAdmin(){
+  try{
+    var db = await getDB();
+    var res = await db.collection(CONFIG.collection).orderBy("created_at","desc").limit(100).get();
+    records = res.data || [];
+    renderAdmin();
+  }catch(err){
+    console.error(err);
+    document.getElementById("list").innerHTML = '<div class="err">加载失败：'+escapeHtml(err.message||err)+"</div>";
+  }
+}
+
+function renderAdmin(){
+  document.getElementById("total").textContent = records.length;
+  var listEl = document.getElementById("list");
+  if(records.length===0){ listEl.innerHTML = '<div class="empty"><span>还没有客户提交选片</span></div>'; return; }
+  listEl.innerHTML = "";
+  records.forEach(function(r){
+    var picks = r.picks || [];
+    var status = r.status || "pending";
+    var card = document.createElement("div");
+    card.className = "card-admin";
+
+    var head = document.createElement("div"); head.className = "card-head";
+    var left = document.createElement("div");
+    var h2 = document.createElement("h2"); h2.textContent = r.event_title || "未命名场次";
+    var meta = document.createElement("div"); meta.className = "meta"; meta.textContent = fmtTime(r.created_at);
+    left.appendChild(h2); left.appendChild(meta);
+    var badge = document.createElement("span");
+    badge.className = "badge "+status;
+    badge.textContent = status==="done" ? "已确认" : "待处理";
+    head.appendChild(left); head.appendChild(badge);
+
+    var count = document.createElement("div"); count.className = "pick-count";
+    count.innerHTML = "<span>已选 </span><b>"+picks.length+"</b><span> 张</span>";
+
+    var picksBox = document.createElement("div"); picksBox.className = "picks";
+    picksBox.textContent = picks.join("、") || "（无）";
+
+    var actions = document.createElement("div"); actions.className = "card-actions";
+    actions.appendChild(mkBtn("复制清单","ghost", function(){ copyText(buildPickText(r.event_title, picks)); }));
+    actions.appendChild(mkBtn("导出本行 CSV","ghost", function(){ downloadCSV([r], "选片_"+(r.event_id||"record")+".csv"); }));
+    actions.appendChild(mkBtn(status==="done"?"还原为待处理":"标记已确认","sm", function(){ toggleStatus(r); }));
+    actions.appendChild(mkBtn("删除","danger sm", function(){ if(confirm("确定删除这份选片记录吗？")) removeRecord(r); }));
+
+    card.appendChild(head); card.appendChild(count); card.appendChild(picksBox); card.appendChild(actions);
+    listEl.appendChild(card);
+  });
+}
+
+function mkBtn(text, cls, onClick){
+  var b = document.createElement("button");
+  b.className = "btn "+cls; b.innerHTML = "<span>"+text+"</span>";
+  b.addEventListener("click", onClick); return b;
+}
+
+async function toggleStatus(r){
+  var next = r.status==="done" ? "pending" : "done";
+  try{ var db = await getDB(); await db.collection(CONFIG.collection).doc(r._id).update({ status: next }); loadAdmin(); }
+  catch(e){ console.error(e); alert("更新失败"); }
+}
+async function removeRecord(r){
+  try{ var db = await getDB(); await db.collection(CONFIG.collection).doc(r._id).remove(); loadAdmin(); }
+  catch(e){ console.error(e); alert("删除失败"); }
+}
+
+function csvCell(v){
+  v = v==null?"":String(v);
+  if(/[",\n]/.test(v)) v = '"'+v.replace(/"/g,'""')+'"';
+  return v;
+}
+function recordsToCSV(rows){
+  var lines = [["场次","提交时间","数量","编号"].map(csvCell).join(",")];
+  rows.forEach(function(r){
+    lines.push([r.event_title, fmtTime(r.created_at), r.count||(r.picks||[]).length, (r.picks||[]).join(";")].map(csvCell).join(","));
+  });
+  return lines.join("\n");
+}
+function downloadCSV(rows, filename){
+  var blob = new Blob(["\ufeff"+recordsToCSV(rows)], { type:"text/csv;charset=utf-8;" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  URL.revokeObjectURL(a.href);
+}
+document.getElementById("exportAllBtn").addEventListener("click", function(){
+  if(records.length===0){ alert("暂无数据"); return; }
+  downloadCSV(records, "选片汇总.csv");
+});
+
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ showToast("清单已复制"); });
+  }else{
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); showToast("清单已复制"); }catch(e){}
+    document.body.removeChild(ta);
+  }
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; });
+}
+
+/* ======================== 视图路由 ======================== */
+function showSelect(){
+  document.getElementById("view-select").style.display = "block";
+  document.getElementById("view-admin").style.display = "none";
+  document.getElementById("navSelect").classList.add("active");
+  document.getElementById("navAdmin").classList.remove("active");
+  if(timer){ clearInterval(timer); timer=null; }
+  if(submitted){
+    document.getElementById("successText").textContent = "本场次已提交过，摄影师已收到你的选片。";
+    document.getElementById("selectMain").style.display = "none";
+    document.getElementById("dock").style.display = "none";
+    document.getElementById("successBox").style.display = "block";
+  }
+}
+function showAdmin(){
+  document.getElementById("view-select").style.display = "none";
+  document.getElementById("view-admin").style.display = "block";
+  document.getElementById("navAdmin").classList.add("active");
+  document.getElementById("navSelect").classList.remove("active");
+  if(isAuthed()){ showAdminPanel(); } else {
+    document.getElementById("gate").style.display = "flex";
+    document.getElementById("adminPanel").style.display = "none";
+  }
+}
+function showAdminPanel(){
+  document.getElementById("gate").style.display = "none";
+  document.getElementById("adminPanel").style.display = "block";
+  loadAdmin();
+  if(timer) clearInterval(timer);
+  timer = setInterval(loadAdmin, 10000);
+}
+
+function route(){
+  var h = location.hash.replace("#/","") || "select";
+  if(h === "admin") showAdmin(); else showSelect();
+}
+window.addEventListener("hashchange", route);
+
+/* ======================== 初始化 ======================== */
 var toastTimer;
 function showToast(msg){
   var t = document.getElementById("toast");
@@ -351,15 +575,8 @@ function showToast(msg){
 }
 
 document.getElementById("eventTitle").textContent = CONFIG.event.title;
-document.getElementById("deadlineText").textContent = "选片截止：" + CONFIG.event.deadline + " · 提交后摄影师可实时查看";
-
-/* 已提交过直接显示成功态 */
-if(submitted){
-  document.getElementById("successText").textContent = "本场次已提交过，摄影师已收到你的选片。";
-  document.getElementById("mainArea").style.display = "none";
-  document.querySelector(".dock").style.display = "none";
-  document.getElementById("successBox").classList.add("show");
-}
+document.getElementById("deadlineText").textContent = "选片截止："+CONFIG.event.deadline+" · 提交后摄影师可实时查看";
+route();
 render();
 </script>
 </body>
