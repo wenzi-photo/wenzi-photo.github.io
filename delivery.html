@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>成片交付 · 蚊子婚礼跟拍</title>
+<meta name="description" content="婚礼精修成片交付页：在线查看成片，长按保存或下载，底片见网盘链接。">
+<style>
+  :root{
+    --cream:#f7f2ea;
+    --ink:#2c2622;
+    --brown:#7a5a3f;
+    --line:#ded3c4;
+    --bg-card:#fffaf3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+    line-height:1.8;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px;}
+
+  header.top{
+    position:sticky;top:0;z-index:20;
+    background:rgba(247,242,234,.94);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-inner{
+    max-width:920px;margin:0 auto;padding:16px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .brand{font-family:"Songti SC","STSong",serif;font-size:16px;letter-spacing:.08em;}
+  .brand small{display:block;font-size:11px;color:var(--brown);letter-spacing:.2em;}
+  .back{font-size:13px;color:var(--brown);text-decoration:none;letter-spacing:.08em;}
+
+  .intro{padding:44px 0 24px;text-align:center;}
+  .intro .kicker{font-size:12px;letter-spacing:.3em;color:var(--brown);text-transform:uppercase;margin-bottom:16px;}
+  .intro h1{font-family:"Songti SC","STSong",serif;font-size:28px;font-weight:600;letter-spacing:.04em;}
+  .intro p{margin-top:14px;color:#5a5048;font-size:14px;}
+
+  /* 交付说明卡 */
+  .brief{
+    border:1px solid var(--line);background:var(--bg-card);
+    padding:24px;margin:8px 0 28px;
+  }
+  .brief ul{list-style:none;margin-top:10px;}
+  .brief li{padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px;color:#4a423b;}
+  .brief li:last-child{border-bottom:none;}
+  .brief .link{color:var(--brown);word-break:break-all;}
+
+  /* 分组标签 */
+  .tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;}
+  .tab{
+    border:1px solid var(--line);background:transparent;color:#7d6a58;
+    padding:8px 18px;font-size:13px;letter-spacing:.08em;cursor:pointer;font-family:inherit;
+  }
+  .tab.active{border-color:var(--brown);color:var(--brown);background:#fff;}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-bottom:60px;}
+  @media (max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:10px;}}
+  .card{
+    position:relative;aspect-ratio:3/4;cursor:pointer;
+    border:1px solid var(--line);background:#ece1d2;overflow:hidden;
+    background-size:cover;background-position:center;
+  }
+  .card img{width:100%;height:100%;object-fit:cover;display:block;}
+  .card .ph{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:13px;color:#7b6a58;letter-spacing:.15em;
+  }
+  .card .num{
+    position:absolute;left:8px;bottom:8px;font-size:12px;letter-spacing:.08em;
+    color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);
+  }
+  .card .group-tag{
+    position:absolute;left:8px;top:8px;font-size:11px;letter-spacing:.1em;
+    background:rgba(255,255,255,.85);color:var(--brown);padding:2px 8px;border-radius:4px;
+  }
+
+  /* 灯箱 */
+  .lightbox{
+    position:fixed;inset:0;z-index:50;background:rgba(20,16,13,.94);
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .lightbox.open{display:flex;}
+  .lightbox img{max-width:100%;max-height:80vh;object-fit:contain;}
+  .lightbox .lb-ph{
+    width:min(90vw,520px);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;
+    color:#cfc0ad;font-size:14px;letter-spacing:.2em;border:1px solid #3a322b;
+    background:linear-gradient(160deg,#3a322b,#241e1a);
+  }
+  .lb-bar{
+    position:absolute;left:0;right:0;bottom:0;padding:16px 20px;
+    display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;
+    color:var(--cream);font-size:14px;
+  }
+  .lb-close{position:absolute;top:16px;right:20px;background:none;border:none;color:#fff;font-size:26px;cursor:pointer;}
+  .lb-nav{position:absolute;top:50%;transform:translateY(-50%);background:none;border:none;color:#fff;font-size:30px;cursor:pointer;padding:10px;}
+  .lb-prev{left:8px;} .lb-next{right:8px;}
+  .btn{
+    border:1px solid var(--cream);background:transparent;color:var(--cream);
+    padding:9px 18px;font-size:13px;letter-spacing:.08em;cursor:pointer;font-family:inherit;
+    text-decoration:none;display:inline-block;
+  }
+  .btn.solid{background:var(--cream);color:var(--ink);}
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:26px 0 40px;text-align:center;font-size:12px;color:#8b7c6c;letter-spacing:.1em;
+  }
+  .note{font-size:13px;color:#8b7c6c;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><span>蚊子 · 婚礼跟拍</span><small>WENZI WEDDING</small></div>
+    <a class="back" href="select.html"><span>返回选片</span></a>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="intro">
+    <div class="kicker">Final Gallery</div>
+    <h1><span id="eventTitle">李先生 & 陈小姐 · 精修成片</span></h1>
+    <p><span>点开照片可放大查看；手机上长按图片即可保存到相册。</span></p>
+  </section>
+
+  <section class="brief">
+    <ul>
+      <li><span>精修成片共 50 张，底片已全部打包进网盘</span></li>
+      <li><span>底片网盘：</span><span class="link">https://pan.example.com/your-album（交付时替换为真实链接）</span></li>
+      <li><span>提取码：8888（交付时替换）</span></li>
+      <li><span>成片版权归新人所有，仅作个人纪念使用；公开传播请先告知摄影师。</span></li>
+    </ul>
+    <p class="note"><span>若有哪张想再调色调、裁切或补修，加微信说明照片编号即可。</span></p>
+  </section>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<footer>
+  蚊子 · 单人婚礼跟拍 ｜ 微信 AlangWenzi ｜ 130 7165 2257
+</footer>
+
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+  <button class="lb-nav lb-prev" id="lbPrev" aria-label="上一张">‹</button>
+  <button class="lb-nav lb-next" id="lbNext" aria-label="下一张">›</button>
+  <div id="lbBody"></div>
+  <div class="lb-bar">
+    <span id="lbNum"></span>
+    <a class="btn solid" id="lbDownload" download><span>保存原图</span></a>
+  </div>
+</div>
+
+<script>
+/* ===== 场次配置：换一对新人就改这里 ===== */
+var EVENT = {
+  id: "li-chen-2026",
+  title: "李先生 & 陈小姐 · 精修成片"
+};
+
+var GROUPS = [
+  { key: "all",    label: "全部" },
+  { key: "get",    label: "接亲" },
+  { key: "ritual", label: "仪式" },
+  { key: "toast",  label: "敬酒" },
+  { key: "group",  label: "合影" }
+];
+
+/* 成片清单：src 留空显示占位；真实使用时把精修图放进 images/ 并填路径 */
+var PHOTOS = [
+  { id:"FIN_001", src:"images/01.jpg", group:"get" },
+  { id:"FIN_002", src:"images/02.jpg", group:"get" },
+  { id:"FIN_003", src:"images/03.jpg", group:"ritual" },
+  { id:"FIN_004", src:"images/04.jpg", group:"ritual" },
+  { id:"FIN_005", src:"images/hero.jpg", group:"group" },
+  { id:"FIN_006", src:"", group:"get" },
+  { id:"FIN_007", src:"", group:"get" },
+  { id:"FIN_008", src:"", group:"ritual" },
+  { id:"FIN_009", src:"", group:"ritual" },
+  { id:"FIN_010", src:"", group:"toast" },
+  { id:"FIN_011", src:"", group:"toast" },
+  { id:"FIN_012", src:"", group:"group" }
+];
+
+var currentGroup = "all";
+var grid = document.getElementById("grid");
+var lightbox = document.getElementById("lightbox");
+var lbBody = document.getElementById("lbBody");
+var lbNum = document.getElementById("lbNum");
+var lbDownload = document.getElementById("lbDownload");
+var current = 0;
+
+function groupLabel(key){
+  for(var i=0;i<GROUPS.length;i++){ if(GROUPS[i].key===key){ return GROUPS[i].label; } }
+  return "";
+}
+function gradient(i){
+  var tones = [
+    "linear-gradient(160deg,#ece1d2,#d9c9b5)",
+    "linear-gradient(160deg,#e6d4c2,#cbb39a)",
+    "linear-gradient(160deg,#efe6d8,#d8cdb8)",
+    "linear-gradient(160deg,#e2d3c0,#c9b39c)"
+  ];
+  return tones[i % tones.length];
+}
+function filtered(){
+  if(currentGroup === "all"){ return PHOTOS; }
+  return PHOTOS.filter(function(p){ return p.group === currentGroup; });
+}
+
+function renderTabs(){
+  var tabs = document.getElementById("tabs");
+  tabs.innerHTML = "";
+  GROUPS.forEach(function(g){
+    var b = document.createElement("button");
+    b.className = "tab" + (g.key === currentGroup ? " active" : "");
+    b.textContent = g.label;
+    b.addEventListener("click", function(){ currentGroup = g.key; renderTabs(); renderGrid(); });
+    tabs.appendChild(b);
+  });
+}
+
+function renderGrid(){
+  var list = filtered();
+  grid.innerHTML = "";
+  list.forEach(function(p, i){
+    var card = document.createElement("div");
+    card.className = "card";
+    card.style.background = gradient(i);
+    card.dataset.id = p.id;
+
+    if(p.src){
+      var img = document.createElement("img");
+      img.src = p.src; img.alt = p.id; img.loading = "lazy";
+      card.appendChild(img);
+    }else{
+      var ph = document.createElement("div");
+      ph.className = "ph"; ph.textContent = "待放成片";
+      card.appendChild(ph);
+    }
+
+    var tag = document.createElement("span");
+    tag.className = "group-tag"; tag.textContent = groupLabel(p.group);
+    card.appendChild(tag);
+
+    var num = document.createElement("span");
+    num.className = "num"; num.textContent = p.id;
+    card.appendChild(num);
+
+    card.addEventListener("click", function(){ openLightbox(i); });
+    grid.appendChild(card);
+  });
+}
+
+function openLightbox(i){
+  current = i;
+  showLightbox();
+  lightbox.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function showLightbox(){
+  var list = filtered();
+  var p = list[current];
+  lbBody.innerHTML = "";
+  if(p.src){
+    var img = document.createElement("img");
+    img.src = p.src; img.alt = p.id;
+    lbBody.appendChild(img);
+    lbDownload.href = p.src;
+    lbDownload.style.display = "inline-block";
+  }else{
+    var ph = document.createElement("div");
+    ph.className = "lb-ph"; ph.textContent = "待放成片";
+    lbBody.appendChild(ph);
+    lbDownload.style.display = "none";
+  }
+  lbNum.textContent = p.id + " · " + groupLabel(p.group) + "（" + (current+1) + " / " + list.length + "）";
+}
+function closeLightbox(){
+  lightbox.classList.remove("open");
+  document.body.style.overflow = "";
+}
+function step(dir){
+  var list = filtered();
+  current = (current + dir + list.length) % list.length;
+  showLightbox();
+}
+
+document.getElementById("lbClose").addEventListener("click", closeLightbox);
+document.getElementById("lbPrev").addEventListener("click", function(){ step(-1); });
+document.getElementById("lbNext").addEventListener("click", function(){ step(1); });
+lightbox.addEventListener("click", function(e){ if(e.target === lightbox){ closeLightbox(); } });
+
+document.getElementById("eventTitle").textContent = EVENT.title;
+renderTabs();
+renderGrid();
+</script>
+</body>
+</html>

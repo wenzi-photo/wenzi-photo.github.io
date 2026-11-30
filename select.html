@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>选片 · 蚊子婚礼跟拍</title>
+<meta name="description" content="婚礼原片选片页：浏览原片，勾选喜欢的照片，把清单发回摄影师即可。">
+<style>
+  :root{
+    --cream:#f7f2ea;
+    --ink:#2c2622;
+    --brown:#7a5a3f;
+    --line:#ded3c4;
+    --bg-card:#fffaf3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+    line-height:1.8;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px;}
+
+  /* 顶栏 */
+  header.top{
+    position:sticky;top:0;z-index:20;
+    background:rgba(247,242,234,.94);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-inner{
+    max-width:920px;margin:0 auto;padding:16px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .brand{font-family:"Songti SC","STSong",serif;font-size:16px;letter-spacing:.08em;}
+  .brand small{display:block;font-size:11px;color:var(--brown);letter-spacing:.2em;}
+  .count-pill{
+    border:1px solid var(--brown);color:var(--brown);
+    border-radius:999px;padding:6px 16px;font-size:14px;white-space:nowrap;
+  }
+
+  /* 头部信息 */
+  .intro{padding:44px 0 28px;text-align:center;}
+  .intro .kicker{font-size:12px;letter-spacing:.3em;color:var(--brown);text-transform:uppercase;margin-bottom:16px;}
+  .intro h1{font-family:"Songti SC","STSong",serif;font-size:28px;font-weight:600;letter-spacing:.04em;}
+  .intro p{margin-top:14px;color:#5a5048;font-size:14px;}
+  .intro .deadline{margin-top:10px;font-size:13px;color:#8b7c6c;}
+
+  /* 工具栏 */
+  .toolbar{
+    display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+    margin:8px 0 20px;
+  }
+  .toolbar .tip{font-size:13px;color:#8b7c6c;flex:1;min-width:160px;}
+  .btn{
+    border:1px solid var(--brown);background:transparent;color:var(--brown);
+    padding:9px 18px;font-size:13px;letter-spacing:.08em;cursor:pointer;
+    font-family:inherit;
+  }
+  .btn.solid{background:var(--brown);color:var(--cream);}
+  .btn.ghost{border-color:var(--line);color:#7d6a58;}
+
+  /* 网格 */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-bottom:120px;}
+  @media (max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:10px;}}
+  .card{
+    position:relative;aspect-ratio:3/4;cursor:pointer;
+    border:1px solid var(--line);background:#ece1d2;overflow:hidden;
+    background-size:cover;background-position:center;
+  }
+  .card img{width:100%;height:100%;object-fit:cover;display:block;}
+  .card .ph{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:13px;color:#7b6a58;letter-spacing:.15em;
+  }
+  .card .num{
+    position:absolute;left:8px;bottom:8px;font-size:12px;letter-spacing:.08em;
+    color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);
+  }
+  .card .check{
+    position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;
+    background:rgba(255,255,255,.9);color:var(--brown);
+    display:flex;align-items:center;justify-content:center;font-size:15px;
+    opacity:0;transform:scale(.6);transition:all .18s ease;
+  }
+  .card.selected{outline:2px solid var(--brown);outline-offset:-2px;}
+  .card.selected .check{opacity:1;transform:scale(1);background:var(--brown);color:var(--cream);}
+  .card .heart{
+    position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;
+    background:rgba(0,0,0,.32);color:#fff;display:flex;align-items:center;justify-content:center;
+  }
+  .card.selected .heart{display:none;}
+
+  /* 底部悬浮栏 */
+  .dock{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    background:rgba(44,38,34,.96);color:var(--cream);
+  }
+  .dock-inner{
+    max-width:920px;margin:0 auto;padding:14px 20px;
+    display:flex;align-items:center;gap:14px;
+  }
+  .dock-inner .info{flex:1;font-size:14px;}
+  .dock-inner .info b{font-family:"Songti SC",serif;font-size:18px;margin-right:6px;}
+  .dock .btn{border-color:var(--cream);color:var(--cream);}
+  .dock .btn.solid{background:var(--cream);color:var(--ink);}
+
+  /* 灯箱 */
+  .lightbox{
+    position:fixed;inset:0;z-index:50;background:rgba(20,16,13,.94);
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .lightbox.open{display:flex;}
+  .lightbox img{max-width:100%;max-height:86vh;object-fit:contain;}
+  .lightbox .lb-ph{
+    width:min(90vw,520px);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;
+    color:#cfc0ad;font-size:14px;letter-spacing:.2em;border:1px solid #3a322b;
+    background:linear-gradient(160deg,#3a322b,#241e1a);
+  }
+  .lb-bar{
+    position:absolute;left:0;right:0;bottom:0;padding:16px 20px;
+    display:flex;align-items:center;justify-content:center;gap:16px;
+    color:var(--cream);font-size:14px;
+  }
+  .lb-close{position:absolute;top:16px;right:20px;background:none;border:none;color:#fff;font-size:26px;cursor:pointer;}
+
+  .toast{
+    position:fixed;left:50%;bottom:110px;transform:translateX(-50%);
+    background:var(--ink);color:var(--cream);padding:10px 20px;border-radius:6px;
+    font-size:13px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none;
+  }
+  .toast.show{opacity:1;}
+
+  .note{font-size:13px;color:#8b7c6c;margin-top:10px;}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand"><span>蚊子 · 婚礼跟拍</span><small>WENZI WEDDING</small></div>
+    <div class="count-pill"><span id="pillCount">已选 0 张</span></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="intro">
+    <div class="kicker">Photo Selection</div>
+    <h1><span id="eventTitle">李先生 & 陈小姐 · 婚礼原片</span></h1>
+    <p><span>点开照片可以放大查看，点右上角爱心即可勾选喜欢的片子。</span></p>
+    <p class="deadline"><span>选片截止：2026 年 12 月 7 日 · 选好后把清单发给摄影师微信即可</span></p>
+  </section>
+
+  <div class="toolbar">
+    <span class="tip"><span>勾选结果会自动保存在本手机浏览器，清除缓存前都还在。</span></span>
+    <button class="btn ghost" id="clearBtn"><span>清空重选</span></button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="dock">
+  <div class="dock-inner">
+    <div class="info"><b id="dockCount">0</b><span>张已选</span></div>
+    <button class="btn" id="copyBtn"><span>复制选片清单</span></button>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button class="lb-close" id="lbClose" aria-label="关闭">×</button>
+  <div id="lbBody"></div>
+  <div class="lb-bar">
+    <span id="lbNum"></span>
+    <button class="btn solid" id="lbToggle"><span>勾选 / 取消</span></button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 场次配置：换一对新人就改这里 ===== */
+var EVENT = {
+  id: "li-chen-2026",
+  title: "李先生 & 陈小姐 · 婚礼原片"
+};
+
+/* 图片清单：src 留空即显示占位块；真实使用时把原片放进 images/ 并填路径 */
+var PHOTOS = [
+  { id:"IMG_001", src:"images/01.jpg" },
+  { id:"IMG_002", src:"images/02.jpg" },
+  { id:"IMG_003", src:"images/03.jpg" },
+  { id:"IMG_004", src:"images/04.jpg" },
+  { id:"IMG_005", src:"images/hero.jpg" },
+  { id:"IMG_006", src:"" },
+  { id:"IMG_007", src:"" },
+  { id:"IMG_008", src:"" },
+  { id:"IMG_009", src:"" },
+  { id:"IMG_010", src:"" },
+  { id:"IMG_011", src:"" },
+  { id:"IMG_012", src:"" },
+  { id:"IMG_013", src:"" },
+  { id:"IMG_014", src:"" },
+  { id:"IMG_015", src:"" },
+  { id:"IMG_016", src:"" },
+  { id:"IMG_017", src:"" },
+  { id:"IMG_018", src:"" },
+  { id:"IMG_019", src:"" },
+  { id:"IMG_020", src:"" },
+  { id:"IMG_021", src:"" },
+  { id:"IMG_022", src:"" },
+  { id:"IMG_023", src:"" },
+  { id:"IMG_024", src:"" }
+];
+
+var STORAGE_KEY = "wenzi-select-" + EVENT.id;
+var selected = load();
+
+function load(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e){ return []; }
+}
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(selected));
+}
+
+var grid = document.getElementById("grid");
+
+function gradient(i){
+  var tones = [
+    "linear-gradient(160deg,#ece1d2,#d9c9b5)",
+    "linear-gradient(160deg,#e6d4c2,#cbb39a)",
+    "linear-gradient(160deg,#efe6d8,#d8cdb8)",
+    "linear-gradient(160deg,#e2d3c0,#c9b39c)"
+  ];
+  return tones[i % tones.length];
+}
+
+function render(){
+  grid.innerHTML = "";
+  PHOTOS.forEach(function(p, i){
+    var card = document.createElement("div");
+    card.className = "card" + (selected.indexOf(p.id) > -1 ? " selected" : "");
+    card.style.background = gradient(i);
+    card.dataset.id = p.id;
+
+    if(p.src){
+      var img = document.createElement("img");
+      img.src = p.src; img.alt = p.id; img.loading = "lazy";
+      card.appendChild(img);
+    }else{
+      var ph = document.createElement("div");
+      ph.className = "ph"; ph.textContent = "待放原片";
+      card.appendChild(ph);
+    }
+
+    var num = document.createElement("span");
+    num.className = "num"; num.textContent = p.id;
+    card.appendChild(num);
+
+    var heart = document.createElement("span");
+    heart.className = "heart"; heart.textContent = "♡";
+    card.appendChild(heart);
+
+    var check = document.createElement("span");
+    check.className = "check"; check.textContent = "✓";
+    card.appendChild(check);
+
+    card.addEventListener("click", function(){ openLightbox(i); });
+    grid.appendChild(card);
+  });
+  updateCount();
+}
+
+function toggle(id){
+  var idx = selected.indexOf(id);
+  if(idx > -1){ selected.splice(idx,1); } else { selected.push(id); }
+  save();
+  var card = grid.querySelector('[data-id="' + id + '"]');
+  if(card){ card.classList.toggle("selected", selected.indexOf(id) > -1); }
+  updateCount();
+}
+
+function updateCount(){
+  var n = selected.length;
+  document.getElementById("pillCount").textContent = "已选 " + n + " 张";
+  document.getElementById("dockCount").textContent = n;
+}
+
+/* ===== 灯箱 ===== */
+var lightbox = document.getElementById("lightbox");
+var lbBody = document.getElementById("lbBody");
+var lbNum = document.getElementById("lbNum");
+var current = 0;
+
+function openLightbox(i){
+  current = i;
+  showLightbox();
+  lightbox.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function showLightbox(){
+  var p = PHOTOS[current];
+  lbBody.innerHTML = "";
+  if(p.src){
+    var img = document.createElement("img");
+    img.src = p.src; img.alt = p.id;
+    lbBody.appendChild(img);
+  }else{
+    var ph = document.createElement("div");
+    ph.className = "lb-ph"; ph.textContent = "待放原片";
+    lbBody.appendChild(ph);
+  }
+  lbNum.textContent = p.id + "（" + (current+1) + " / " + PHOTOS.length + "）";
+}
+function closeLightbox(){
+  lightbox.classList.remove("open");
+  document.body.style.overflow = "";
+}
+document.getElementById("lbClose").addEventListener("click", closeLightbox);
+lightbox.addEventListener("click", function(e){
+  if(e.target === lightbox){ closeLightbox(); }
+});
+document.getElementById("lbToggle").addEventListener("click", function(){
+  toggle(PHOTOS[current].id);
+  showLightbox();
+});
+
+/* 卡片点爱心勾选（不放大）——这里单击统一进灯箱，灯箱内勾选 */
+
+/* ===== 复制清单 ===== */
+function buildText(){
+  var lines = [
+    "【选片清单】",
+    "场次：" + EVENT.title,
+    "已选 " + selected.length + " 张：",
+    selected.join("、")
+  ];
+  return lines.join("\n");
+}
+document.getElementById("copyBtn").addEventListener("click", function(){
+  if(selected.length === 0){ showToast("还没有勾选照片哦"); return; }
+  var text = buildText();
+  function done(){ showToast("清单已复制，去微信发给摄影师吧"); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done(); });
+  }else{
+    fallbackCopy(text); done();
+  }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+}
+
+document.getElementById("clearBtn").addEventListener("click", function(){
+  if(selected.length === 0){ showToast("当前没有已选照片"); return; }
+  if(confirm("确定清空全部已选吗？")){
+    selected = []; save(); render(); showToast("已清空");
+  }
+});
+
+var toastTimer;
+function showToast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 1800);
+}
+
+document.getElementById("eventTitle").textContent = EVENT.title;
+render();
+</script>
+</body>
+</html>
