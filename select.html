@@ -261,8 +261,8 @@
 <script>
 /* ======================== 配置 ======================== */
 var CONFIG = {
-  env: "your-env-id",
-  accessKey: "your-publishable-key",
+  env: "wenzi-photo-d5g7d8v4ld307c0af",
+  accessKey: "",
   collections: { albums: "albums", photos: "photos", ratings: "ratings" },
   adminPassword: "8888",
   defaultThreshold: 4,
@@ -277,7 +277,9 @@ async function getDB(){
   if(_ready) return _ready;
   _ready = (async function(){
     if(typeof cloudbase === "undefined") throw new Error("SDK 未加载");
-    _app = cloudbase.init({ env: CONFIG.env, accessKey: CONFIG.accessKey });
+    var initOpt = { env: CONFIG.env };
+    if (CONFIG.accessKey) initOpt.accessKey = CONFIG.accessKey;
+    _app = cloudbase.init(initOpt);
     try{
       var auth = _app.auth();
       if(auth && auth.anonymousAuthProvider) await auth.anonymousAuthProvider().signIn();
