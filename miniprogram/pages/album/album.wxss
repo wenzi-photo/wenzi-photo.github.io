@@ -9,7 +9,7 @@
 .shot {
   width: 100%;
   display: block;
-  margin-bottom: 16rpx;
+  margin-bottom: 10rpx;
   border-radius: 4rpx;
   background: #ece1d2;
   min-height: 200rpx;

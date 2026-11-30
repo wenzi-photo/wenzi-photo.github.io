@@ -59,15 +59,90 @@ const DEFAULT_PACKAGES = [
   }
 ];
 
-const cache = { profile: null, packages: null, works: null, ts: 0 };
+const cache = { profile: null, packages: null, works: null, site: null, ts: 0 };
 const TTL = 5 * 60 * 1000;
 
 function fresh() {
   return Date.now() - cache.ts < TTL;
 }
 
+// 设计台同步到云端的内容（存在 photos 集合里，event_id 固定）
+async function getSite(force) {
+  if (!force && cache.site && fresh()) return cache.site;
+  try {
+    const db = await cloud.getDB();
+    const q = await db.collection('photos').where({ event_id: 'site-content' }).get();
+    const list = (q.data || []).filter((x) => x && x.payload);
+    if (list.length) {
+      list.sort((a, b) => String(b.code || '').localeCompare(String(a.code || '')));
+      cache.site = list[0].payload;
+      cache.ts = Date.now();
+      return cache.site;
+    }
+  } catch (e) {
+    console.warn('[data] 站点内容读取失败', e);
+  }
+  return null;
+}
+
+function toProfile(site) {
+  if (!site) return null;
+  return {
+    name: '蚊子',
+    brand: site.brand || DEFAULT_PROFILE.brand,
+    brand_en: site.brandEn || DEFAULT_PROFILE.brand_en,
+    slogan: site.slogan || DEFAULT_PROFILE.slogan,
+    city: site.city || DEFAULT_PROFILE.city,
+    years: site.years || DEFAULT_PROFILE.years,
+    intro: site.intro || DEFAULT_PROFILE.intro,
+    equipment: site.equipment || DEFAULT_PROFILE.equipment,
+    services: site.services || DEFAULT_PROFILE.services,
+    process: site.process || DEFAULT_PROFILE.process,
+    wechat: site.wechat || DEFAULT_PROFILE.wechat,
+    phone: site.phone || '',
+    notice: site.notice || DEFAULT_PROFILE.notice
+  };
+}
+
+function toPackages(site) {
+  if (!site || !site.packages || !site.packages.length) return null;
+  return site.packages.map((p, i) => ({
+    pkg_id: 'p' + (i + 1),
+    name: p.name,
+    price: p.price,
+    unit: p.unit || '场',
+    desc: p.desc || '',
+    includes: p.includes || [],
+    gifts: p.gifts || [],
+    popular: !!p.hot,
+    order: i + 1
+  }));
+}
+
+function toWorks(site) {
+  if (!site || !site.works || !site.works.length) return null;
+  return site.works.map((w, i) => ({
+    work_id: w.id || 'w' + (i + 1),
+    title: w.title,
+    en: w.en || '',
+    category: w.cat || '婚礼',
+    location: w.place || '',
+    shoot_date: w.date || '',
+    desc: w.desc || '',
+    cover: w.cover,
+    photos: w.photos || [],
+    order: i + 1
+  }));
+}
+
 async function getProfile(force) {
   if (!force && cache.profile && fresh()) return cache.profile;
+  const site = await getSite(force);
+  const fromSite = toProfile(site);
+  if (fromSite) {
+    cache.profile = fromSite;
+    return fromSite;
+  }
   try {
     const db = await cloud.getDB();
     const r = await db.collection('profile').where({ key: 'main' }).get();
@@ -75,7 +150,6 @@ async function getProfile(force) {
     if (rec) {
       const merged = Object.assign({}, DEFAULT_PROFILE, rec);
       cache.profile = merged;
-      cache.ts = Date.now();
       return merged;
     }
   } catch (e) {
@@ -87,13 +161,18 @@ async function getProfile(force) {
 
 async function getPackages(force) {
   if (!force && cache.packages && fresh()) return cache.packages;
+  const site = await getSite(force);
+  const fromSite = toPackages(site);
+  if (fromSite) {
+    cache.packages = fromSite;
+    return fromSite;
+  }
   try {
     const db = await cloud.getDB();
     const r = await db.collection('packages').orderBy('order', 'asc').get();
     const list = (r.data || []).filter((x) => x && x.name);
     if (list.length) {
       cache.packages = list;
-      cache.ts = Date.now();
       return list;
     }
   } catch (e) {
@@ -103,56 +182,85 @@ async function getPackages(force) {
   return DEFAULT_PACKAGES;
 }
 
-// 没有单独维护作品时，直接把「场次」当成一套作品，上传新婚礼即自动上架
-async function buildFromAlbums() {
-  const db = await cloud.getDB();
-  const alb = await db.collection('albums').get();
-  const albums = (alb.data || []).filter((a) => a && a.event_id);
-  if (!albums.length) return [];
-  const ph = await db.collection('photos').orderBy('order', 'asc').get();
-  const all = (ph.data || []).filter((p) => p && p.path);
-  return albums
-    .map((a) => {
-      const ps = all.filter((p) => p.event_id === a.event_id).map((p) => p.path);
-      return {
-        work_id: 'ev:' + a.event_id,
-        source_event: a.event_id,
-        title: a.title || '婚礼跟拍',
-        category: '婚礼',
-        location: '',
-        shoot_date: '',
-        desc: ps.length ? '共 ' + ps.length + ' 张' : '',
-        cover: ps[0] || '',
-        photos: ps,
-        order: 0
-      };
-    })
-    .filter((w) => w.photos.length && w.title !== '联调测试');
+// 作品集内置内容（照片托管在静态托管域名，image 组件可直接显示）
+const CDN = 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/';
+
+function set(base, names) {
+  return names.map((n) => CDN + base + n + '.jpg');
 }
+
+const DEFAULT_WORKS = [
+  {
+    work_id: 'garden',
+    title: '花园序曲',
+    en: 'GARDEN PRELUDE',
+    category: '纯白',
+    location: '花园酒店',
+    shoot_date: '2026.08.21',
+    desc: '一个人的晨，到出门前最后一眼',
+    cover: CDN + 'A01.jpg',
+    photos: set('A', ['01', '02', '03', '04', '05', '06', '07']),
+    order: 1
+  },
+  {
+    work_id: 'redveil',
+    title: '红妆',
+    en: 'RED VEIL',
+    category: '红妆',
+    location: '花园酒店',
+    shoot_date: '2026.08.31',
+    desc: '金线与红，一场东方的仪式感',
+    cover: CDN + 'B01.jpg',
+    photos: set('B', ['01', '02', '03', '04', '05', '06', '07']),
+    order: 2
+  },
+  {
+    work_id: 'leaving',
+    title: '出阁',
+    en: 'THE LEAVING',
+    category: '出阁',
+    location: '茂名 · 高州',
+    shoot_date: '2026.11.16',
+    desc: '从家门到车门，那一小段路最长',
+    cover: CDN + 'C01.jpg',
+    photos: set('C', ['01', '02', '03', '04', '05', '06', '07', '08']),
+    order: 3
+  },
+  {
+    work_id: 'feast',
+    title: '喜宴',
+    en: 'THE FEAST',
+    category: '迎娶',
+    location: '茂名 · 高州',
+    shoot_date: '2026.11.24',
+    desc: '人声、红色的纸屑、和不肯散场的午后',
+    cover: CDN + 'D01.jpg',
+    photos: set('D', ['01', '02', '03', '04', '05', '06', '07', '08']),
+    order: 4
+  }
+];
 
 async function getWorks(force) {
   if (!force && cache.works && fresh()) return cache.works;
+  const site = await getSite(force);
+  const fromSite = toWorks(site);
+  if (fromSite) {
+    cache.works = fromSite;
+    return fromSite;
+  }
   try {
     const db = await cloud.getDB();
     const r = await db.collection('works').orderBy('order', 'asc').get();
     const list = (r.data || []).filter((x) => x && x.work_id && x.published !== false);
     if (list.length) {
       cache.works = list;
-      cache.ts = Date.now();
       return list;
     }
   } catch (e) {
-    console.warn('[data] works 读取失败，改为从场次生成', e);
+    console.warn('[data] works 读取失败，用内置作品', e);
   }
-  let auto = [];
-  try {
-    auto = await buildFromAlbums();
-  } catch (e) {
-    console.warn('[data] 场次生成作品失败', e);
-  }
-  cache.works = auto;
-  cache.ts = Date.now();
-  return auto;
+  cache.works = DEFAULT_WORKS;
+  return DEFAULT_WORKS;
 }
 
 async function getWork(workId) {
@@ -162,28 +270,24 @@ async function getWork(workId) {
   try {
     const db = await cloud.getDB();
     const r = await db.collection('works').where({ work_id: workId }).get();
-    const doc = (r.data || [])[0];
-    if (doc) return doc;
-  } catch (e) { /* ignore */ }
-  // ev:xxx 直接按场次拼
-  if (workId.indexOf('ev:') === 0) {
-    const ev = workId.slice(3);
-    const all = await buildFromAlbums();
-    return all.filter((w) => w.source_event === ev)[0] || null;
+    return (r.data || [])[0] || null;
+  } catch (e) {
+    return null;
   }
-  return null;
 }
 
-// 作品照片：存的是云存储对象路径，批量换签名链接
+// 作品照片：http(s) 直达；云存储对象路径批量换签名链接
 async function signPhotos(paths, expires) {
   const list = (paths || []).filter(Boolean);
   if (!list.length) return [];
+  const remote = list.filter((p) => /^https?:\/\//.test(p));
+  if (remote.length === list.length) return list;
   try {
-    const map = await cloud.signedUrlMap(list, expires || 3600);
-    return list.map((p) => map[p] || '');
+    const map = await cloud.signedUrlMap(list.filter((p) => !/^https?:\/\//.test(p)), expires || 3600);
+    return list.map((p) => (/^https?:\/\//.test(p) ? p : map[p] || ''));
   } catch (e) {
     console.warn('[data] 签名链接失败', e);
-    return list.map(() => '');
+    return list.map((p) => (/^https?:\/\//.test(p) ? p : ''));
   }
 }
 

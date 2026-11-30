@@ -30,6 +30,7 @@ Page({
       this.setData({
         work: {
           title: work.title || '',
+          en: work.en || '',
           category: work.category || '',
           location: work.location || '',
           shoot_date: work.shoot_date || '',

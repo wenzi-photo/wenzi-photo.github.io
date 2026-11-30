@@ -60,7 +60,7 @@
           <image wx:if="{{item.cover_url}}" class="work-cover" src="{{item.cover_url}}" mode="aspectFill" lazy-load />
           <view wx:else class="work-cover ph">作品</view>
           <view class="work-t serif">{{item.title}}</view>
-          <view class="work-m">{{item.category}}{{item.location ? ' · ' + item.location : ''}}</view>
+          <view class="work-m">{{item.en || item.category}}</view>
         </view>
       </view>
     </scroll-view>

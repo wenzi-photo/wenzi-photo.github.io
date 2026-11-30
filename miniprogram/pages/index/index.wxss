@@ -30,7 +30,7 @@
 .work-card { width: 320rpx; margin-right: 24rpx; flex-shrink: 0; }
 .work-cover { width: 320rpx; height: 426rpx; border-radius: 6rpx; background: #ece1d2; display: block; }
 .work-t { font-size: 28rpx; margin-top: 18rpx; color: #2c2622; }
-.work-m { font-size: 22rpx; color: #a8967f; margin-top: 6rpx; }
+.work-m { font-size: 17rpx; color: #b3a291; margin-top: 8rpx; letter-spacing: 4rpx; font-family: Georgia, serif; }
 
 .work-empty {
   border: 1rpx solid #e4d9ca; background: #fffaf3; border-radius: 8rpx;

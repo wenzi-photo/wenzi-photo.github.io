@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文子 · 设计台</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --paper:#faf7f2; --ink:#1c1a17; --brown:#7a5a3f; --gold:#b08d6a;
+  --line:#e5ddd1; --mute:#8d8277; --panel:#fffdfa;
+}
+html,body{height:100%}
+body{
+  font-family:"Songti SC","STSong","Source Han Serif SC",serif;
+  background:#efeae2; color:var(--ink);
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+.app{display:flex;height:100vh}
+
+/* ---------- 左侧编辑 ---------- */
+.side{
+  width:340px;flex:none;background:var(--panel);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;height:100%;
+}
+.side-head{padding:20px 22px 16px;border-bottom:1px solid var(--line)}
+.side-head h1{font-size:16px;letter-spacing:.18em;font-weight:400}
+.side-head p{margin-top:6px;font-size:11px;color:var(--mute);letter-spacing:.14em;font-family:Georgia,serif}
+.side-body{flex:1;overflow-y:auto;padding:6px 0 40px;scrollbar-width:none}
+.side-body::-webkit-scrollbar{width:0}
+.grp{border-bottom:1px solid var(--line)}
+.grp-h{
+  padding:15px 22px;display:flex;align-items:center;justify-content:space-between;
+  cursor:pointer;user-select:none;
+}
+.grp-h span{font-size:13px;letter-spacing:.1em}
+.grp-h i{
+  font-style:normal;font-size:10px;color:var(--mute);transition:.2s;
+  font-family:Georgia,serif;letter-spacing:.2em;
+}
+.grp.open .grp-h i{transform:rotate(90deg)}
+.grp-b{display:none;padding:0 22px 18px}
+.grp.open .grp-b{display:block}
+label{display:block;margin:12px 0 6px;font-size:11px;color:var(--mute);letter-spacing:.08em}
+input[type=text],textarea,select{
+  width:100%;border:1px solid var(--line);background:#fff;border-radius:3px;
+  padding:8px 10px;font-family:inherit;font-size:13px;color:var(--ink);outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+textarea{resize:vertical;min-height:70px;line-height:1.7}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+
+.pk{border:1px solid var(--line);border-radius:3px;padding:10px;margin-top:10px;background:#fff}
+.pk input{margin-bottom:6px}
+.pk .mini{font-size:10px;color:var(--mute);letter-spacing:.06em}
+
+.wk{border:1px solid var(--line);border-radius:3px;margin-top:10px;background:#fff;overflow:hidden}
+.wk-h{display:flex;align-items:center;gap:8px;padding:8px;cursor:pointer}
+.wk-h img{width:36px;height:48px;object-fit:cover;border-radius:2px;flex:none}
+.wk-h b{font-size:12px;font-weight:500;display:block}
+.wk-h small{font-size:10px;color:var(--mute)}
+.wk-b{padding:0 10px 10px;display:none}
+.wk.open .wk-b{display:block}
+.thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px}
+.thumbs img{
+  width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:2px;cursor:pointer;
+  opacity:.45;transition:.15s;border:1px solid transparent;
+}
+.thumbs img:hover{opacity:.8}
+.thumbs img.on{opacity:1;border-color:var(--brown)}
+
+/* ---------- 右侧预览 ---------- */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.tabs{
+  position:absolute;top:18px;left:50%;transform:translateX(-50%);
+  display:flex;gap:2px;background:#fff;border:1px solid var(--line);border-radius:40px;padding:3px;
+}
+.tabs button{
+  border:none;background:none;font-family:inherit;font-size:12px;letter-spacing:.1em;
+  padding:7px 16px;border-radius:40px;cursor:pointer;color:var(--mute);transition:.18s;
+}
+.tabs button.on{background:var(--ink);color:#faf7f2}
+
+.phone{
+  width:352px;height:648px;background:#000;border-radius:32px;padding:8px;
+  box-shadow:0 30px 70px rgba(60,45,30,.22),0 0 0 1px rgba(0,0,0,.06);
+  margin-top:40px;
+}
+.screen{
+  width:100%;height:100%;background:var(--paper);border-radius:26px;overflow-y:auto;
+  overflow-x:hidden;position:relative;scroll-behavior:smooth;
+}
+.screen::-webkit-scrollbar{width:0}
+
+/* ---------- 手机内页面 ---------- */
+.pg{display:none;padding-bottom:40px}
+.pg.on{display:block}
+
+.nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px 12px;position:sticky;top:0;background:rgba(250,247,242,.94);
+  backdrop-filter:blur(8px);z-index:9;border-bottom:1px solid rgba(229,221,209,.6);
+}
+.nav .b{font-size:11px;letter-spacing:.28em;font-family:Georgia,serif}
+.nav .m{font-size:9px;letter-spacing:.2em;color:var(--mute);margin-top:2px}
+.nav .ico{font-size:15px;color:var(--brown)}
+
+.hero{padding:34px 24px 18px}
+.hero .en{font-size:8.5px;letter-spacing:.42em;color:var(--gold);font-family:Georgia,serif}
+.hero h2{
+  font-size:27px;line-height:1.62;font-weight:400;letter-spacing:.06em;
+  margin-top:14px;
+}
+.hero p{margin-top:14px;font-size:12px;line-height:2;color:var(--mute);letter-spacing:.06em}
+.hero .line{width:26px;height:1px;background:var(--brown);margin-top:20px;opacity:.5}
+
+.cover{margin:6px 0 0}
+.cover img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover}
+
+.entries{display:flex;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:26px}
+.entries div{
+  flex:1;padding:18px 0;text-align:center;border-right:1px solid var(--line);
+}
+.entries div:last-child{border-right:none}
+.entries b{display:block;font-size:12.5px;font-weight:400;letter-spacing:.1em}
+.entries small{display:block;font-size:8px;color:var(--mute);letter-spacing:.2em;margin-top:5px;font-family:Georgia,serif}
+
+.sec-t{padding:32px 24px 14px;display:flex;align-items:baseline;justify-content:space-between}
+.sec-t h3{font-size:15px;font-weight:400;letter-spacing:.14em}
+.sec-t em{font-style:normal;font-size:8px;color:var(--mute);letter-spacing:.24em;font-family:Georgia,serif}
+
+.hscroll{display:flex;gap:10px;overflow-x:auto;padding:0 24px 8px;scrollbar-width:none}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll .it{flex:none;width:148px}
+.hscroll .it img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.hscroll .it b{display:block;font-size:11px;font-weight:400;margin-top:8px;letter-spacing:.08em}
+.hscroll .it small{font-size:8px;color:var(--mute);font-family:Georgia,serif;letter-spacing:.16em}
+
+.pills{display:flex;gap:6px;padding:14px 24px 16px;overflow-x:auto;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pills span{
+  flex:none;font-size:11px;letter-spacing:.12em;padding:6px 14px;border-radius:30px;
+  border:1px solid var(--line);color:var(--mute);cursor:pointer;transition:.18s;background:#fff;
+}
+.pills span.on{background:var(--ink);color:#faf7f2;border-color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 20px}
+.grid .g{position:relative;overflow:hidden;background:#eee}
+.grid .g img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;transition:transform .5s}
+.grid .g:active img{transform:scale(1.03)}
+.grid .g .cap{
+  position:absolute;left:0;right:0;bottom:0;padding:20px 10px 9px;
+  background:linear-gradient(transparent,rgba(0,0,0,.42));
+  color:#fff;font-size:10.5px;letter-spacing:.1em;
+}
+.grid .g .cap small{display:block;font-size:7.5px;opacity:.78;letter-spacing:.22em;font-family:Georgia,serif;margin-top:2px}
+
+.pk-card{
+  margin:0 20px 12px;border:1px solid var(--line);background:#fff;padding:18px 18px 16px;position:relative;
+}
+.pk-card.hot{border-color:var(--brown)}
+.pk-card.hot:after{
+  content:"最多人选";position:absolute;top:0;right:0;background:var(--brown);color:#faf7f2;
+  font-size:8px;letter-spacing:.16em;padding:4px 9px;
+}
+.pk-card h4{font-size:14px;font-weight:400;letter-spacing:.12em}
+.pk-card .price{margin-top:8px;font-family:Georgia,serif}
+.pk-card .price b{font-size:25px;font-weight:400;letter-spacing:.02em}
+.pk-card .price i{font-style:normal;font-size:11px;color:var(--mute);margin-left:3px}
+.pk-card ul{margin:12px 0 0;list-style:none}
+.pk-card li{font-size:11px;color:#5d544a;line-height:2.05;padding-left:11px;position:relative}
+.pk-card li:before{content:"";position:absolute;left:0;top:9px;width:3px;height:3px;background:var(--gold);border-radius:50%}
+.pk-card .gift{
+  margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);
+  font-size:10px;color:var(--brown);letter-spacing:.06em;
+}
+
+.about{padding:6px 24px 0}
+.about p{font-size:12.5px;line-height:2.25;color:#3d372f;letter-spacing:.04em;margin-bottom:16px;white-space:pre-line}
+.about h5{font-size:9px;letter-spacing:.26em;color:var(--gold);font-family:Georgia,serif;margin:26px 0 10px;font-weight:400}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:10px;border:1px solid var(--line);padding:4px 9px;color:var(--mute);background:#fff}
+.step{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid rgba(229,221,209,.7)}
+.step b{font-size:11px;font-weight:400;width:34px;flex:none;color:var(--brown);letter-spacing:.1em}
+.step span{font-size:11px;line-height:1.9;color:#5d544a}
+
+.foot{text-align:center;padding:44px 24px 30px;border-top:1px solid var(--line);margin-top:34px}
+.foot .e{font-size:8.5px;letter-spacing:.4em;color:var(--gold);font-family:Georgia,serif}
+.foot .n{font-size:12px;letter-spacing:.12em;margin-top:10px}
+.foot .w{margin-top:8px;font-size:10px;color:var(--mute);letter-spacing:.06em}
+
+.bar{
+  position:fixed;left:0;right:0;bottom:0;background:rgba(250,247,242,.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--line);padding:11px 18px 16px;display:flex;gap:10px;
+}
+.bar button{
+  flex:1;border:none;font-family:inherit;font-size:12.5px;letter-spacing:.14em;
+  padding:12px;border-radius:3px;cursor:pointer;
+}
+.bar .main{background:var(--ink);color:#faf7f2}
+.bar .ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+
+/* 工具条 */
+.toolbar{
+  position:absolute;right:24px;bottom:24px;display:flex;flex-direction:column;gap:8px;
+}
+.toolbar button{
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;
+  cursor:pointer;font-size:15px;color:var(--brown);font-family:Georgia,serif;
+  box-shadow:0 4px 14px rgba(60,45,30,.08);
+}
+.toolbar button:hover{background:var(--ink);color:#faf7f2;border-color:var(--ink)}
+
+.status{
+  position:absolute;left:50%;transform:translateX(-50%);bottom:10px;font-size:10px;color:#b3a898;letter-spacing:.1em;
+}
+
+.toast{
+  position:fixed;left:50%;top:24px;transform:translate(-50%,-20px);opacity:0;
+  background:var(--ink);color:#faf7f2;font-size:12px;letter-spacing:.12em;
+  padding:11px 22px;border-radius:3px;transition:.25s;pointer-events:none;z-index:99;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 左：编辑 ============ -->
+  <aside class="side">
+    <div class="side-head">
+      <h1>设 计 台</h1>
+      <p>WENZI · DESIGN CONSOLE</p>
+    </div>
+    <div class="side-body" id="sideBody"></div>
+  </aside>
+
+  <!-- ============ 右：预览 ============ -->
+  <main class="stage">
+    <div class="tabs" id="tabs">
+      <button data-pg="index" class="on">首页</button>
+      <button data-pg="works">作品</button>
+      <button data-pg="pricing">套餐</button>
+      <button data-pg="about">关于</button>
+    </div>
+
+    <div class="phone">
+      <div class="screen" id="screen"></div>
+    </div>
+
+    <div class="status" id="status">已保存到本机</div>
+    <div class="toolbar">
+      <button id="btnSync" title="同步到云" style="background:#7a5a3f;color:#faf7f2;border-color:#7a5a3f">⇪</button>
+      <button id="btnExport" title="导出配置">↓</button>
+      <button id="btnReset" title="恢复默认">↺</button>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="./cloudbase.full.js"></script>
+
+<script>
+/* ================== 默认内容 ================== */
+const WORKS_RAW = [
+  {
+    id:'A', title:'花园序曲', en:'GARDEN PRELUDE', cat:'纯白',
+    date:'2026.08.21', place:'花园酒店',
+    cover:'work_photos/A01.jpg',
+    photos:['A01','A02','A03','A04','A05','A06','A07'].map(x=>'work_photos/'+x+'.jpg')
+  },
+  {
+    id:'B', title:'红妆', en:'RED VEIL', cat:'红妆',
+    date:'2026.08.31', place:'花园酒店',
+    cover:'work_photos/B01.jpg',
+    photos:['B01','B02','B03','B04','B05','B06','B07'].map(x=>'work_photos/'+x+'.jpg')
+  },
+  {
+    id:'C', title:'出阁', en:'THE LEAVING', cat:'出阁',
+    date:'2026.11.16', place:'茂名 · 高州',
+    cover:'work_photos/C01.jpg',
+    photos:['C01','C02','C03','C04','C05','C06','C07','C08'].map(x=>'work_photos/'+x+'.jpg')
+  },
+  {
+    id:'D', title:'喜宴', en:'THE FEAST', cat:'迎娶',
+    date:'2026.11.24', place:'茂名 · 高州',
+    cover:'work_photos/D01.jpg',
+    photos:['D01','D02','D03','D04','D05','D06','D07','D08'].map(x=>'work_photos/'+x+'.jpg')
+  }
+];
+
+const DEFAULT = {
+  brand:'蚊子 · 婚礼跟拍',
+  brandEn:'WENZI WEDDING',
+  slogan:'让婚礼，\n按它本来的样子发生。',
+  sub:'广东茂名 · 单人婚礼跟拍 · 第八年',
+  city:'广东 · 茂名',
+  years:'8',
+  intro:'我是蚊子，广东茂名人，做婚礼跟拍第 8 年。\n\n不摆拍、不喊口令，尽量让婚礼按它本来的节奏走。我习惯站在稍远一点的地方，等那些没被安排的瞬间自己出现——父亲替女儿别上胸花的手，散场时母亲一个人坐在角落，朋友笑到眼睛都没了。\n\n单人跟拍，从早妆到散场全程在场，当天所有照片都由我自己拍、自己修。',
+  equipment:['Canon EOS R6','Canon EOS RP','RF 35mm F1.8','RF 85mm F2','EF 24-70mm F2.8'],
+  services:['婚礼全天跟拍','订婚 / 领证跟拍','婚纱写真','商业活动记录'],
+  process:[
+    {t:'沟通',d:'提前聊一次，确认流程、场地、在意的人和必须拍到的画面。'},
+    {t:'拍摄',d:'当天从早妆跟到散场，不干预流程，只在对的位置等。'},
+    {t:'交付',d:'7 个工作日内出预览，线上选片，选完 15 天内交付精修原图。'}
+  ],
+  wechat:'FMzailushang',
+  packages:[
+    {name:'轻享档',price:1680,unit:'场',desc:'半天跟拍，适合小型仪式或领证',
+     includes:['4 小时跟拍','精修 80 张','全部原片（调色）','线上选片'],gifts:[],hot:false},
+    {name:'标准档',price:2180,unit:'场',desc:'全天跟拍，从早妆到散场',
+     includes:['全天跟拍（8 小时）','精修 150 张','全部原片（调色）','线上选片','7 个工作日出预览'],gifts:['赠 10 寸摆台一个'],hot:true},
+    {name:'尊享档',price:2980,unit:'场',desc:'全天跟拍 + 双机位 + 快剪',
+     includes:['全天跟拍（10 小时）','精修 220 张','全部原片（调色）','双机位','当天快剪 1 条','线上选片'],gifts:['赠 12 寸相册一本','赠 10 寸摆台一个'],hot:false}
+  ],
+  works: WORKS_RAW
+};
+
+/* ================== 状态 ================== */
+const KEY = 'wenzi_design_v2';
+let S = load();
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return JSON.parse(JSON.stringify(DEFAULT));
+    const d = JSON.parse(raw);
+    return Object.assign(JSON.parse(JSON.stringify(DEFAULT)), d);
+  }catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); }
+}
+function save(silent){
+  localStorage.setItem(KEY, JSON.stringify(S));
+  const st = document.getElementById('status');
+  st.textContent = '已保存 · ' + new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+  if(!silent) toast('已保存');
+}
+function toast(t){
+  const el = document.getElementById('toast');
+  el.textContent = t; el.classList.add('on');
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.classList.remove('on'), 1600);
+}
+
+/* ================== 左侧面板 ================== */
+function group(title, id, open, bodyHTML){
+  return `<div class="grp ${open?'open':''}" data-g="${id}">
+    <div class="grp-h"><span>${title}</span><i>›</i></div>
+    <div class="grp-b">${bodyHTML}</div>
+  </div>`;
+}
+
+function renderSide(){
+  const pk = S.packages.map((p,i)=>`
+    <div class="pk">
+      <input type="text" data-k="packages" data-i="${i}" data-f="name" value="${esc(p.name)}" placeholder="档位名">
+      <div class="row">
+        <input type="text" data-k="packages" data-i="${i}" data-f="price" value="${p.price}" placeholder="价格">
+        <input type="text" data-k="packages" data-i="${i}" data-f="desc" value="${esc(p.desc)}" placeholder="一句话描述">
+      </div>
+      <div class="mini" style="margin-top:6px">包含项（每行一条）</div>
+      <textarea data-k="packages" data-i="${i}" data-f="includes" rows="4">${(p.includes||[]).join('\n')}</textarea>
+      <div class="mini" style="margin-top:6px">赠品（每行一条）</div>
+      <textarea data-k="packages" data-i="${i}" data-f="gifts" rows="2">${(p.gifts||[]).join('\n')}</textarea>
+      <label style="display:flex;align-items:center;gap:7px;margin-top:8px">
+        <input type="checkbox" data-k="packages" data-i="${i}" data-f="hot" ${p.hot?'checked':''} style="width:auto"> <span class="mini">设为主推</span>
+      </label>
+    </div>`).join('');
+
+  const wk = S.works.map((w,i)=>{
+    const thumbs = (w.photos||[]).map((p,j)=>
+      `<img src="${p}" data-w="${i}" data-p="${j}" class="${w.cover===p?'on':''}">`).join('');
+    return `<div class="wk" data-wk="${i}">
+      <div class="wk-h">
+        <img src="${w.cover}">
+        <div style="flex:1"><b>${esc(w.title)}</b><small>${w.photos.length} 张 · ${esc(w.cat)}</small></div>
+      </div>
+      <div class="wk-b">
+        <div class="row">
+          <input type="text" data-k="works" data-i="${i}" data-f="title" value="${esc(w.title)}" placeholder="作品名">
+          <input type="text" data-k="works" data-i="${i}" data-f="cat" value="${esc(w.cat)}" placeholder="分类">
+        </div>
+        <div class="row" style="margin-top:6px">
+          <input type="text" data-k="works" data-i="${i}" data-f="date" value="${esc(w.date)}" placeholder="日期">
+          <input type="text" data-k="works" data-i="${i}" data-f="place" value="${esc(w.place)}" placeholder="地点">
+        </div>
+        <div class="mini" style="margin-top:8px">点小图换封面</div>
+        <div class="thumbs">${thumbs}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('sideBody').innerHTML =
+    group('品牌','brand',true,`
+      <label>中文名</label><input type="text" data-k="brand" value="${esc(S.brand)}">
+      <label>英文名</label><input type="text" data-k="brandEn" value="${esc(S.brandEn)}">
+      <label>主标题</label><textarea data-k="slogan" rows="2">${esc(S.slogan)}</textarea>
+      <label>副标</label><input type="text" data-k="sub" value="${esc(S.sub)}">
+    `) +
+    group('作品','works',true, wk) +
+    group('套餐','packages',false, pk) +
+    group('关于','about',false,`
+      <label>简介正文</label><textarea data-k="intro" rows="8">${esc(S.intro)}</textarea>
+      <label>城市</label><input type="text" data-k="city" value="${esc(S.city)}">
+      <label>从业年数</label><input type="text" data-k="years" value="${esc(S.years)}">
+      <label>设备（每行一条）</label><textarea data-k="equipment" rows="4">${S.equipment.join('\n')}</textarea>
+      <label>服务（每行一条）</label><textarea data-k="services" rows="4">${S.services.join('\n')}</textarea>
+      <label>微信号</label><input type="text" data-k="wechat" value="${esc(S.wechat)}">
+    `);
+
+  bindSide();
+}
+
+function esc(s){ return String(s==null?'':s).replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+function bindSide(){
+  document.querySelectorAll('.grp-h').forEach(h=>{
+    h.onclick = ()=> h.parentElement.classList.toggle('open');
+  });
+  document.querySelectorAll('.wk-h').forEach(h=>{
+    h.onclick = ()=> h.parentElement.classList.toggle('open');
+  });
+
+  document.querySelectorAll('.grp-b [data-k]').forEach(el=>{
+    const ev = el.tagName==='TEXTAREA'||el.type==='checkbox' ? 'change':'input';
+    el.addEventListener(ev, e=>{
+      const k = el.dataset.k, i = el.dataset.i, f = el.dataset.f;
+      let v = el.type==='checkbox' ? el.checked : el.value;
+      if(k==='packages'){
+        if(f==='includes'||f==='gifts') v = String(v).split('\n').map(x=>x.trim()).filter(Boolean);
+        if(f==='price') v = Number(v)||0;
+        S.packages[i][f] = v;
+      }else if(k==='works'){
+        S.works[i][f] = v;
+      }else if(k==='equipment'||k==='services'){
+        S[k] = String(v).split('\n').map(x=>x.trim()).filter(Boolean);
+      }else{
+        S[k] = v;
+      }
+      renderPreview(); save(true);
+      if(k!=='works') renderPreviewOnly();
+    });
+  });
+
+  document.querySelectorAll('.thumbs img').forEach(img=>{
+    img.onclick = ()=>{
+      const i = +img.dataset.w, p = img.dataset.p;
+      S.works[i].cover = S.works[i].photos[p];
+      save(true); renderSide(); renderPreview(); toast('封面已换');
+    };
+  });
+}
+
+/* 只刷预览，不重绘侧栏（避免输入焦点丢失） */
+function renderPreviewOnly(){ renderPreview(); }
+
+/* ================== 预览 ================== */
+function renderPreview(){
+  const s = S;
+  const featured = s.works.slice(0,4);
+
+  const html = `
+  <!-- 首页 -->
+  <section class="pg on" data-pg="index">
+    <div class="nav">
+      <div><div class="b">${s.brandEn}</div><div class="m">${s.brand}</div></div>
+      <div class="ico">☰</div>
+    </div>
+    <div class="hero">
+      <div class="en">WEDDING PHOTOGRAPHY · SINCE 2018</div>
+      <h2>${nl(s.slogan)}</h2>
+      <p>${s.sub}</p>
+      <div class="line"></div>
+    </div>
+    <div class="cover"><img src="${s.works[0].cover}"></div>
+    <div class="entries">
+      <div><b>作品</b><small>WORKS</small></div>
+      <div><b>套餐</b><small>PRICING</small></div>
+      <div><b>预约</b><small>BOOKING</small></div>
+    </div>
+    <div class="sec-t"><h3>精选</h3><em>SELECTED</em></div>
+    <div class="hscroll">
+      ${featured.map(w=>`<div class="it">
+        <img src="${w.cover}">
+        <b>${w.title}</b><small>${w.en}</small>
+      </div>`).join('')}
+    </div>
+    <div class="sec-t"><h3>主推套餐</h3><em>PACKAGE</em></div>
+    ${pkCard(s.packages.find(p=>p.hot)||s.packages[1])}
+    <div class="foot">
+      <div class="e">${s.brandEn}</div>
+      <div class="n">${s.brand}</div>
+      <div class="w">微信 ${s.wechat} · ${s.city}</div>
+    </div>
+  </section>
+
+  <!-- 作品 -->
+  <section class="pg" data-pg="works">
+    <div class="nav">
+      <div><div class="b">${s.brandEn}</div><div class="m">作品集</div></div>
+      <div class="ico">☰</div>
+    </div>
+    <div class="pills" id="catPills">
+      <span class="on" data-c="全部">全部</span>
+      ${s.works.map(w=>`<span data-c="${w.cat}">${w.cat}</span>`).join('')}
+    </div>
+    <div class="grid" id="workGrid">
+      ${s.works.map(w=>`<div class="g" data-c="${w.cat}">
+        <img src="${w.cover}">
+        <div class="cap">${w.title}<small>${w.en}</small></div>
+      </div>`).join('')}
+    </div>
+    <div class="foot">
+      <div class="e">${s.brandEn}</div>
+      <div class="n">${s.years} 年 · ${s.city}</div>
+    </div>
+  </section>
+
+  <!-- 套餐 -->
+  <section class="pg" data-pg="pricing">
+    <div class="nav">
+      <div><div class="b">${s.brandEn}</div><div class="m">套餐</div></div>
+      <div class="ico">☰</div>
+    </div>
+    <div class="hero" style="padding-bottom:6px">
+      <div class="en">PRICING</div>
+      <h2 style="font-size:23px">明码标价，<br>没有第二张报价单。</h2>
+      <div class="line"></div>
+    </div>
+    <div style="height:24px"></div>
+    ${s.packages.map(pkCard).join('')}
+    <div class="foot">
+      <div class="e">BOOKING</div>
+      <div class="n">微信 ${s.wechat}</div>
+    </div>
+  </section>
+
+  <!-- 关于 -->
+  <section class="pg" data-pg="about">
+    <div class="nav">
+      <div><div class="b">${s.brandEn}</div><div class="m">关于</div></div>
+      <div class="ico">☰</div>
+    </div>
+    <div class="hero" style="padding-bottom:8px">
+      <div class="en">ABOUT</div>
+      <h2 style="font-size:24px">蚊子</h2>
+      <p>${s.city} · 第 ${s.years} 年</p>
+    </div>
+    <div class="about">
+      <p>${s.intro}</p>
+      <h5>SERVICE</h5>
+      <div class="tags">${s.services.map(x=>`<span>${x}</span>`).join('')}</div>
+      <h5>PROCESS</h5>
+      ${s.process.map(p=>`<div class="step"><b>${p.t}</b><span>${p.d}</span></div>`).join('')}
+      <h5>GEAR</h5>
+      <div class="tags">${s.equipment.map(x=>`<span>${x}</span>`).join('')}</div>
+    </div>
+    <div class="foot">
+      <div class="e">${s.brandEn}</div>
+      <div class="n">${s.wechat}</div>
+    </div>
+  </section>`;
+
+  const screen = document.getElementById('screen');
+  const cur = document.querySelector('.pg.on');
+  const keep = cur ? cur.dataset.pg : 'index';
+  screen.innerHTML = html;
+  switchPg(keep);
+  bindPreview();
+}
+
+function pkCard(p){
+  if(!p) return '';
+  return `<div class="pk-card ${p.hot?'hot':''}">
+    <h4>${p.name} <span style="font-size:10px;color:#8d8277;letter-spacing:.06em">${p.desc||''}</span></h4>
+    <div class="price"><b>¥${p.price}</b><i>/ ${p.unit||'场'}</i></div>
+    <ul>${(p.includes||[]).map(x=>`<li>${x}</li>`).join('')}</ul>
+    ${(p.gifts&&p.gifts.length)?`<div class="gift">${p.gifts.join(' · ')}</div>`:''}
+  </div>`;
+}
+
+function nl(t){ return String(t||'').replace(/\n/g,'<br>'); }
+
+function bindPreview(){
+  document.querySelectorAll('#catPills span').forEach(el=>{
+    el.onclick = ()=>{
+      document.querySelectorAll('#catPills span').forEach(x=>x.classList.remove('on'));
+      el.classList.add('on');
+      const c = el.dataset.c;
+      document.querySelectorAll('#workGrid .g').forEach(g=>{
+        g.style.display = (c==='全部'||g.dataset.c===c)?'':'none';
+      });
+    };
+  });
+}
+
+function switchPg(name){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on', p.dataset.pg===name));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on', b.dataset.pg===name));
+  document.getElementById('screen').scrollTop = 0;
+}
+
+/* ================== 交互 ================== */
+document.getElementById('tabs').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  switchPg(b.dataset.pg);
+});
+
+/* ---------- 云端同步 ---------- */
+function absolutize(o){
+  const base = location.origin + '/';
+  const fix = (x)=> (typeof x==='string' && x.indexOf('work_photos/')===0) ? base+x : x;
+  const walk = (v)=>{
+    if(Array.isArray(v)) return v.map(walk);
+    if(v && typeof v==='object'){ const n={}; Object.keys(v).forEach(k=>n[k]=walk(v[k])); return n; }
+    return fix(v);
+  };
+  return walk(o);
+}
+const CFG = {
+  env:'wenzi-photo-d5g7d8v4ld307c0af',
+  accessKey:'eyJhbGciOiJSUzI1NiIsImtpZCI6IjYzNTFhOGEwLTdkNzgtNDhkYy1hYTNkLWQ4NDE2MDVmMWM4ZCJ9.eyJpc3MiOiJodHRwczovL3dlbnppLXBob3RvLWQ1ZzdkOHY0bGQzMDdjMGFmLmFwLXNoYW5naGFpLnRjYi1hcGkudGVuY2VudGNsb3VkYXBpLmNvbSIsInN1YiI6ImFub24iLCJhdWQiOiJ3ZW56aS1waG90by1kNWc3ZDh2NGxkMzA3YzBhZiIsImV4cCI6NDA5OTczNTg2MSwiaWF0IjoxNzk2MDUyNjYxLCJub25jZSI6IkUtc2JpczNkUWMta0tOUnJ2Tl8yd2ciLCJhdF9oYXNoIjoiRS1zYmlzM2RRYy1rS05ScnZOXzJ3ZyIsIm5hbWUiOiJBbm9ueW1vdXMiLCJzY29wZSI6ImFub255bW91cyIsInByb2plY3RfaWQiOiJ3ZW56aS1waG90by1kNWc3ZDh2NGxkMzA3YzBhZiIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJyb2xlIjoiYW5vbiIsImlzX2Fub255bW91cyI6dHJ1ZSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiYW5vbnltb3VzIiwicHJvdmlkZXJzIjpbImFub255bW91cyJdfSwidXNlcl9tZXRhZGF0YSI6eyJuYW1lIjoiQW5vbnltb3VzIn0sInVzZXJfdHlwZSI6IiIsImNsaWVudF90eXBlIjoiY2xpZW50X3VzZXIiLCJpc19zeXN0ZW1fYWRtaW4iOmZhbHNlfQ.m52T92uY1jmHGFkJTWbDX2LZbxb7SgS-gXV-HYhWB0HDdqwb5ciq77D8tm8LN3094q9c6W_WmRW5MpSzFttIwtwTNaawTYQRxZunpYOqatQJYfH6Mc0I_VSAijdy8R0uzqq2RV1c9p2N3B8-umoSyns_dqosb26ihZJiH4t0K_HWwmLlOlNHIOoPeKmn3iAVTC9_ihl_SbseYqhhh1MotRLCx_f09WUNuKG3ll_Omc4x9BBY1sW788-_D9I65YRykuHQZNmjit4yTpQV6TT1SDvN6jRRVU--7Bx36xf6DtMFGQ9tz_sVpNz1lx7JIR1ZTer2hCAvBRDhpFIbGFnvcA'
+};
+let _app=null,_db=null,_ready=null;
+
+async function cloud(){
+  if(_db) return _db;
+  if(_ready) return _ready;
+  _ready = (async ()=>{
+    if(typeof cloudbase==='undefined') throw new Error('SDK 未加载');
+    _app = cloudbase.init({env:CFG.env, accessKey:CFG.accessKey});
+    try{
+      const auth=_app.auth();
+      if(auth && auth.anonymousAuthProvider) await auth.anonymousAuthProvider().signIn();
+      else if(auth && auth.signInAnonymously) await auth.signInAnonymously();
+    }catch(e){ console.warn('匿名登录跳过', e); }
+    _db=_app.database();
+    return _db;
+  })();
+  return _ready;
+}
+
+document.getElementById('btnSync').onclick = async ()=>{
+  const btn = document.getElementById('btnSync');
+  btn.disabled = true;
+  toast('正在同步…');
+  try{
+    const db = await cloud();
+    await db.collection('photos').add({
+      event_id:'site-content',
+      code:'v'+Date.now(),
+      order:0,
+      payload: absolutize(JSON.parse(JSON.stringify(S))),
+      saved_at: Date.now()
+    });
+    document.getElementById('status').textContent = '已同步 · ' + new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+    toast('已同步到小程序');
+  }catch(e){
+    console.error(e);
+    toast('同步失败：' + (e.message||'网络'));
+  }finally{
+    btn.disabled = false;
+  }
+};
+
+document.getElementById('btnExport').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(S,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'content.json';
+  a.click();
+  toast('已导出 content.json');
+};
+
+document.getElementById('btnReset').onclick = ()=>{
+  if(!confirm('恢复默认内容？当前修改会丢失。')) return;
+  localStorage.removeItem(KEY);
+  S = load();
+  renderSide(); renderPreview(); toast('已恢复默认');
+};
+
+/* ================== 启动 ================== */
+renderSide();
+renderPreview();
+</script>
+</body>
+</html>

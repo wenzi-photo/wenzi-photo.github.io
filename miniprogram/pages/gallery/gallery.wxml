@@ -29,13 +29,13 @@
 
   <view wx:else class="grid">
     <view class="item" wx:for="{{list}}" wx:key="work_id" data-id="{{item.work_id}}" bindtap="goWork">
-      <image wx:if="{{item.cover_url}}" class="cover" src="{{item.cover_url}}" mode="aspectFill" lazy-load />
-      <view wx:else class="cover ph">作品</view>
-      <view class="t serif">{{item.title}}</view>
-      <view class="m">
-        <text>{{item.category}}</text>
-        <text wx:if="{{item.location}}"> · {{item.location}}</text>
-        <text wx:if="{{item.count}}"> · {{item.count}} 张</text>
+      <view class="box">
+        <image wx:if="{{item.cover_url}}" class="cover" src="{{item.cover_url}}" mode="aspectFill" lazy-load />
+        <view wx:else class="cover ph">作品</view>
+        <view class="cap">
+          <view class="t serif">{{item.title}}</view>
+          <view class="en">{{item.en || item.category}}</view>
+        </view>
       </view>
     </view>
   </view>

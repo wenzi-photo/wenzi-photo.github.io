@@ -45,6 +45,7 @@ Page({
       const all = works.map((w) => ({
         work_id: w.work_id,
         title: w.title || '',
+        en: w.en || '',
         category: w.category || '其他',
         location: w.location || '',
         shoot_date: w.shoot_date || '',
