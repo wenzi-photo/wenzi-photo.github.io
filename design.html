@@ -201,6 +201,30 @@ textarea{resize:vertical;min-height:70px;line-height:1.7}
 .bar .main{background:var(--ink);color:#faf7f2}
 .bar .ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 
+/* 报价单样式 */
+.q-head { padding: 26px 22px 0; text-align: center; }
+.q-head .en { font-size: 7.5px; letter-spacing: 4px; color: #b3a291; font-family: Georgia, serif; }
+.q-head h2 { font-size: 19px; letter-spacing: 3px; margin-top: 12px; font-weight: 400; }
+.q-head .sub { font-size: 10px; color: #a8967f; letter-spacing: 3px; margin-top: 8px; }
+.q-rule { width: 22px; height: 1px; background: #c9b7a1; margin: 14px auto 0; }
+
+.q-price { text-align: center; padding: 16px 20px 22px; }
+.q-price .cur { font-size: 13px; vertical-align: 20px; }
+.q-price .num { font-size: 52px; font-family: Georgia, serif; letter-spacing: 1px; line-height: 1; }
+.q-price .inc { font-size: 10px; color: #6b6056; letter-spacing: 1px; margin-top: 14px; }
+.q-price .extra { font-size: 9px; color: #a8967f; letter-spacing: 1px; margin-top: 6px; }
+
+.q-terms { padding: 0 20px; }
+.q-term { padding: 22px 0 6px; border-top: 1px solid #e8ddcf; }
+.q-term:first-child { border-top: none; }
+.qt-head { display: flex; align-items: baseline; }
+.qt-no { font-size: 8px; color: #c0ae98; font-family: Georgia, serif; width: 20px; }
+.qt-title { font-size: 13px; letter-spacing: 1.5px; flex: 1; }
+.qt-en { font-size: 7px; color: #c8baa8; letter-spacing: 2px; font-family: Georgia, serif; }
+.qt-item { display: flex; margin-top: 11px; }
+.qt-item i { width: 3px; height: 3px; border-radius: 50%; background: #c9a97a; margin: 7px 9px 0 2px; flex: none; }
+.qt-item span { font-size: 10.5px; line-height: 1.85; color: #4a4038; flex: 1; }
+
 /* 工具条 */
 .toolbar{
   position:absolute;right:24px;bottom:24px;display:flex;flex-direction:column;gap:8px;
@@ -265,25 +289,13 @@ textarea{resize:vertical;min-height:70px;line-height:1.7}
 /* ================== 默认内容 ================== */
 const WORKS_RAW = [
   {
-    id:'A', title:'花园序曲', en:'GARDEN PRELUDE', cat:'纯白',
-    date:'2026.08.21', place:'花园酒店',
-    cover:'work_photos/A01.jpg',
-    photos:['A01','A02','A03','A04','A05','A06','A07'].map(x=>'work_photos/'+x+'.jpg')
-  },
-  {
-    id:'B', title:'红妆', en:'RED VEIL', cat:'红妆',
-    date:'2026.08.31', place:'花园酒店',
-    cover:'work_photos/B01.jpg',
-    photos:['B01','B02','B03','B04','B05','B06','B07'].map(x=>'work_photos/'+x+'.jpg')
-  },
-  {
-    id:'C', title:'出阁', en:'THE LEAVING', cat:'出阁',
+    id:'leaving', title:'出阁', en:'THE LEAVING', cat:'婚礼',
     date:'2026.11.16', place:'茂名 · 高州',
     cover:'work_photos/C01.jpg',
     photos:['C01','C02','C03','C04','C05','C06','C07','C08'].map(x=>'work_photos/'+x+'.jpg')
   },
   {
-    id:'D', title:'喜宴', en:'THE FEAST', cat:'迎娶',
+    id:'feast', title:'喜宴', en:'THE FEAST', cat:'婚礼',
     date:'2026.11.24', place:'茂名 · 高州',
     cover:'work_photos/D01.jpg',
     photos:['D01','D02','D03','D04','D05','D06','D07','D08'].map(x=>'work_photos/'+x+'.jpg')
@@ -307,14 +319,42 @@ const DEFAULT = {
   ],
   wechat:'FMzailushang',
   packages:[
-    {name:'轻享档',price:1680,unit:'场',desc:'半天跟拍，适合小型仪式或领证',
-     includes:['4 小时跟拍','精修 80 张','全部原片（调色）','线上选片'],gifts:[],hot:false},
-    {name:'标准档',price:2180,unit:'场',desc:'全天跟拍，从早妆到散场',
-     includes:['全天跟拍（8 小时）','精修 150 张','全部原片（调色）','线上选片','7 个工作日出预览'],gifts:['赠 10 寸摆台一个'],hot:true},
-    {name:'尊享档',price:2980,unit:'场',desc:'全天跟拍 + 双机位 + 快剪',
-     includes:['全天跟拍（10 小时）','精修 220 张','全部原片（调色）','双机位','当天快剪 1 条','线上选片'],gifts:['赠 12 寸相册一本','赠 10 寸摆台一个'],hot:false}
+    {
+      name:'婚礼跟拍',
+      price:2180,
+      unit:'场',
+      desc:'全天跟拍，从早妆到散场',
+      includes:['全天跟拍（8 小时）','精修 150 张','全部原片（调色）','线上选片','7 个工作日出预览'],
+      gifts:['赠 10 寸摆台一个'],
+      hot:true
+    }
   ],
-  works: WORKS_RAW
+  works: WORKS_RAW,
+  terms: [
+    { no:'01', title:'定金注意事项', en:'DEPOSIT', items:[
+      '预收档期定金 ¥1000，档期以到账为准，不接受口头预留；尾款 ¥1180，拍摄完成当天结清，尾款结清后即可交付全部底片。',
+      '新人个人原因取消：定金不予退还，可帮忙优先协商转让档期（有合适档期前提下）。',
+      '可免费改期 1 次，以摄影师有空档为准；改期后撞档，订单 1 年内可转让（需有可安排档期）。',
+      '如摄影师遇到突发情况无法到场，会优先协调同水准替补；无法安排则全额退还已收款。'
+    ]},
+    { no:'02', title:'拍摄说明', en:'SHOOTING', items:[
+      '默认回乡祭祖不跟拍、车队行驶途中不拍摄、不拍送客，如需拍摄以上内容，可提前沟通。',
+      '整体服务时长从新娘化妆 1 小时后开始拍摄，至男方敬酒礼结束。',
+      '单机拍摄从女方这边开始；如需同步拍摄男方，可增加副机位，费用 +1680 元。'
+    ]},
+    { no:'03', title:'交付说明', en:'DELIVERY', items:[
+      '付清尾款当天交付全部底片；预告精修 3 天内出，五一、国庆假期 7 天内出；全部精修 7 天出。若预告先出，剩余精修最迟 30 日内交付。',
+      '精修默认由摄影师本人挑选，覆盖当天所有环节；如需客户自行挑精修，以提交选图时间开始计算交付周期，交付时效以新人选图、回复确认为准。',
+      '套餐精修成品确认无误前，最多可更换 3 张底片重新精修；确认无误后，不再更换图片、不重做风格调整。',
+      '所有照片以百度网盘链接 + 提取码方式交付。',
+      '成片默认允许摄影师在网络平台作为客片发表；不希望公开，请提前告知。'
+    ]},
+    { no:'04', title:'其他费用说明', en:'ADDITIONAL', items:[
+      '打车：来回顺风车费用实报实销。',
+      '自驾：按导航来回路程，1.5 元 / 公里收取路费。',
+      '拍摄时间早于凌晨 4:00、晚于 20:00，超时费 300 元 / 小时，满 30 分钟按 1 小时计费。'
+    ]}
+  ]
 };
 
 /* ================== 状态 ================== */
@@ -522,16 +562,27 @@ function renderPreview(){
       <div><div class="b">${s.brandEn}</div><div class="m">套餐</div></div>
       <div class="ico">☰</div>
     </div>
-    <div class="hero" style="padding-bottom:6px">
-      <div class="en">PRICING</div>
-      <h2 style="font-size:23px">明码标价，<br>没有第二张报价单。</h2>
-      <div class="line"></div>
+    <div class="q-head">
+      <div class="en">WEDDING PHOTOGRAPHY</div>
+      <h2 class="serif">${(s.packages[0]||{}).name || '摄影单机跟拍'}</h2>
+      <div class="sub">单机 · 全程跟拍</div>
+      <div class="q-rule"></div>
     </div>
-    <div style="height:24px"></div>
-    ${s.packages.map(pkCard).join('')}
+    <div class="q-price">
+      <div class="row"><span class="cur">¥</span><span class="num">${(s.packages[0]||{}).price || 2180}</span></div>
+      <div class="inc">保底 &nbsp;|&nbsp; 精修 50 张 &nbsp;|&nbsp; 底片 500 张</div>
+      <div class="extra">加精修：25 元 / 张</div>
+    </div>
+    <div class="q-terms">
+      ${(s.terms||[]).map(t=>`
+        <div class="q-term">
+          <div class="qt-head"><span class="qt-no">${t.no}</span><span class="qt-title">${t.title}</span><span class="qt-en">${t.en}</span></div>
+          ${t.items.map(it=>`<div class="qt-item"><i></i><span>${it}</span></div>`).join('')}
+        </div>`).join('')}
+    </div>
     <div class="foot">
-      <div class="e">BOOKING</div>
-      <div class="n">微信 ${s.wechat}</div>
+      <div class="e">WENZI</div>
+      <div class="n">MOMENTS · KEPT FOREVER</div>
     </div>
   </section>
 

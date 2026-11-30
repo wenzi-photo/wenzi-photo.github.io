@@ -1,54 +1,44 @@
 /* pages/pricing/pricing.wxss */
-.page { min-height: 100vh; background: #f7f2ea; padding-bottom: 60rpx; }
+.page { min-height: 100vh; background: #f7f2ea; padding-bottom: 40rpx; }
 
-.head { padding: 80rpx 40rpx 34rpx; }
-.head .sub { margin-top: 18rpx; }
+.head { padding: 84rpx 44rpx 10rpx; text-align: center; }
+.head .en { font-size: 17rpx; letter-spacing: 8rpx; color: #b3a291; font-family: Georgia, serif; }
+.head .h1 { font-size: 42rpx; color: #2c2622; letter-spacing: 4rpx; margin-top: 22rpx; }
+.head .sub { font-size: 22rpx; color: #a8967f; letter-spacing: 4rpx; margin-top: 14rpx; }
+.head .rule { width: 40rpx; height: 1rpx; background: #c9b7a1; margin: 26rpx auto 0; }
 
-.list { padding: 10rpx 40rpx 0; }
-
-.item {
-  position: relative;
-  background: #fffaf3;
-  border: 1rpx solid #e4d9ca;
-  border-radius: 10rpx;
-  padding: 44rpx 36rpx 36rpx;
-  margin-bottom: 26rpx;
+/* 价格 */
+.price-box { text-align: center; padding: 30rpx 40rpx 40rpx; }
+.price-box .cur { display: inline-block; font-size: 30rpx; color: #2c2622; vertical-align: 34rpx; margin-right: 6rpx; }
+.price-box .num { display: inline-block; font-size: 112rpx; line-height: 1; color: #1c1a17; letter-spacing: 2rpx; }
+.price-box .inc-line {
+  font-size: 24rpx; color: #6b6056; letter-spacing: 2rpx; margin-top: 26rpx;
 }
-.item.hot { border-color: #c9a97a; background: #fffdf8; }
-
-.tag {
-  position: absolute; top: 0; right: 0;
-  background: #7a5a3f; color: #f7f2ea;
-  font-size: 20rpx; letter-spacing: 2rpx;
-  padding: 8rpx 20rpx;
-  border-radius: 0 10rpx 0 10rpx;
+.price-box .extra {
+  font-size: 21rpx; color: #a8967f; letter-spacing: 2rpx; margin-top: 12rpx;
 }
 
-.row { display: flex; align-items: baseline; justify-content: space-between; }
-.name { font-size: 38rpx; color: #2c2622; letter-spacing: 2rpx; }
-.price { color: #7a5a3f; }
-.price .cur { font-size: 24rpx; margin-right: 2rpx; }
-.price .num { font-size: 50rpx; }
-.price .unit { font-size: 22rpx; color: #a8967f; margin-left: 4rpx; }
+/* 细则 */
+.terms { padding: 0 40rpx; }
+.term { padding: 40rpx 0 10rpx; border-top: 1rpx solid #e8ddcf; }
+.term:first-child { border-top: none; }
 
-.desc { margin-top: 14rpx; font-size: 25rpx; color: #7d6a58; }
-.line { height: 1rpx; background: #ece1d2; margin: 28rpx 0 22rpx; }
-.inc { display: flex; font-size: 25rpx; color: #4a4038; line-height: 2; }
-.inc .tick { color: #b3a390; margin-right: 14rpx; }
+.t-head { display: flex; align-items: baseline; }
+.t-no { font-size: 19rpx; color: #c0ae98; font-family: Georgia, serif; letter-spacing: 1rpx; width: 44rpx; }
+.t-title { font-size: 29rpx; color: #2c2622; letter-spacing: 3rpx; flex: 1; }
+.t-en { font-size: 15rpx; color: #c8baa8; letter-spacing: 3rpx; font-family: Georgia, serif; }
 
-.gifts { margin-top: 18rpx; }
-.gift {
-  display: inline-block;
-  font-size: 21rpx; color: #a8763f;
-  border: 1rpx solid #e8d3b4; background: #fff8ec;
-  padding: 6rpx 18rpx; border-radius: 4rpx;
-  margin: 0 12rpx 12rpx 0;
+.t-body { margin-top: 22rpx; }
+.t-item { display: flex; margin-bottom: 18rpx; }
+.t-dot {
+  width: 5rpx; height: 5rpx; border-radius: 50%; background: #c9a97a;
+  margin: 16rpx 16rpx 0 6rpx; flex: none;
 }
+.t-text { font-size: 24rpx; line-height: 1.95; color: #4a4038; letter-spacing: .5rpx; flex: 1; }
 
-.book { margin-top: 34rpx; }
+/* 页脚 */
+.foot { text-align: center; padding: 60rpx 40rpx 10rpx; }
+.foot .f-en { font-size: 24rpx; letter-spacing: 12rpx; color: #2c2622; font-family: Georgia, serif; }
+.foot .f-sub { font-size: 14rpx; letter-spacing: 5rpx; color: #c0ae98; font-family: Georgia, serif; margin-top: 10rpx; }
 
-.note {
-  margin: 40rpx 40rpx 0;
-  font-size: 22rpx; color: #a8967f; line-height: 1.9;
-  text-align: center;
-}
+.cta { padding: 40rpx 40rpx 20rpx; }

@@ -7,7 +7,7 @@
     <view class="sub">每一场都不一样，这里放的是我拍过的一些瞬间。</view>
   </view>
 
-  <scroll-view class="cats" scroll-x enable-flex show-scrollbar="{{false}}">
+  <scroll-view wx:if="{{showCats}}" class="cats" scroll-x enable-flex show-scrollbar="{{false}}">
     <view class="cat-row">
       <view
         class="cat {{activeCat===item?'on':''}}"

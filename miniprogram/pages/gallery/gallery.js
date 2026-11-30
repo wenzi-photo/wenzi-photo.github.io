@@ -6,6 +6,7 @@ Page({
   data: {
     loading: true,
     cats: ['全部'],
+    showCats: false,
     activeCat: '全部',
     all: [],
     list: []
@@ -59,7 +60,7 @@ Page({
         if (w.category && cats.indexOf(w.category) < 0) cats.push(w.category);
       });
 
-      this.setData({ all, cats, loading: false }, () => this.apply());
+      this.setData({ all, cats, showCats: cats.length > 2, loading: false }, () => this.apply());
     } catch (e) {
       console.error('[gallery] 加载失败', e);
       this.setData({ loading: false });

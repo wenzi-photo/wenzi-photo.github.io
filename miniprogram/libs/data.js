@@ -25,37 +25,15 @@ const DEFAULT_PROFILE = {
 
 const DEFAULT_PACKAGES = [
   {
-    pkg_id: 'basic',
-    name: '轻享档',
-    price: 1680,
-    unit: '场',
-    desc: '半天跟拍，适合小型仪式或领证',
-    includes: ['4 小时跟拍', '精修 80 张', '全部原片（调色）', '线上选片'],
-    gifts: [],
-    popular: false,
-    order: 1
-  },
-  {
     pkg_id: 'standard',
-    name: '标准档',
+    name: '婚礼跟拍',
     price: 2180,
     unit: '场',
     desc: '全天跟拍，从早妆到散场',
     includes: ['全天跟拍（8 小时）', '精修 150 张', '全部原片（调色）', '线上选片', '7 个工作日出预览'],
     gifts: ['赠 10 寸摆台一个'],
     popular: true,
-    order: 2
-  },
-  {
-    pkg_id: 'premium',
-    name: '尊享档',
-    price: 2980,
-    unit: '场',
-    desc: '全天跟拍 + 双机位 + 快剪',
-    includes: ['全天跟拍（10 小时）', '精修 220 张', '全部原片（调色）', '双机位', '当天快剪 1 条', '线上选片'],
-    gifts: ['赠 12 寸相册一本', '赠 10 寸摆台一个'],
-    popular: false,
-    order: 3
+    order: 1
   }
 ];
 
@@ -256,52 +234,28 @@ function set(base, names) {
 
 const DEFAULT_WORKS = [
   {
-    work_id: 'garden',
-    title: '花园序曲',
-    en: 'GARDEN PRELUDE',
-    category: '纯白',
-    location: '花园酒店',
-    shoot_date: '2026.08.21',
-    desc: '一个人的晨，到出门前最后一眼',
-    cover: CDN + 'A01.jpg',
-    photos: set('A', ['01', '02', '03', '04', '05', '06', '07']),
-    order: 1
-  },
-  {
-    work_id: 'redveil',
-    title: '红妆',
-    en: 'RED VEIL',
-    category: '红妆',
-    location: '花园酒店',
-    shoot_date: '2026.08.31',
-    desc: '金线与红，一场东方的仪式感',
-    cover: CDN + 'B01.jpg',
-    photos: set('B', ['01', '02', '03', '04', '05', '06', '07']),
-    order: 2
-  },
-  {
     work_id: 'leaving',
     title: '出阁',
     en: 'THE LEAVING',
-    category: '出阁',
+    category: '婚礼',
     location: '茂名 · 高州',
     shoot_date: '2026.11.16',
     desc: '从家门到车门，那一小段路最长',
     cover: CDN + 'C01.jpg',
     photos: set('C', ['01', '02', '03', '04', '05', '06', '07', '08']),
-    order: 3
+    order: 1
   },
   {
     work_id: 'feast',
     title: '喜宴',
     en: 'THE FEAST',
-    category: '迎娶',
+    category: '婚礼',
     location: '茂名 · 高州',
     shoot_date: '2026.11.24',
     desc: '人声、红色的纸屑、和不肯散场的午后',
     cover: CDN + 'D01.jpg',
     photos: set('D', ['01', '02', '03', '04', '05', '06', '07', '08']),
-    order: 4
+    order: 2
   }
 ];
 
