@@ -46,6 +46,11 @@
   .card .num{position:absolute;left:8px;bottom:8px;font-size:12px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55);}
   .card .stars{position:absolute;right:8px;bottom:8px;font-size:12px;color:#f3d9a4;text-shadow:0 1px 3px rgba(0,0,0,.55);letter-spacing:1px;}
   .card .rate0{position:absolute;top:8px;right:8px;font-size:13px;color:#fff;background:rgba(0,0,0,.35);border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;}
+  .card-rate{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:2px;padding:6px 4px;background:linear-gradient(transparent,rgba(0,0,0,.62));}
+  .card-rate button{background:none;border:none;color:#e8d9bf;font-size:15px;line-height:1;padding:2px 1px;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .card-rate button.on{color:var(--gold);}
+  .card .num{bottom:30px;}
+  .card .stars{display:none;}
 
   .dock{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(44,38,34,.96);color:var(--cream);}
   .dock-inner{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
@@ -372,20 +377,28 @@ async function loadCustomer(){
     state.photos = (ph.data||[]).map(function(p,i){ return { code:p.code, fileID:p.fileID, url:"", order:p.order!=null?p.order:i }; });
     await attachUrls();
 
-    // 本地暂存评分
+    // 本地暂存评分（兜底）
     var key="wenzi-rate-"+id;
-    try{ state.ratings = JSON.parse(localStorage.getItem(key)) || {}; }catch(e){ state.ratings={}; }
-    state.submitted = localStorage.getItem("wenzi-done-"+id)==="1";
+    var localRatings={};
+    try{ localRatings = JSON.parse(localStorage.getItem(key)) || {}; }catch(e){ localRatings={}; }
+    state.ratings = localRatings;
+    state.submitted = false;
 
-    if(state.submitted){
-      document.getElementById("custSuccessText").textContent="本场评分已提交，摄影师已收到。";
-      document.getElementById("custSuccess").style.display="block";
-      document.getElementById("dock").style.display="none";
-      return;
-    }
+    // 拉取云端已提交记录，以云端为准回填；允许再次查看、改分后重新提交
+    try{
+      var rt = await db.collection(CONFIG.collections.ratings).where({event_id:id}).get();
+      if(rt.data && rt.data.length>0){
+        var cloud={};
+        (rt.data[0].ratings||[]).forEach(function(x){ if(x.code!=null) cloud[x.code]=x.star; });
+        state.ratings = cloud;
+        state.submitted = true;
+      }
+    }catch(e){ console.warn("读取历史评分失败", e); }
+
     if(state.photos.length===0){ document.getElementById("custEmpty").style.display="block"; document.getElementById("dock").style.display="none"; return; }
     document.getElementById("custMain").style.display="block";
     renderCustGrid();
+    syncSubmitBtn();
   }catch(err){
     console.error(err);
     document.getElementById("custEmpty").style.display="block";
@@ -422,11 +435,19 @@ function renderCustGrid(){
   }
   list.forEach(function(p){
     var card=document.createElement("div"); card.className="card"; card.dataset.code=p.code;
-    if(p.url){ var img=document.createElement("img"); img.src=p.url; img.alt=p.code; img.loading="lazy"; card.appendChild(img); }
+    if(p.url){ var img=document.createElement("img"); img.src=p.url; img.alt=p.code; img.loading="lazy"; img.decoding="async"; card.appendChild(img); }
     else{ var ph=document.createElement("div"); ph.className="ph"; ph.textContent="加载中"; card.appendChild(ph); }
     var num=document.createElement("span"); num.className="num"; num.textContent=p.code; card.appendChild(num);
     var r=state.ratings[p.code]||0;
-    var star=document.createElement("span"); star.className="stars"; star.textContent=starsText(r); card.appendChild(star);
+    var rate=document.createElement("div"); rate.className="card-rate";
+    for(var s=1;s<=5;s++){
+      var b=document.createElement("button");
+      b.className="star"+(r>=s?" on":""); b.type="button"; b.textContent="★";
+      b.dataset.code=p.code; b.dataset.star=s;
+      b.addEventListener("click",function(ev){ ev.stopPropagation(); setRate(this.dataset.code, parseInt(this.dataset.star,10)); });
+      rate.appendChild(b);
+    }
+    card.appendChild(rate);
     card.addEventListener("click",function(){ openLightbox(state.photos.indexOf(p)); });
     grid.appendChild(card);
   });
@@ -462,7 +483,21 @@ function step(dir){ state.lightboxIdx=(state.lightboxIdx+dir+state.photos.length
 function setRate(code,s){
   state.ratings[code]=s;
   localStorage.setItem("wenzi-rate-"+state.eventId, JSON.stringify(state.ratings));
-  renderCustGrid(); showLightbox();
+  updateCardStars(code);
+  if(state.filter!=="all"){ renderCustGrid(); }
+  if(lightbox.classList.contains("open")) showLightbox();
+  updateDock();
+}
+function updateCardStars(code){
+  var card=document.querySelector('.card[data-code="'+code+'"]');
+  if(!card) return;
+  var r=state.ratings[code]||0;
+  var btns=card.querySelectorAll(".card-rate button");
+  Array.prototype.forEach.call(btns,function(b,i){ b.classList.toggle("on", r>=i+1); });
+}
+function syncSubmitBtn(){
+  var btn=document.getElementById("submitBtn");
+  btn.textContent = state.submitted ? "重新提交评分" : "提交评分";
 }
 document.getElementById("lbClose").addEventListener("click",closeLightbox);
 document.getElementById("lbPrev").addEventListener("click",function(){step(-1);});
@@ -511,12 +546,9 @@ document.getElementById("submitBtn").addEventListener("click",async function(){
     }else{
       await db.collection(CONFIG.collections.ratings).add(payload);
     }
-    localStorage.setItem("wenzi-done-"+state.eventId,"1");
     state.submitted=true;
-    document.getElementById("custSuccessText").textContent="你给 "+rated.length+" 张打了分，精选 "+picks.length+" 张，摄影师已收到。";
-    document.getElementById("custMain").style.display="none";
-    document.getElementById("dock").style.display="none";
-    document.getElementById("custSuccess").style.display="block";
+    btn.disabled=false; btn.textContent="重新提交评分";
+    showToast("已提交："+rated.length+" 张，精选 "+picks.length+" 张；可继续调整后重新提交");
   }catch(err){
     console.error(err); showToast("提交失败，请检查网络后重试");
     btn.disabled=false; btn.textContent="提交评分";
