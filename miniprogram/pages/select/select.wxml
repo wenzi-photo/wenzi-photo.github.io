@@ -1,0 +1,83 @@
+<!-- pages/select/select.wxml -->
+<view class="page">
+
+  <!-- 加载中 -->
+  <view wx:if="{{loading}}" class="loading">
+    <view class="dot"></view>
+    <text>正在加载照片…</text>
+  </view>
+
+  <!-- 出错 -->
+  <view wx:elif="{{errMsg}}" class="empty">
+    <view class="big">打不开这个场次</view>
+    <view class="sub">{{errMsg}}</view>
+  </view>
+
+  <!-- 正常 -->
+  <block wx:else>
+    <view class="head">
+      <view class="kicker">PHOTO RATING</view>
+      <view class="h1 serif">{{title}}</view>
+      <view class="tip">逐张看，给喜欢的照片点星；选好后提交给摄影师。</view>
+    </view>
+
+    <view class="bar">
+      <view class="seg">
+        <view class="seg-item {{filter==='all'?'on':''}}" data-filter="all" bindtap="onFilter">全部</view>
+        <view class="seg-item {{filter==='rated'?'on':''}}" data-filter="rated" bindtap="onFilter">已评</view>
+        <view class="seg-item {{filter==='good'?'on':''}}" data-filter="good" bindtap="onFilter">精选</view>
+      </view>
+      <view class="count">{{ratedCount}}/{{total}}</view>
+    </view>
+
+    <view wx:if="{{total===0}}" class="empty">
+      <view class="big">还没有照片</view>
+      <view class="sub">摄影师上传后这里就会出现照片，稍后再进来看看。</view>
+    </view>
+
+    <view class="grid">
+      <block wx:for="{{photos}}" wx:key="code">
+        <view wx:if="{{!item.hide}}" class="card">
+          <image
+            wx:if="{{item.url}}"
+            class="pic"
+            src="{{item.url}}"
+            mode="aspectFill"
+            lazy-load
+            data-idx="{{index}}"
+            bindtap="onPreview"
+          />
+          <view wx:else class="pic ph">载入中</view>
+
+          <view class="code">{{item.code}}</view>
+
+          <view class="stars">
+            <view
+              wx:for="{{[1,2,3,4,5]}}"
+              wx:for-item="s"
+              wx:for-index="si"
+              wx:key="*this"
+              class="star {{item.star>=s?'on':''}}"
+              data-idx="{{index}}"
+              data-star="{{s}}"
+              catchtap="onStar"
+            >★</view>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <!-- 底部提交栏 -->
+    <view class="dock">
+      <view class="dock-info">
+        <text class="dock-num serif">{{ratedCount}}</text>
+        <text class="dock-sub">/ {{total}} 张已评 · 精选 {{picksCount}}</text>
+      </view>
+      <view class="btn solid dock-btn {{submitting?'disabled':''}}" bindtap="onSubmit">
+        {{submitting ? '提交中…' : (submitted ? '重新提交' : '提交评分')}}
+      </view>
+    </view>
+
+    <view class="dock-holder"></view>
+  </block>
+</view>

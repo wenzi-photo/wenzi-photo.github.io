@@ -1,0 +1,9 @@
+{
+  "name": "wenzi-photo-select",
+  "version": "1.0.0",
+  "description": "蚊子婚礼跟拍 · 选片小程序（复用 CloudBase PG 后端）",
+  "private": true,
+  "dependencies": {
+    "@cloudbase/js-sdk": "^3.11.2"
+  }
+}

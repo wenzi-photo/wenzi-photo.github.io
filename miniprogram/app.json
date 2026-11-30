@@ -1,0 +1,16 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/select/select"
+  ],
+  "window": {
+    "navigationBarTitleText": "蚊子婚礼跟拍",
+    "navigationBarBackgroundColor": "#f7f2ea",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f7f2ea",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

@@ -1,0 +1,21 @@
+<!-- pages/index/index.wxml -->
+<view class="home">
+  <view class="brand serif">蚊子 · 婚礼跟拍</view>
+  <view class="en">WENZI WEDDING</view>
+
+  <view class="card">
+    <view class="h2 serif">进入选片</view>
+    <view class="desc">粘贴摄影师给的场次编号，或直接点开收到的选片卡片。</view>
+    <input
+      class="input"
+      placeholder="例如 ev-mx3i4d9muk"
+      value="{{eventId}}"
+      bindinput="onInput"
+      confirm-type="go"
+      bindconfirm="onGo"
+    />
+    <view class="go" bindtap="onGo">开始选片</view>
+  </view>
+
+  <view class="foot">照片只在云端存预览图，原图由摄影师本地按编号挑出。</view>
+</view>

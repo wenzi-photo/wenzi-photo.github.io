@@ -1,0 +1,22 @@
+{
+  "description": "蚊子婚礼跟拍选片小程序",
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "nodeModules": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.0.0",
+  "appid": "wx2babf0cd3477553f",
+  "projectname": "wenzi-photo-select",
+  "miniprogramRoot": "./",
+  "condition": {}
+}

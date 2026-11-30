@@ -1,0 +1,64 @@
+/* app.wxss —— 延续网页的暖米色 + 深棕 + 宋体风格 */
+page {
+  background: #f7f2ea;
+  color: #2c2622;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.serif {
+  font-family: "Songti SC", "STSong", serif;
+}
+
+.wrap {
+  padding: 0 24rpx;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20rpx 34rpx;
+  border: 1rpx solid #7a5a3f;
+  border-radius: 8rpx;
+  color: #7a5a3f;
+  font-size: 26rpx;
+  letter-spacing: 2rpx;
+  background: transparent;
+}
+
+.btn.solid {
+  background: #7a5a3f;
+  color: #f7f2ea;
+}
+
+.btn.ghost {
+  border-color: #ded3c4;
+  color: #7d6a58;
+}
+
+.btn.disabled {
+  opacity: 0.45;
+}
+
+.empty {
+  margin: 120rpx 40rpx;
+  padding: 70rpx 40rpx;
+  text-align: center;
+  border: 1rpx solid #ded3c4;
+  border-radius: 12rpx;
+  background: #fffaf3;
+}
+
+.empty .big {
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 34rpx;
+  color: #7a5a3f;
+  margin-bottom: 16rpx;
+}
+
+.empty .sub {
+  font-size: 25rpx;
+  color: #5a5048;
+  line-height: 1.8;
+}
