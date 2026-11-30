@@ -25,16 +25,8 @@ Page({
     wx.switchTab({ url: '/pages/contact/contact' });
   },
 
-  // 连点版本号 6 次进管理
+  // 进管理页（页内会校验口令）
   onTapVer() {
-    this._taps = (this._taps || 0) + 1;
-    if (this._taps < 6) {
-      if (this._taps >= 3) {
-        wx.showToast({ title: '还差 ' + (6 - this._taps) + ' 次', icon: 'none', duration: 500 });
-      }
-      return;
-    }
-    this._taps = 0;
     wx.navigateTo({ url: '/pages/admin/admin' });
   },
 

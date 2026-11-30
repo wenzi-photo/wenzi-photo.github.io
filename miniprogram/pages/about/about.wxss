@@ -41,3 +41,9 @@
   font-size: 18rpx; color: #c4b6a5; letter-spacing: 4rpx;
   font-family: Georgia, serif;
 }
+
+.mgr {
+  margin: 40rpx auto 0; width: 220rpx; text-align: center;
+  padding: 16rpx 0; border: 1rpx solid #ded1be; border-radius: 40rpx;
+  font-size: 23rpx; color: #9c8a74; letter-spacing: 4rpx;
+}
