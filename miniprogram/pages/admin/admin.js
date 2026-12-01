@@ -292,11 +292,15 @@ Page({
 
   onPickWorkImage() {
     const works = this.data.site.works || [];
+    const slides = this.data.site.heroSlides || [];
     const seen = {};
     const images = [];
     works.forEach((w) => {
       [w.cover].concat(w.photos || []).forEach((u) => {
-        if (u && !seen[u]) { seen[u] = true; images.push({ url: u, title: w.title || '' }); }
+        if (u && !seen[u]) {
+          seen[u] = true;
+          images.push({ url: u, title: w.title || '', selected: slides.indexOf(u) >= 0 });
+        }
       });
     });
     this.setData({ workImages: images, showWorkPicker: true });
@@ -307,7 +311,20 @@ Page({
   },
 
   onChooseWorkImage(e) {
-    this._pushSlide(e.currentTarget.dataset.url);
+    const url = e.currentTarget.dataset.url;
+    const list = (this.data.site.heroSlides || []).slice();
+    const idx = list.indexOf(url);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+    } else {
+      if (list.length >= 6) { wx.showToast({ title: '首页轮播最多 6 张', icon: 'none' }); return; }
+      list.push(url);
+    }
+    const selected = list.indexOf(url) >= 0;
+    const workImages = this.data.workImages.map((im) =>
+      im.url === url ? Object.assign({}, im, { selected }) : im
+    );
+    this.setData({ 'site.heroSlides': list, workImages });
   },
 
   async onQr() {

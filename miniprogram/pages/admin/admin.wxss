@@ -184,3 +184,9 @@ page { background: #f7f2ea; }
 .picker-t { font-size: 30rpx; color: #3d3229; margin-bottom: 24rpx; }
 .picker-grid { display: flex; flex-wrap: wrap; gap: 16rpx; max-height: 46vh; }
 .picker-grid .slide-item { width: 32%; height: 220rpx; }
+.picker-grid .slide-item.is-sel .slide-thumb { border-color: #07C160; box-shadow: 0 0 0 2rpx #07C160; }
+.slide-check {
+  position: absolute; top: 8rpx; right: 8rpx;
+  width: 34rpx; height: 34rpx; border-radius: 50%;
+  background: #07C160; color: #fff; font-size: 22rpx; line-height: 34rpx; text-align: center;
+}
