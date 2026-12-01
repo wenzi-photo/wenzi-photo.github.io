@@ -18,11 +18,18 @@
       </swiper-item>
     </swiper>
     <view class="hero-shade"></view>
+
+    <!-- 顶部英文 -->
     <view class="hero-top">
-      <text class="brand-en en">WEN ZI WEDDING</text>
+      <text class="en-top">WENZI · WEDDING PHOTOGRAPHY</text>
     </view>
+
+    <!-- 主视觉 -->
     <view class="hero-inner">
+      <view class="monogram serif">WZ</view>
+      <view class="monogram-line"></view>
       <view class="brand serif">{{profile.brand || 'WZ摄影'}}</view>
+      <view class="brand-en-sub">WENZI WEDDING</view>
       <view class="slogan serif">{{profile.slogan || '把这一天，拍成能看一辈子的样子'}}</view>
       <view class="meta">
         <text>{{profile.city || '广东 · 高州'}}</text>
@@ -32,6 +39,17 @@
         <text>单人跟拍</text>
       </view>
     </view>
-  </view>
 
+    <!-- 右滑引导 -->
+    <view class="swipe-hint">
+      <view class="hint-circle">
+        <view class="chevrons">
+          <view class="chev"></view>
+          <view class="chev chev-2"></view>
+        </view>
+      </view>
+      <text class="swipe-txt">滑动</text>
+    </view>
+
+  </view>
 </view>
