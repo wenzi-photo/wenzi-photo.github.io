@@ -85,15 +85,16 @@
   margin-bottom: -14rpx; animation: hintY 2.2s ease-in-out infinite;
 }
 .dchev {
-  width: 34rpx; height: 34rpx;
-  border-top: 6rpx solid #fffaf3;
-  border-right: 6rpx solid #fffaf3;
+  width: 48rpx; height: 48rpx;
+  border-top: 9rpx solid #fffaf3;
+  border-right: 9rpx solid #fffaf3;
   transform: rotate(135deg);
+  filter: drop-shadow(0 2rpx 8rpx rgba(44,38,34,.45));
 }
-.dchev-2 { margin-top: -22rpx; opacity: .45; }
+.dchev-2 { margin-top: -32rpx; opacity: .6; }
 @keyframes hintY {
-  0%, 100% { transform: translateY(-4rpx); opacity: .35; }
-  50%      { transform: translateY(10rpx); opacity: 1; }
+  0%, 100% { transform: translateY(-6rpx); opacity: .45; }
+  50%      { transform: translateY(14rpx); opacity: 1; }
 }
 
 /* 下半屏内容：背景图铺底 + 恒定米白柔罩（换图不影响淡化），内容在上层 */

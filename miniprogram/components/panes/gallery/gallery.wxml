@@ -42,6 +42,17 @@
     </view>
   </view>
 
+  <!-- 套餐报价入口 -->
+  <view class="ext pricing" bindtap="goPricing">
+    <view class="pricing-thumb"><text class="pricing-thumb-t serif">¥</text></view>
+    <view class="ext-body">
+      <view class="ext-kicker en">Pricing</view>
+      <view class="ext-title serif">套餐报价</view>
+      <view class="ext-sub">单机全程跟拍套餐、精修与交付说明，点按查看</view>
+    </view>
+    <image class="ext-arrow" src="/images/ic-arrow.png" mode="aspectFit" />
+  </view>
+
   <!-- 外部作品集引导入口 -->
   <view class="ext" bindtap="openExternal">
     <image class="ext-img" src="/images/zpn-entry.jpg" mode="aspectFill" lazy-load />

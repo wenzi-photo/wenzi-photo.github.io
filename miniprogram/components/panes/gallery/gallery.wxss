@@ -56,6 +56,11 @@
 .ext-title { font-size: 30rpx; color: #2c2622; letter-spacing: 2rpx; }
 .ext-sub { font-size: 23rpx; color: #7d6a58; line-height: 1.6; margin-top: 8rpx; }
 .ext-arrow { flex-shrink: 0; width: 34rpx; height: 34rpx; padding: 0 10rpx; }
+.pricing-thumb {
+  width: 188rpx; height: 150rpx; border-radius: 6rpx; flex-shrink: 0;
+  background: #7a5a3f; display: flex; align-items: center; justify-content: center;
+}
+.pricing-thumb-t { font-size: 56rpx; color: #f7f2ea; }
 
 /* 预约入口 */
 /* 右滑引导（浅色底，滑到预约） */

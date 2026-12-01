@@ -97,6 +97,8 @@ Component({
 
     goContact() { this.switchPane(2); },
 
+    goPricing() { wx.navigateTo({ url: '/pages/pricing/pricing' }); },
+
     openExternal() {
       wx.navigateToMiniProgram({
         appId: ZPN_APPID,
