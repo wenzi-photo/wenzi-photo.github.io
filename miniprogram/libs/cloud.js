@@ -3,15 +3,18 @@
 const mod = require('@cloudbase/js-sdk');
 const cloudbase = (mod && mod.default) ? mod.default : mod;
 
-const app = getApp();
-
 let _app = null;
 let _db = null;
 let _storage = null;
 let _ready = null;
 
+// 取小程序全局 App 实例（必须在函数内部调用；模块加载阶段 App 尚未就绪）
+function globalApp() {
+  return (typeof getApp === 'function') ? getApp() : null;
+}
+
 function initApp() {
-  const g = (app && app.globalData) || {};
+  const g = (globalApp() && globalApp().globalData) || {};
   const opt = { env: g.env };
   if (g.accessKey) opt.accessKey = g.accessKey;
   return cloudbase.init(opt);
@@ -35,7 +38,7 @@ async function signIn(a) {
 function ready() {
   if (_ready) return _ready;
   _ready = (async () => {
-    const g = app.globalData;
+    const g = (globalApp() && globalApp().globalData) || {};
     _app = initApp();
 
     let auth = null;
@@ -62,7 +65,7 @@ async function getDB() {
 }
 
 // 返回已初始化的 js-sdk 实例（用于 callFunction 等）；需先 await ready()
-function getApp() {
+function sdkApp() {
   return _app;
 }
 
@@ -86,4 +89,4 @@ async function signedUrlMap(paths, expires) {
   return out;
 }
 
-module.exports = { getDB, getStorage, signedUrlMap, ready, getApp };
+module.exports = { getDB, getStorage, signedUrlMap, ready, getApp: sdkApp };
