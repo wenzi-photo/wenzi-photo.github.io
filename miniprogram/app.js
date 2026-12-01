@@ -9,11 +9,6 @@ App({
     defaultThreshold: 4
   },
   onLaunch() {
-    if (wx.cloud) {
-      try { wx.cloud.init({ env: this.globalData.env, traceUser: false }); }
-      catch (e) { try { wx.setStorageSync('wz_openid_dbg', 'init 异常：' + (e && e.errMsg || e)); } catch (_) {} }
-    } else {
-      try { wx.setStorageSync('wz_openid_dbg', 'wx.cloud 不存在'); } catch (_) {}
-    }
+    // 独立 CloudBase（PG）环境不接入原生 wx.cloud；取号统一走 libs/login.js 的 js-sdk callFunction。
   }
 });

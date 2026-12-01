@@ -61,6 +61,11 @@ async function getDB() {
   return ready();
 }
 
+// 返回已初始化的 js-sdk 实例（用于 callFunction 等）；需先 await ready()
+function getApp() {
+  return _app;
+}
+
 async function getStorage() {
   await ready();
   return _storage;
@@ -81,4 +86,4 @@ async function signedUrlMap(paths, expires) {
   return out;
 }
 
-module.exports = { getDB, getStorage, signedUrlMap, ready };
+module.exports = { getDB, getStorage, signedUrlMap, ready, getApp };

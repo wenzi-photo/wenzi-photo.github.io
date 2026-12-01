@@ -1,46 +1,19 @@
 // libs/auth.js —— 管理员身份校验（openid 白名单 + 口令兜底）
 // 小程序拿不到微信号本身，只能拿到 openid；白名单存在站点配置 admins 数组里。
-// 云函数未部署 / 调用失败时，回退旧口令门禁，避免把现有管理员锁在后台外。
+// 取号走 js-sdk callFunction（见 libs/login.js）；取不到时回退旧口令门禁，避免锁死后台。
 const data = require('./data');
+const login = require('./login');
 
 const PWD = '8888';
-const OPENID_KEY = 'wz_openid';
 const ADMIN_KEY = 'admin_ok';
-const DBG_KEY = 'wz_openid_dbg';
-
-function setDbg(msg) {
-  try { wx.setStorageSync(DBG_KEY, msg); } catch (e) {}
-  return msg;
-}
 
 // 取当前微信 openid（云函数换取，结果缓存到本地）
 function getOpenid() {
-  const cached = wx.getStorageSync(OPENID_KEY);
-  if (cached) { setDbg('命中本地缓存编号'); return Promise.resolve(cached); }
-  if (typeof wx.cloud === 'undefined' || !wx.cloud) {
-    return Promise.resolve(setDbg('wx.cloud 不存在：云开发未初始化'));
-  }
-  return wx.cloud.callFunction({ name: 'getopenid' })
-    .then((res) => {
-      const result = res && res.result;
-      const openid = (result && result.openid) || '';
-      if (openid) {
-        wx.setStorageSync(OPENID_KEY, openid);
-        setDbg('成功取到编号');
-      } else {
-        setDbg('调用成功但编号为空：' + JSON.stringify(result || res).slice(0, 120));
-      }
-      return openid;
-    })
-    .catch((err) => {
-      const msg = (err && (err.errMsg || err.message)) || JSON.stringify(err);
-      setDbg('调用云函数失败：' + String(msg).slice(0, 120));
-      return '';
-    });
+  return login.fetchOpenid();
 }
 
 function getOpenidDbg() {
-  return wx.getStorageSync(DBG_KEY) || '';
+  return login.getOpenidDbg();
 }
 
 // openid 形态：以 o 开头，字母数字下划线减号，约 28 位；微信号不满足该格式
