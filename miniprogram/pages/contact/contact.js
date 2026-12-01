@@ -59,12 +59,11 @@ Page({
     this.setData({ 'form.pkgIndex': Number(e.detail.value) });
   },
 
-  previewQr() {
-    const url = (this.data.profile.qr || '/images/wx-qr.jpg').trim();
-    wx.previewImage({
-      urls: [url],
-      current: url,
-      fail: () => wx.showToast({ title: '二维码打开失败，可复制微信号添加', icon: 'none' })
+  copyWechat() {
+    const wxid = (this.data.profile.wechat || 'AlangWenzi').trim();
+    wx.setClipboardData({
+      data: wxid,
+      success: () => wx.showToast({ title: '微信号已复制，去微信粘贴添加', icon: 'none' })
     });
   },
 

@@ -1,9 +1,22 @@
 <!-- pages/index/index.wxml -->
 <view class="home">
 
-  <!-- 首屏大图 -->
+  <!-- 首屏大图轮播 -->
   <view class="hero">
-    <image class="hero-bg" src="{{heroImg}}" mode="aspectFill" />
+    <swiper
+      class="hero-swiper"
+      circular
+      autoplay="{{slides.length > 1}}"
+      interval="4500"
+      duration="600"
+      indicator-dots="{{slides.length > 1}}"
+      indicator-color="rgba(255,250,243,.35)"
+      indicator-active-color="rgba(255,250,243,.9)"
+    >
+      <swiper-item wx:for="{{slides}}" wx:key="*this">
+        <image class="hero-bg" src="{{item}}" mode="aspectFill" />
+      </swiper-item>
+    </swiper>
     <view class="hero-shade"></view>
     <view class="hero-top">
       <text class="brand-en en">WEN ZI WEDDING</text>
@@ -19,7 +32,7 @@
         <text>单人跟拍</text>
       </view>
     </view>
-    <view class="hero-down">↓</view>
+    <image class="hero-down" src="/images/ic-down.png" mode="aspectFit" />
   </view>
 
   <!-- 服务 -->
@@ -37,7 +50,7 @@
           <view class="svc-t serif">婚礼跟拍</view>
           <view class="svc-d">全天在场，从早妆到散场</view>
         </view>
-        <view class="svc-arrow">→</view>
+        <image class="svc-arrow" src="/images/ic-arrow.png" mode="aspectFit" />
       </view>
       <view class="svc" data-cat="领证跟拍" bindtap="goWorks">
         <view class="svc-idx">02</view>
@@ -45,7 +58,7 @@
           <view class="svc-t serif">领证跟拍</view>
           <view class="svc-d">半天，把这件小事认真记下来</view>
         </view>
-        <view class="svc-arrow">→</view>
+        <image class="svc-arrow" src="/images/ic-arrow.png" mode="aspectFit" />
       </view>
       <view class="svc" data-cat="出阁 · 回门宴" bindtap="goWorks">
         <view class="svc-idx">03</view>
@@ -53,7 +66,7 @@
           <view class="svc-t serif">出阁 · 回门宴</view>
           <view class="svc-d">家里那半天，最有人情味</view>
         </view>
-        <view class="svc-arrow">→</view>
+        <image class="svc-arrow" src="/images/ic-arrow.png" mode="aspectFit" />
       </view>
       <view class="svc" data-cat="约拍" bindtap="goWorks">
         <view class="svc-idx">04</view>
@@ -61,7 +74,7 @@
           <view class="svc-t serif">约拍</view>
           <view class="svc-d">领证之后的两个人，或者一个人</view>
         </view>
-        <view class="svc-arrow">→</view>
+        <image class="svc-arrow" src="/images/ic-arrow.png" mode="aspectFit" />
       </view>
     </view>
   </view>
@@ -106,7 +119,7 @@
       <view class="kicker">Pricing</view>
       <view class="h3 serif">套餐与报价</view>
     </view>
-    <view class="about-r">→</view>
+    <image class="about-r" src="/images/ic-arrow.png" mode="aspectFit" />
   </view>
 
   <!-- 关于 -->
@@ -115,7 +128,7 @@
       <view class="kicker">About</view>
       <view class="h3 serif">关于我</view>
     </view>
-    <view class="about-r">→</view>
+    <image class="about-r" src="/images/ic-arrow.png" mode="aspectFit" />
   </view>
 
   <!-- 底部 -->

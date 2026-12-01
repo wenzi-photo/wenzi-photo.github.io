@@ -11,6 +11,7 @@ Page({
     eventId: '',
     isAdmin: false,
     heroImg: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg',
+    slides: ['https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg'],
     year: new Date().getFullYear()
   },
 
@@ -55,7 +56,14 @@ Page({
 
       const featured = packages.filter((p) => p.popular)[0] || packages[0] || null;
 
-      this.setData({ profile, works: list, featured, heroImg: profile.hero || this.data.heroImg, loading: false });
+      const hero = profile.hero || this.data.heroImg;
+      const slideSet = [];
+      if (hero) slideSet.push(hero);
+      list.forEach((w) => {
+        if (w.cover_url && slideSet.indexOf(w.cover_url) < 0) slideSet.push(w.cover_url);
+      });
+
+      this.setData({ profile, works: list, featured, heroImg: hero, slides: slideSet.slice(0, 5), loading: false });
       this._loadedOnce = true;
       wx.setNavigationBarTitle({ title: profile.brand || 'WZ摄影' });
     } catch (e) {

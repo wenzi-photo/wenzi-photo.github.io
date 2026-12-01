@@ -32,6 +32,7 @@ page { background: #f7f2ea; }
 .rt { font-size: 29rpx; color: #3d3229; letter-spacing: 2rpx; }
 .rs { font-size: 21rpx; color: #a8967f; margin-top: 8rpx; letter-spacing: 1rpx; }
 .ra { font-size: 30rpx; color: #cbb9a2; flex: none; padding-left: 20rpx; }
+.ra-img { width: 32rpx; height: 32rpx; }
 .ra.copy {
   font-size: 20rpx; color: #8d7b66; border: 1rpx solid #e0d3c2;
   padding: 6rpx 16rpx; border-radius: 4rpx; letter-spacing: 2rpx;

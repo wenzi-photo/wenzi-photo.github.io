@@ -20,7 +20,7 @@ const DEFAULT_PROFILE = {
     { t: '拍摄', d: '当天从早妆跟到散场，不干预流程，只在对的位置等。' },
     { t: '交付', d: '7 个工作日内出预览，线上选片，选完 15 天内交付精修原图。' }
   ],
-  wechat: 'FMzailushang',
+  wechat: 'AlangWenzi',
   phone: '',
   hero: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg',
   qr: '/images/wx-qr.jpg',

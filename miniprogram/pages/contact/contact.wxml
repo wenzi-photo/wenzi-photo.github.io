@@ -7,16 +7,17 @@
     <view class="sub">留下婚期和联系方式，我会在当天回你。急着定的话，直接加微信更快。</view>
   </view>
 
-  <!-- 两个联系入口：在线客服 / 微信二维码 -->
+  <!-- 两个联系入口：在线客服 / 微信添加（点按复制微信号） -->
   <view class="contact-row">
     <button class="c-card c-primary" open-type="contact" session-from="booking">
+      <image class="c-icon" src="/images/ic-service.png" mode="aspectFit" />
       <view class="c-t serif">在线咨询</view>
       <view class="c-s">微信客服，直接聊</view>
     </button>
-    <view class="c-card qr-card" bindtap="previewQr">
-      <image class="qr-img" src="{{profile.qr || '/images/wx-qr.jpg'}}" mode="widthFix" show-menu-by-longpress="{{true}}" />
+    <view class="c-card" bindtap="copyWechat">
+      <image class="c-icon dark" src="/images/ic-wechat.png" mode="aspectFit" />
       <view class="c-t serif">微信添加</view>
-      <view class="c-s">长按识别二维码加我</view>
+      <view class="c-s">点击复制：{{profile.wechat || 'AlangWenzi'}}</view>
     </view>
   </view>
 
@@ -27,7 +28,7 @@
       <view class="summary">{{summary}}</view>
       <view class="btn solid block" bindtap="copySummary">复制这段话</view>
       <button class="talk small" open-type="contact" session-from="booking">打开客服，粘贴发送</button>
-      <view class="btn ghost block" bindtap="previewQr">扫码添加微信</view>
+      <view class="btn ghost block" bindtap="copyWechat">复制微信号添加</view>
       <view class="btn ghost block" bindtap="resetForm">再约一场</view>
     </view>
   </block>

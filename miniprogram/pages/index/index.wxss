@@ -7,7 +7,8 @@ page { background: #f7f2ea; }
   position: relative; height: 100vh; overflow: hidden;
   background: #2c2622;
 }
-.hero-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.hero-swiper { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.hero-bg { width: 100%; height: 100%; }
 .hero-shade {
   position: absolute; left: 0; right: 0; bottom: 0; top: 0;
   background: linear-gradient(
@@ -44,7 +45,8 @@ page { background: #f7f2ea; }
 .meta .dot { margin: 0 14rpx; color: rgba(255,250,243,.42); }
 .hero-down {
   position: absolute; left: 0; right: 0; bottom: 62rpx;
-  text-align: center; font-size: 26rpx; color: rgba(255,250,243,.65);
+  width: 36rpx; height: 36rpx; margin: 0 auto;
+  opacity: .8;
 }
 
 /* ============ 通用区块 ============ */
@@ -78,7 +80,7 @@ page { background: #f7f2ea; }
 .svc-body { flex: 1; min-width: 0; }
 .svc-t { font-size: 32rpx; color: #3d3229; letter-spacing: 3rpx; }
 .svc-d { font-size: 21rpx; color: #a8967f; margin-top: 10rpx; letter-spacing: 1rpx; }
-.svc-arrow { font-size: 26rpx; color: #ccbba3; flex: none; padding-left: 16rpx; }
+.svc-arrow { width: 32rpx; height: 32rpx; flex: none; padding-left: 16rpx; }
 
 /* ============ 精选作品 ============ */
 .work-scroll { width: 100%; }
@@ -136,7 +138,7 @@ page { background: #f7f2ea; }
 }
 .about-l { flex: 1; }
 .h3 { font-size: 40rpx; color: #3d3229; letter-spacing: 3rpx; margin-top: 16rpx; }
-.about-r { font-size: 30rpx; color: #ccbba3; }
+.about-r { width: 36rpx; height: 36rpx; flex: none; }
 
 /* ============ 底部 ============ */
 .foot {
