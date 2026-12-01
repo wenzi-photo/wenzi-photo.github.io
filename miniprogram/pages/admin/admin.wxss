@@ -213,3 +213,5 @@ page { background: #f7f2ea; }
   background: rgba(122,90,63,.92); color: #fff;
   font-size: 17rpx; text-align: center; padding: 4rpx 0; letter-spacing: 2rpx;
 }
+.wc-ph { display: flex; align-items: center; justify-content: center; font-size: 19rpx; color: #b8a48e; }
+

@@ -17,7 +17,8 @@
 
     <view class="wlist">
       <view class="wcard" wx:for="{{site.works}}" wx:key="id" data-i="{{index}}" bindtap="onGoWork">
-        <image class="wc-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
+        <image wx:if="{{item.cover}}" class="wc-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
+        <view wx:else class="wc-cover wc-ph">作品</view>
         <view class="wc-main">
           <view class="wc-t serif">{{item.title || '未命名'}}</view>
           <view class="wc-s">{{item.date || '未填日期'}}<text class="dot">·</text>{{item.photos.length || 0}} 张</view>
@@ -37,7 +38,7 @@
   <block wx:elif="{{tab==='pricing'}}">
     <view class="lead">客户在「套餐」页看到的报价单。改完点最下面保存。</view>
 
-    <view class="group" wx:for="{{site.packages}}" wx:key="index" wx:for-item="p" wx:for-index="pi">
+    <view class="group" wx:for="{{site.packages}}" wx:key="_key" wx:for-item="p" wx:for-index="pi">
       <view class="pkg-head" data-i="{{pi}}" bindtap="onTogglePkg">
         <image wx:if="{{p.cover}}" class="ph" src="{{p.cover}}" mode="aspectFill" />
         <view wx:else class="ph ph-ph">封面</view>
@@ -260,8 +261,8 @@
 
   <view class="gap"></view>
 
-  <view class="bar" wx:if="{{tab!=='works'}}">
-    <view class="btn solid block" bindtap="onSave">{{saving ? '保存中…' : '保存并同步'}}</view>
+  <view class="bar">
+    <view class="btn solid block {{(!dirty || saving) ? 'disabled' : ''}}" bindtap="onSave">{{saving ? '保存中…' : (dirty ? '保存并同步' : '内容已是最新')}}</view>
   </view>
 
   <!-- 从作品中选首页图 -->

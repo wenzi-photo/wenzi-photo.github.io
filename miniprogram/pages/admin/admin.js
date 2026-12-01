@@ -8,6 +8,8 @@ Page({
     tab: 'works',
     site: null,
     saving: false,
+    dirty: false,
+    uploading: false,
     tips: '',
     openPkg: -1,
     openid: '',
@@ -19,6 +21,22 @@ Page({
   },
 
   noop() {},
+
+  // 标记有未保存修改；保存成功后清除
+  _markDirty() {
+    if (!this.data.dirty) this.setData({ dirty: true });
+  },
+
+  // 上传防重锁：进行中再次点击直接忽略
+  _beginUpload() {
+    if (this.data.uploading) return false;
+    this.setData({ uploading: true });
+    return true;
+  },
+
+  _endUpload() {
+    this.setData({ uploading: false });
+  },
 
   async onLoad(query) {
     this._tab = (query && query.tab) || 'works';
@@ -66,7 +84,8 @@ Page({
           site.heroSlides = [];
         }
       }
-      site.packages = (site.packages || []).map((p) => Object.assign({}, p, {
+      site.packages = (site.packages || []).map((p, i) => Object.assign({}, p, {
+        _key: p._key || ('p_' + Date.now() + '_' + i),
         includesText: (p.includes || []).join(String.fromCharCode(10)),
         giftsText: (p.gifts || []).join(String.fromCharCode(10))
       }));
@@ -139,6 +158,7 @@ Page({
     const path = e.currentTarget.dataset.path;
     const v = e.detail.value;
     this.setData({ ['site.' + path]: v });
+    this._markDirty();
   },
 
   // 套餐包含项 / 赠品：多行文本
@@ -150,12 +170,14 @@ Page({
     patch['site.' + path] = arr;
     patch['site.' + path + 'Text'] = raw;
     this.setData(patch);
+    this._markDirty();
   },
 
   onHot(e) {
     const i = e.currentTarget.dataset.i;
     const list = this.data.site.packages.map((p, k) => Object.assign({}, p, { hot: k === Number(i) }));
     this.setData({ 'site.packages': list });
+    this._markDirty();
   },
 
   onTogglePkg(e) {
@@ -163,8 +185,12 @@ Page({
     this.setData({ openPkg: this.data.openPkg === i ? -1 : i });
   },
 
-  async onPkgCover(e) {
-    const pi = Number(e.currentTarget.dataset.i);
+  // 通用图片上传：统一防重锁、loading、失败提示；onDone(url) 返回 false 表示未采纳
+  async _uploadOne(namePrefix, onDone) {
+    if (!this._beginUpload()) {
+      wx.showToast({ title: '上传中，请稍候', icon: 'none' });
+      return;
+    }
     wx.chooseMedia({
       count: 1,
       mediaType: ['image'],
@@ -174,43 +200,37 @@ Page({
         const temp = res.tempFiles[0].tempFilePath;
         wx.showLoading({ title: '上传中', mask: true });
         try {
-          const url = await data.uploadCover(temp, 'pkg_' + Date.now());
-          const list = this.data.site.packages.slice();
-          list[pi] = Object.assign({}, list[pi], { cover: url });
-          this.setData({ 'site.packages': list });
+          const url = await data.uploadCover(temp, namePrefix + '_' + Date.now());
+          const adopted = onDone(url);
+          if (adopted !== false) this._markDirty();
           wx.hideLoading();
         } catch (err) {
-          console.error('[admin] 套餐封面上传失败', err);
+          console.error('[admin] 上传失败', err);
           wx.hideLoading();
-          wx.showToast({ title: '上传失败', icon: 'none' });
+          wx.showToast({ title: '上传失败，可稍后再试', icon: 'none' });
+        } finally {
+          this._endUpload();
         }
-      }
+      },
+      fail: () => this._endUpload()
     });
   },
 
-
-  async onPkgPoster(e) {
+  onPkgCover(e) {
     const pi = Number(e.currentTarget.dataset.i);
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera'],
-      sizeType: ['original', 'compressed'],
-      success: async (res) => {
-        const temp = res.tempFiles[0].tempFilePath;
-        wx.showLoading({ title: '上传中', mask: true });
-        try {
-          const url = await data.uploadCover(temp, 'pkg-poster-' + Date.now());
-          const list = this.data.site.packages.slice();
-          list[pi] = Object.assign({}, list[pi], { poster: url });
-          this.setData({ 'site.packages': list });
-          wx.hideLoading();
-        } catch (err) {
-          console.error('[admin] 套餐整页图上传失败', err);
-          wx.hideLoading();
-          wx.showToast({ title: '上传失败', icon: 'none' });
-        }
-      }
+    this._uploadOne('pkg', (url) => {
+      const list = this.data.site.packages.slice();
+      list[pi] = Object.assign({}, list[pi], { cover: url });
+      this.setData({ 'site.packages': list });
+    });
+  },
+
+  onPkgPoster(e) {
+    const pi = Number(e.currentTarget.dataset.i);
+    this._uploadOne('pkg-poster', (url) => {
+      const list = this.data.site.packages.slice();
+      list[pi] = Object.assign({}, list[pi], { poster: url });
+      this.setData({ 'site.packages': list });
     });
   },
 
@@ -219,155 +239,42 @@ Page({
     const list = this.data.site.packages.slice();
     list[pi] = Object.assign({}, list[pi], { poster: '' });
     this.setData({ 'site.packages': list });
+    this._markDirty();
   },
 
-  async onAvatar() {
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera'],
-      sizeType: ['original', 'compressed'],
-      success: async (res) => {
-        const temp = res.tempFiles[0].tempFilePath;
-        wx.showLoading({ title: '上传中', mask: true });
-        try {
-          const url = await data.uploadCover(temp, 'avatar_' + Date.now());
-          this.setData({ 'site.avatar': url });
-          wx.hideLoading();
-        } catch (err) {
-          console.error('[admin] 头像上传失败', err);
-          wx.hideLoading();
-          wx.showToast({ title: '上传失败', icon: 'none' });
-        }
-      }
-    });
+  onAvatar() {
+    this._uploadOne('avatar', (url) => this.setData({ 'site.avatar': url }));
   },
 
-  async onBodyBg() {
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera'],
-      sizeType: ['original', 'compressed'],
-      success: async (res) => {
-        const temp = res.tempFiles[0].tempFilePath;
-        wx.showLoading({ title: '上传中', mask: true });
-        try {
-          const url = await data.uploadCover(temp, 'bodybg_' + Date.now());
-          this.setData({ 'site.bodyBg': url });
-          wx.hideLoading();
-        } catch (err) {
-          console.error('[admin] 背景图上传失败', err);
-          wx.hideLoading();
-          wx.showToast({ title: '上传失败', icon: 'none' });
-        }
-      }
-    });
+  onBodyBg() {
+    this._uploadOne('bodybg', (url) => this.setData({ 'site.bodyBg': url }));
   },
 
-  async onEntryPricing() {
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera'],
-      sizeType: ['original', 'compressed'],
-      success: async (res) => {
-        const temp = res.tempFiles[0].tempFilePath;
-        wx.showLoading({ title: '上传中', mask: true });
-        try {
-          const url = await data.uploadCover(temp, 'entry-pricing_' + Date.now());
-          this.setData({ 'site.entryPricingImg': url });
-          wx.hideLoading();
-        } catch (err) {
-          console.error('[admin] 套餐入口图上传失败', err);
-          wx.hideLoading();
-          wx.showToast({ title: '上传失败', icon: 'none' });
-        }
-      }
-    });
-  },
-
-  async onEntryWorks() {
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera'],
-      sizeType: ['original', 'compressed'],
-      success: async (res) => {
-        const temp = res.tempFiles[0].tempFilePath;
-        wx.showLoading({ title: '上传中', mask: true });
-        try {
-          const url = await data.uploadCover(temp, 'entry-works_' + Date.now());
-          this.setData({ 'site.entryWorksImg': url });
-          wx.hideLoading();
-        } catch (err) {
-          console.error('[admin] 作品集入口图上传失败', err);
-          wx.hideLoading();
-          wx.showToast({ title: '上传失败', icon: 'none' });
-        }
-      }
-    });
-  },
-
-  async onHero() {
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera'],
-      sizeType: ['original', 'compressed'],
-      success: async (res) => {
-        const temp = res.tempFiles[0].tempFilePath;
-        wx.showLoading({ title: '上传中', mask: true });
-        try {
-          const url = await data.uploadCover(temp, 'hero_' + Date.now());
-          this.setData({ 'site.hero': url });
-          wx.hideLoading();
-        } catch (err) {
-          console.error('[admin] 首图上传失败', err);
-          wx.hideLoading();
-          wx.showToast({ title: '上传失败', icon: 'none' });
-        }
-      }
-    });
+  onEntryPricing() {
+    this._uploadOne('entry-pricing', (url) => this.setData({ 'site.entryPricingImg': url }));
   },
 
   // ===== 首页轮播图 =====
   _pushSlide(url) {
-    if (!url) return;
+    if (!url) return false;
     const list = (this.data.site.heroSlides || []).slice();
     if (list.indexOf(url) >= 0) {
       wx.showToast({ title: '这张已在首页', icon: 'none' });
-      return;
+      return false;
     }
     if (list.length >= 6) {
       wx.showToast({ title: '首页轮播最多 6 张', icon: 'none' });
-      return;
+      return false;
     }
     list.push(url);
     this.setData({ 'site.heroSlides': list, showWorkPicker: false });
+    this._markDirty();
     wx.showToast({ title: '已加入首页轮播', icon: 'none' });
+    return true;
   },
 
   onHeroSlideUpload() {
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera'],
-      sizeType: ['original', 'compressed'],
-      success: async (res) => {
-        const temp = res.tempFiles[0].tempFilePath;
-        wx.showLoading({ title: '上传中', mask: true });
-        try {
-          const url = await data.uploadCover(temp, 'hero_' + Date.now());
-          this._pushSlide(url);
-          wx.hideLoading();
-        } catch (err) {
-          console.error('[admin] 首页图上传失败', err);
-          wx.hideLoading();
-          wx.showToast({ title: '上传失败，可稍后再试', icon: 'none' });
-        }
-      }
-    });
+    this._uploadOne('hero', (url) => this._pushSlide(url));
   },
 
   onRemoveHeroSlide(e) {
@@ -376,6 +283,7 @@ Page({
     list.splice(i, 1);
     this._syncSlideSelection(list);
     this.setData({ 'site.heroSlides': list });
+    this._markDirty();
   },
 
   onRemoveHeroSlideByUrl(e) {
@@ -383,6 +291,7 @@ Page({
     const list = (this.data.site.heroSlides || []).slice().filter((u) => u !== url);
     this._syncSlideSelection(list);
     this.setData({ 'site.heroSlides': list });
+    this._markDirty();
   },
 
   // 轮播图变动后，同步弹层内作品图的勾选态
@@ -428,28 +337,11 @@ Page({
       im.url === url ? Object.assign({}, im, { selected }) : im
     );
     this.setData({ 'site.heroSlides': list, workImages });
+    this._markDirty();
   },
 
-  async onQr() {
-    wx.chooseMedia({
-      count: 1,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera'],
-      sizeType: ['original', 'compressed'],
-      success: async (res) => {
-        const temp = res.tempFiles[0].tempFilePath;
-        wx.showLoading({ title: '上传中', mask: true });
-        try {
-          const url = await data.uploadCover(temp, 'qr_' + Date.now());
-          this.setData({ 'site.qr': url });
-          wx.hideLoading();
-        } catch (err) {
-          console.error('[admin] 二维码上传失败', err);
-          wx.hideLoading();
-          wx.showToast({ title: '上传失败', icon: 'none' });
-        }
-      }
-    });
+  onQr() {
+    this._uploadOne('qr', (url) => this.setData({ 'site.qr': url }));
   },
 
   onNewAdminOid(e) {
@@ -508,7 +400,16 @@ Page({
       success: (r) => {
         if (!r.confirm) return;
         const next = admins.filter((x) => x !== oi);
-        data.setAdmins(next).then((list) => this.setData({ admins: list }));
+        wx.showLoading({ title: '保存中', mask: true });
+        data.setAdmins(next).then((list) => {
+          wx.hideLoading();
+          this.setData({ admins: list });
+          wx.showToast({ title: '已移出', icon: 'none' });
+        }).catch((err) => {
+          console.error('[admin] 移出管理员失败', err);
+          wx.hideLoading();
+          wx.showToast({ title: '保存失败', icon: 'none' });
+        });
       }
     });
   },
@@ -534,6 +435,7 @@ Page({
         list.splice(pi, 1);
         if (!list.some((x) => x.hot || x.popular)) list[0].hot = true;
         this.setData({ 'site.packages': list, openPkg: this.data.openPkg >= list.length ? -1 : this.data.openPkg });
+        this._markDirty();
       }
     });
   },
@@ -565,25 +467,60 @@ Page({
 
   async onSave() {
     if (this.data.saving) return;
+    if (!this.data.dirty) {
+      wx.showToast({ title: '内容没有改动', icon: 'none' });
+      return;
+    }
     const site = JSON.parse(JSON.stringify(this.data.site));
     site.packages = (site.packages || []).map((p) => {
       delete p.includesText;
       delete p.giftsText;
+      delete p._key;
       return p;
     });
     delete site.servicesText;
     delete site.equipmentText;
     site.admins = this.data.admins || [];
+
     if (!site.works || !site.works.length) {
       wx.showToast({ title: '至少留一组作品', icon: 'none' });
       return;
     }
+
+    // 套餐校验：名称非空、价格为有效数字
+    const pkgs = site.packages || [];
+    for (let i = 0; i < pkgs.length; i++) {
+      const name = String(pkgs[i].name || '').trim();
+      const price = Number(pkgs[i].price);
+      if (!name) {
+        this.setData({ tab: 'pricing' });
+        wx.showToast({ title: `第 ${i + 1} 档套餐名称未填`, icon: 'none' });
+        return;
+      }
+      if (pkgs[i].price === '' || pkgs[i].price === null || isNaN(price) || price < 0) {
+        this.setData({ tab: 'pricing' });
+        wx.showToast({ title: `第 ${i + 1} 档套餐价格需为数字`, icon: 'none' });
+        return;
+      }
+      pkgs[i].name = name;
+      pkgs[i].price = price;
+    }
+
+    // 微信号（非空时格式校验）
+    const wxid = String(site.wechat || '').trim();
+    if (wxid && !/^[A-Za-z][A-Za-z0-9_-]{5,19}$/.test(wxid)) {
+      this.setData({ tab: 'brand' });
+      wx.showToast({ title: '微信号格式不对（6–20 位字母数字）', icon: 'none' });
+      return;
+    }
+    site.wechat = wxid;
+
     this.setData({ saving: true });
     wx.showLoading({ title: '保存中', mask: true });
     try {
       await data.saveSite(site);
       wx.hideLoading();
-      this.setData({ saving: false });
+      this.setData({ saving: false, dirty: false });
       wx.showModal({
         title: '已保存',
         content: '小程序里的内容马上就是新的，返回首页就能看到。',
