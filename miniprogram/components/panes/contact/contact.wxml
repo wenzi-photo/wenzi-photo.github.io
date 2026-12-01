@@ -58,18 +58,6 @@
         </picker>
       </view>
 
-      <view class="field">
-        <view class="label">想说的话</view>
-        <textarea
-          class="textarea"
-          placeholder="婚礼在哪办、大概多少人、有没有特别想拍到的画面"
-          value="{{form.message}}"
-          data-field="message"
-          bindinput="onInput"
-          maxlength="300"
-        />
-      </view>
-
       <view class="btn solid block submit {{submitting?'disabled':''}}" bindtap="submit">
         {{submitting ? '提交中…' : '提交预约'}}
       </view>

@@ -2,9 +2,9 @@
 .home { height: 100%; background: #f7f2ea; }
 .home-scroll { height: 100%; }
 
-/* 近全屏轮播 */
+/* 近全屏轮播：100vh 真全屏，默认盖住下方个人介绍 */
 .hero {
-  position: relative; height: 92vh; overflow: hidden;
+  position: relative; height: 100vh; overflow: hidden;
   background: #f7f2ea;
 }
 .hero-swiper {
