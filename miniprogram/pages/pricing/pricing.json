@@ -1,5 +1,7 @@
 {
   "navigationBarTitleText": "套餐",
-  "enablePullDownRefresh": true,
-  "backgroundColor": "#f7f2ea"
+  "backgroundColor": "#f7f2ea",
+  "usingComponents": {
+    "pane-pricing": "/components/panes/pricing/pricing"
+  }
 }

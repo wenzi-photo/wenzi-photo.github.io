@@ -1,5 +1,8 @@
 {
   "navigationBarTitleText": "我的",
   "navigationBarBackgroundColor": "#f7f2ea",
-  "navigationBarTextStyle": "black"
+  "navigationBarTextStyle": "black",
+  "usingComponents": {
+    "pane-mine": "/components/panes/mine/mine"
+  }
 }

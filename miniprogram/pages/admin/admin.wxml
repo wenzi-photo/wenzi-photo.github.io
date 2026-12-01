@@ -103,6 +103,11 @@
     <view class="group">
       <view class="group-hd"><view class="gh-t serif">品牌</view></view>
 
+      <image wx:if="{{site.avatar}}" class="avatar-prev" src="{{site.avatar}}" mode="aspectFill" lazy-load />
+      <view class="cover-up" bindtap="onAvatar">
+        <text class="cu-plus">+</text><text>{{site.avatar ? '更换头像（我的页显示）' : '上传头像（我的页显示）'}}</text>
+      </view>
+
       <image wx:if="{{site.hero}}" class="poster-prev" src="{{site.hero}}" mode="widthFix" lazy-load />
       <view class="cover-up" bindtap="onHero">
         <text class="cu-plus">+</text><text>{{site.hero ? '更换首页首图' : '上传首页首图'}}</text>

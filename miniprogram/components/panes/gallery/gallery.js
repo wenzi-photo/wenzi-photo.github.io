@@ -1,0 +1,121 @@
+// components/panes/gallery —— 作品集内容组件
+const data = require('../../../libs/data');
+const app = getApp();
+
+// 作品牛小程序：AppID、分享页路径，以及兜底 H5 链接
+const ZPN_APPID = 'wxc146ea0b70c7793d';
+const ZPN_PATH = 'pages/share/index/index?share_id=57473cf0cfa34fef7386dec97990ab5f';
+const ZPN_URL = 'https://m.zuopinniu.com/s/57473cf0cfa34fef7386dec97990ab5f';
+
+Component({
+  options: { styleIsolation: 'apply-shared' },
+  data: {
+    loading: true,
+    cats: ['全部'],
+    showCats: false,
+    activeCat: '全部',
+    all: [],
+    list: []
+  },
+
+  lifetimes: {
+    attached() {
+      this.load();
+    }
+  },
+
+  methods: {
+    noop() {},
+
+    // 宿主切回本页时处理分类回跳 / 刷新
+    refresh() {
+      const cat = app.globalData.galleryCategory;
+      if (cat) {
+        app.globalData.galleryCategory = '';
+        const has = this.data.cats.indexOf(cat) >= 0;
+        this.setData({ activeCat: has ? cat : '全部' });
+        this.apply();
+      } else if (this._needReload) {
+        this._needReload = false;
+        this.load();
+      }
+    },
+
+    async load(force) {
+      this.setData({ loading: !force });
+      try {
+        const works = await data.getWorks(force);
+        const covers = works.map((w) => w.cover).filter(Boolean);
+        let map = {};
+        if (covers.length) {
+          const urls = await data.signPhotos(covers, 3600);
+          covers.forEach((p, i) => { map[p] = urls[i]; });
+        }
+        const all = works.map((w) => ({
+          work_id: w.work_id,
+          title: w.title || '',
+          en: w.en || '',
+          category: w.category || '其他',
+          location: w.location || '',
+          shoot_date: w.shoot_date || '',
+          desc: w.desc || '',
+          cover_url: map[w.cover] || '',
+          count: (w.photos || []).length
+        }));
+
+        const cats = ['全部'];
+        all.forEach((w) => {
+          if (w.category && cats.indexOf(w.category) < 0) cats.push(w.category);
+        });
+
+        this.setData({ all, cats, showCats: cats.length > 2, loading: false }, () => this.apply());
+      } catch (e) {
+        console.error('[gallery] 加载失败', e);
+        this.setData({ loading: false });
+      }
+    },
+
+    apply() {
+      const { all, activeCat } = this.data;
+      const list = activeCat === '全部' ? all : all.filter((w) => w.category === activeCat);
+      this.setData({ list });
+    },
+
+    onCat(e) {
+      const cat = e.currentTarget.dataset.cat;
+      if (cat === this.data.activeCat) return;
+      this.setData({ activeCat: cat }, () => this.apply());
+    },
+
+    goWork(e) {
+      wx.navigateTo({ url: '/pages/album/album?id=' + e.currentTarget.dataset.id });
+    },
+
+    switchPane(index) {
+      this.triggerEvent('switch-pane', { index });
+    },
+
+    goContact() { this.switchPane(3); },
+    goPricing() { this.switchPane(2); },
+
+    openExternal() {
+      wx.navigateToMiniProgram({
+        appId: ZPN_APPID,
+        path: ZPN_PATH,
+        fail: () => {
+          wx.setClipboardData({
+            data: ZPN_URL,
+            success: () => {
+              wx.showModal({
+                title: '链接已复制',
+                content: '回到微信聊天框，把链接粘贴发给任意对话，点开就能查看完整作品集。',
+                showCancel: false,
+                confirmText: '知道了'
+              });
+            }
+          });
+        }
+      });
+    }
+  }
+});

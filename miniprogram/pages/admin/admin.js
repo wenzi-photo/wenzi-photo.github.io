@@ -169,6 +169,28 @@ Page({
     });
   },
 
+  async onAvatar() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['original', 'compressed'],
+      success: async (res) => {
+        const temp = res.tempFiles[0].tempFilePath;
+        wx.showLoading({ title: '上传中', mask: true });
+        try {
+          const url = await data.uploadCover(temp, 'avatar_' + Date.now());
+          this.setData({ 'site.avatar': url });
+          wx.hideLoading();
+        } catch (err) {
+          console.error('[admin] 头像上传失败', err);
+          wx.hideLoading();
+          wx.showToast({ title: '上传失败', icon: 'none' });
+        }
+      }
+    });
+  },
+
   async onHero() {
     wx.chooseMedia({
       count: 1,

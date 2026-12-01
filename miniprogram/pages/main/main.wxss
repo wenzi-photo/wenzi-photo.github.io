@@ -1,0 +1,4 @@
+/* pages/main */
+page { height: 100%; background: #f7f2ea; }
+.main-swiper { height: 100%; }
+.pane { height: 100%; display: block; }

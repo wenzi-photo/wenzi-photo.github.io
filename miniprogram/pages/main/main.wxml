@@ -1,0 +1,17 @@
+<swiper class="main-swiper" current="{{current}}" bindchange="onChange" duration="250" circular="{{false}}">
+  <swiper-item>
+    <pane-index class="pane" id="paneIndex" bind:switch-pane="onSwitchPane" />
+  </swiper-item>
+  <swiper-item>
+    <pane-gallery class="pane" id="paneGallery" bind:switch-pane="onSwitchPane" />
+  </swiper-item>
+  <swiper-item>
+    <pane-pricing class="pane" id="panePricing" bind:switch-pane="onSwitchPane" />
+  </swiper-item>
+  <swiper-item>
+    <pane-contact class="pane" id="paneContact" bind:switch-pane="onSwitchPane" />
+  </swiper-item>
+  <swiper-item>
+    <pane-mine class="pane" id="paneMine" bind:switch-pane="onSwitchPane" />
+  </swiper-item>
+</swiper>

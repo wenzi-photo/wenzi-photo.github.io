@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "预约",
-  "backgroundColor": "#f7f2ea"
+  "backgroundColor": "#f7f2ea",
+  "usingComponents": {
+    "pane-contact": "/components/panes/contact/contact"
+  }
 }

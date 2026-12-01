@@ -135,6 +135,7 @@ page { background: #f7f2ea; }
 }
 .cu-plus { font-size: 26rpx; }
 .poster-prev { width: 100%; border-radius: 6rpx; margin-bottom: 26rpx; border: 1rpx solid #e4d9ca; }
+.avatar-prev { width: 160rpx; height: 160rpx; border-radius: 50%; margin-bottom: 26rpx; border: 1rpx solid #e4d9ca; object-fit: cover; }
 
 .row-hd {
   display: flex; align-items: center; justify-content: space-between;

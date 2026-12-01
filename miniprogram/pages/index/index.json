@@ -3,5 +3,8 @@
   "navigationStyle": "default",
   "backgroundColor": "#f7f2ea",
   "backgroundColorTop": "#f7f2ea",
-  "backgroundColorBottom": "#f7f2ea"
+  "backgroundColorBottom": "#f7f2ea",
+  "usingComponents": {
+    "pane-index": "/components/panes/index/index"
+  }
 }
