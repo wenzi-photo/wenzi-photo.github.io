@@ -48,6 +48,11 @@ Component({
       } catch (e) {}
     },
 
+    switchPane(index) { this.triggerEvent('switch-pane', { index }); },
+
+    // 客户「我的预约」：切到预约表单栏
+    goBooking() { this.switchPane(2); },
+
     goSelect() { wx.navigateTo({ url: '/pages/select/select' }); },
     goAbout() { wx.navigateTo({ url: '/pages/about/about' }); },
     goLeads() { wx.navigateTo({ url: '/pages/leads/leads' }); },

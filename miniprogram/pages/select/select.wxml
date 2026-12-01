@@ -9,8 +9,9 @@
 
   <!-- 出错 -->
   <view wx:elif="{{errMsg}}" class="empty">
-    <view class="big">打不开这个场次</view>
+    <view class="big">暂时打不开这一场</view>
     <view class="sub">{{errMsg}}</view>
+    <view class="btn ghost sm empty-btn" bindtap="copyWechat">联系摄影师获取场次</view>
   </view>
 
   <!-- 正常 -->

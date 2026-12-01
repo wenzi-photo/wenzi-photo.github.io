@@ -1,6 +1,7 @@
 // pages/select/select.js
 const cloud = require('../../libs/cloud');
 const store = require('../../libs/store');
+const data = require('../../libs/data');
 const app = getApp();
 
 Page({
@@ -17,7 +18,8 @@ Page({
     filter: 'all',     // all | rated | good
     submitted: false,
     submitting: false,
-    bigIdx: -1
+    bigIdx: -1,
+    wechat: ''
   },
 
   onLoad(query) {
@@ -32,7 +34,8 @@ Page({
       } catch (e) { /* ignore */ }
     }
     if (!eventId) {
-      this.setData({ loading: false, errMsg: '缺少场次编号，请从摄影师发的小程序卡片进入' });
+      this.setData({ loading: false, errMsg: '这一场的照片还没发给你。收到摄影师发的选片卡片后，点进来就能逐张打分。' });
+      this.loadWechat();
       return;
     }
     this.setData({ eventId });
@@ -236,6 +239,23 @@ Page({
       this.setData({ submitting: false });
       wx.showToast({ title: '提交失败，请检查网络', icon: 'none' });
     }
+  },
+
+  async loadWechat() {
+    try {
+      const p = await data.getProfile();
+      this.setData({ wechat: (p && p.wechat) || 'AlangWenzi' });
+    } catch (e) {
+      this.setData({ wechat: 'AlangWenzi' });
+    }
+  },
+
+  copyWechat() {
+    const wxid = (this.data.wechat || 'AlangWenzi').trim();
+    wx.setClipboardData({
+      data: wxid,
+      success: () => wx.showToast({ title: '微信号已复制，去微信粘贴', icon: 'none' })
+    });
   },
 
   onShareAppMessage() {

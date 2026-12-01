@@ -2,7 +2,7 @@
   <scroll-view scroll-y class="home-scroll" enhanced show-scrollbar="{{false}}" bindscroll="onScroll">
 
     <!-- 半屏轮播：图内左右滑换轮播；顶部不触发外层切页，下滑进入介绍 -->
-    <view class="hero">
+    <view class="hero" style="--p:{{heroP}}">
       <swiper
         class="hero-swiper"
         circular
@@ -18,6 +18,7 @@
         </swiper-item>
       </swiper>
       <view class="hero-shade"></view>
+      <view class="hero-fade"></view>
 
       <!-- 顶部英文 -->
       <view class="hero-top">

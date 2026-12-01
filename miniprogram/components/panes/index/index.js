@@ -7,6 +7,7 @@ Component({
     profile: data.DEFAULT_PROFILE,
     slides: data.DEFAULT_SLIDES,
     heroH: 0,
+    heroP: 0,
     bodyBg: '/images/bg-lawn.jpg'
   },
 
@@ -52,6 +53,12 @@ Component({
       const top = (e.detail && e.detail.scrollTop) || 0;
       const locked = this.data.heroH ? top < this.data.heroH - 60 : true;
       this.reportLock(locked);
+      // 上滑进度 0~1：驱动主视觉淡出 + 图片视差，像开屏解锁那样收起
+      const p = this.data.heroH ? Math.min(1, Math.max(0, top / this.data.heroH)) : 0;
+      if (Math.abs(p - (this._p || 0)) > 0.01) {
+        this._p = p;
+        this.setData({ heroP: p });
+      }
     },
 
     reportLock(locked) {

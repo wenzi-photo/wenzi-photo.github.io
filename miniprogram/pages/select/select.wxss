@@ -187,3 +187,6 @@
 .dock-holder {
   height: 180rpx;
 }
+
+/* 空态联系按钮 */
+.empty-btn { margin-top: 34rpx; }
