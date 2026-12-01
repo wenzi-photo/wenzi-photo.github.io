@@ -75,18 +75,18 @@
 /* 下滑引导（尖角朝下） */
 .down-hint {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
-  display: flex; flex-direction: column; align-items: center; gap: 10rpx;
+  display: flex; flex-direction: column; align-items: center; gap: 12rpx;
   pointer-events: none;
 }
 .down-chevrons { display: flex; flex-direction: column; align-items: center; animation: hintY 2.2s ease-in-out infinite; }
 .dchev {
-  width: 30rpx; height: 30rpx;
-  border-top: 5rpx solid #fffaf3;
-  border-right: 5rpx solid #fffaf3;
+  width: 34rpx; height: 34rpx;
+  border-top: 6rpx solid #fffaf3;
+  border-right: 6rpx solid #fffaf3;
   transform: rotate(135deg);
 }
-.dchev-2 { margin-top: -20rpx; opacity: .45; }
-.down-txt { font-size: 22rpx; color: rgba(255,250,243,.85); letter-spacing: 6rpx; }
+.dchev-2 { margin-top: -22rpx; opacity: .45; }
+.down-txt { font-size: 24rpx; color: rgba(255,250,243,.85); letter-spacing: 6rpx; }
 @keyframes hintY {
   0%, 100% { transform: translateY(-4rpx); opacity: .35; }
   50%      { transform: translateY(10rpx); opacity: 1; }
