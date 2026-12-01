@@ -1,16 +1,18 @@
-// components/panes/index —— 首页：单屏竖图自动轮播（手势透传给外层切换）
+// components/panes/index —— 首页：半屏轮播 + 下方简介内容
 const data = require('../../../libs/data');
 
 Component({
   options: { styleIsolation: 'apply-shared' },
   data: {
     profile: data.DEFAULT_PROFILE,
-    slides: data.DEFAULT_SLIDES
+    slides: data.DEFAULT_SLIDES,
+    heroH: 0
   },
 
   lifetimes: {
     attached() {
       this.loadProfile();
+      this.measureHero();
     }
   },
 
@@ -30,6 +32,30 @@ Component({
       } catch (e) {
         console.warn('[index] 简介读取失败', e);
       }
+    },
+
+    measureHero() {
+      wx.nextTick(() => {
+        this.createSelectorQuery().select('.hero').boundingClientRect((r) => {
+          if (r && r.height) {
+            this.setData({ heroH: r.height });
+            this.reportLock(true);
+          }
+        }).exec();
+      });
+    },
+
+    // 顶部轮播区锁定外层横滑；滚过 hero 后解锁，介绍区可右滑切作品页
+    onScroll(e) {
+      const top = (e.detail && e.detail.scrollTop) || 0;
+      const locked = this.data.heroH ? top < this.data.heroH - 60 : true;
+      this.reportLock(locked);
+    },
+
+    reportLock(locked) {
+      if (this._locked === locked) return;
+      this._locked = locked;
+      this.triggerEvent('swipe-lock', { locked });
     },
 
     switchPane(index) {

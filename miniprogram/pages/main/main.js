@@ -1,4 +1,4 @@
-// pages/main/main.js —— 宿主页：swiper 承载五个内容组件，连续跟手切换
+// pages/main/main.js —— 宿主页：swiper 承载四个内容组件，连续跟手切换
 const PANES = ['paneIndex', 'paneGallery', 'paneContact', 'paneMine'];
 const SHARE_PATHS = [
   '/pages/index/index',
@@ -9,7 +9,9 @@ const SHARE_PATHS = [
 
 Page({
   data: {
-    current: 0
+    current: 0,
+    // 首页顶部轮播区锁定外层横滑；滚到介绍区后由组件上报解锁
+    swipeLocked: true
   },
 
   onLoad(query) {
@@ -32,6 +34,7 @@ Page({
   onChange(e) {
     const c = e.detail.current;
     this.setData({ current: c });
+    if (c !== 0) this.setData({ swipeLocked: false });
     this.syncTabBar();
     this.refreshPane(c);
   },
@@ -40,13 +43,21 @@ Page({
   onSwitchPane(e) {
     const i = Number(e.detail.index);
     if (isNaN(i) || i < 0 || i >= PANES.length) return;
-    if (i !== this.data.current) this.setData({ current: i });
+    if (i !== this.data.current) {
+      this.setData({ current: i });
+      if (i !== 0) this.setData({ swipeLocked: false });
+    }
     this.syncTabBar();
     this.refreshPane(i);
   },
 
   switchPane(i) {
     this.onSwitchPane({ detail: { index: i } });
+  },
+
+  // 首页上报：顶部锁定 / 介绍区解锁外层横滑
+  onSwipeLock(e) {
+    this.setData({ swipeLocked: !!e.detail.locked });
   },
 
   refreshPane(i) {
