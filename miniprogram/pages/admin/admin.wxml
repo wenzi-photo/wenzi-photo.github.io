@@ -129,6 +129,11 @@
       </view>
 
       <view class="field">
+        <view class="lb">顶部英文一行</view>
+        <input class="in" value="{{site.brandLine}}" data-path="brandLine" bindinput="onField" placeholder="例如 WENZI · WEDDING PHOTOGRAPHY" />
+      </view>
+
+      <view class="field">
         <view class="lb">主标题</view>
         <textarea class="in ta" value="{{site.slogan}}" data-path="slogan" bindinput="onField" placeholder="首页大字，可换行" />
       </view>

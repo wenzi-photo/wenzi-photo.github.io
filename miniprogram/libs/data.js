@@ -4,9 +4,10 @@ const cloud = require('./cloud');
 const codec = require('./codec');
 
 const DEFAULT_PROFILE = {
-  name: 'WZ',
-  brand: 'WZ摄影',
-  brand_en: 'WZ WEDDING',
+  name: '文子婚礼摄影',
+  brand: '文子婚礼摄影',
+  brand_en: 'WENZI WEDDING',
+  brandLine: 'WENZI · WEDDING PHOTOGRAPHY',
   avatar: '',
   slogan: '一个人，一台相机，记录一场婚礼真正发生的样子。',
   city: '广东 · 茂名',
@@ -74,6 +75,7 @@ function toProfile(site) {
     name: site.name || DEFAULT_PROFILE.name,
     brand: site.brand || DEFAULT_PROFILE.brand,
     brand_en: site.brandEn || DEFAULT_PROFILE.brand_en,
+    brandLine: site.brandLine || DEFAULT_PROFILE.brandLine,
     slogan: site.slogan || DEFAULT_PROFILE.slogan,
     city: site.city || DEFAULT_PROFILE.city,
     years: site.years || DEFAULT_PROFILE.years,
@@ -95,6 +97,7 @@ function buildDefaultSite() {
   return {
     brand: DEFAULT_PROFILE.brand,
     brandEn: DEFAULT_PROFILE.brand_en,
+    brandLine: DEFAULT_PROFILE.brandLine,
     slogan: DEFAULT_PROFILE.slogan,
     sub: DEFAULT_PROFILE.city + ' · 单人婚礼跟拍 · 第 ' + DEFAULT_PROFILE.years + ' 年',
     city: DEFAULT_PROFILE.city,
@@ -163,14 +166,20 @@ async function setAdmins(list) {
 // 上传一张封面图到云存储，返回可长期使用的访问地址
 async function uploadCover(tempPath, name) {
   const st = await cloud.getStorage();
-  const path = 'site/covers/' + (name || Date.now()) + '.jpg';
-  const up = await st.upload(path, tempPath);
-  const fileID =
-    (up && (up.fileID || (up.data && (up.data.fileID || up.data.path || up.data.id)))) || path;
-  const map = await cloud.signedUrlMap([fileID], 86400 * 365 * 3);
-  const signed = map[fileID] || Object.values(map).find(Boolean) || '';
+  const fileName = (name || Date.now()) + '.jpg';
+  const path = 'site/covers/' + fileName;
+  const contentType = /\.png$/i.test(fileName) ? 'image/png' : 'image/jpeg';
+  const up = await st.upload(path, tempPath, { contentType });
+  // SDK 失败时返回 { data:null, error } 而不抛错，必须显式校验，避免把不存在的路径写入库
+  if (!up || up.error || !up.data) {
+    const err = up && up.error;
+    throw new Error((err && (err.message || err.statusCode || err.name)) || '上传失败');
+  }
+  const remote = up.data.path || up.data.fullPath || path;
+  const map = await cloud.signedUrlMap([remote], 86400 * 365 * 3);
+  const signed = map[remote] || Object.values(map).find(Boolean) || '';
   // 优先签名长链；拿不到时回退对象路径，读取侧会再补签，避免存入不可解析的脏值
-  return signed || fileID;
+  return signed || remote;
 }
 
 function toPackages(site) {
