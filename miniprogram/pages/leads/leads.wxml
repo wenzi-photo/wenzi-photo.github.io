@@ -15,7 +15,7 @@
   <view class="card" wx:for="{{list}}" wx:key="_code">
     <view class="c-top">
       <view class="c-name serif">{{item.name || '未留名'}}</view>
-      <view class="tag {{item.done ? 'ok' : ''}}">{{item.statusText}}</view>
+      <view class="tag {{item.done ? 'ok' : ''}}">{{item.unread ? '新' : item.statusText}}</view>
     </view>
 
     <view class="c-row" data-v="{{item.contact}}" bindtap="copyContact">
@@ -37,7 +37,10 @@
 
     <view class="c-foot">
       <text class="c-time">{{item.timeText}}</text>
-      <text class="c-act" data-code="{{item._code}}" bindtap="toggle">{{item.done ? '标记为待联系' : '标记已联系'}}</text>
+      <view class="c-acts">
+        <text class="c-act" data-code="{{item._code}}" bindtap="toggle">{{item.done ? '标记待联系' : '标记已联系'}}</text>
+        <text class="c-del" data-code="{{item._code}}" bindtap="onDelete">删除</text>
+      </view>
     </view>
   </view>
 

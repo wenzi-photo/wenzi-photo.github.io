@@ -42,3 +42,6 @@ page { background: #f7f2ea; }
 .c-act { font-size: 21rpx; color: #7a5a3f; letter-spacing: 2rpx; }
 
 .safe { height: 80rpx; }
+
+.c-acts { display: flex; align-items: center; gap: 28rpx; }
+.c-del { font-size: 21rpx; color: #c05a4a; letter-spacing: 2rpx; }

@@ -37,8 +37,8 @@ Component({
       if (!isAdmin) return;
       try {
         const leads = await data.listLeads();
-        const marks = wx.getStorageSync('lead_marks') || {};
-        this.setData({ leadCount: leads.filter((l) => !marks[l._code]).length });
+        const reads = wx.getStorageSync('lead_reads') || {};
+        this.setData({ leadCount: leads.filter((l) => !reads[l._code]).length });
       } catch (e) {}
     },
 

@@ -6,7 +6,8 @@ Component({
   data: {
     profile: data.DEFAULT_PROFILE,
     slides: data.DEFAULT_SLIDES,
-    heroH: 0
+    heroH: 0,
+    bodyBg: '/images/bg-lawn.jpg'
   },
 
   lifetimes: {
@@ -27,7 +28,8 @@ Component({
       try {
         const p = await data.getProfile(true);
         const slides = (p && p.heroSlides && p.heroSlides.length) ? p.heroSlides : data.DEFAULT_SLIDES;
-        this.setData({ profile: p || {}, slides });
+        const bodyBg = (p && p.bodyBg) || '/images/bg-lawn.jpg';
+        this.setData({ profile: p || {}, slides, bodyBg });
         if (p) wx.setNavigationBarTitle({ title: p.brand || '文子婚礼摄影' });
       } catch (e) {
         console.warn('[index] 简介读取失败', e);

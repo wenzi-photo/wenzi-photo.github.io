@@ -125,6 +125,14 @@
         </view>
       </view>
 
+      <view class="field">
+        <view class="lb">介绍区背景图（草坪婚礼，页面会自动淡化）</view>
+        <image wx:if="{{site.bodyBg}}" class="poster-prev" src="{{site.bodyBg}}" mode="widthFix" lazy-load />
+        <view class="cover-up" bindtap="onBodyBg">
+          <text class="cu-plus">+</text><text>{{site.bodyBg ? '更换介绍区背景图' : '上传介绍区背景图'}}</text>
+        </view>
+      </view>
+
       <image wx:if="{{site.qr}}" class="poster-prev" src="{{site.qr}}" mode="widthFix" lazy-load />
       <view class="cover-up" bindtap="onQr">
         <text class="cu-plus">+</text><text>{{site.qr ? '更换微信二维码' : '上传微信二维码'}}</text>

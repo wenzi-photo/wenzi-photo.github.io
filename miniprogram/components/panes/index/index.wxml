@@ -54,34 +54,38 @@
       </view>
     </view>
 
-    <!-- 下半屏：个人介绍 / 服务 / 流程 / 设备 -->
+    <!-- 下半屏：个人介绍 / 服务 / 流程 / 设备（背景图 + 恒定淡化遮罩） -->
     <view class="home-body">
-      <view class="block">
-        <view class="b-title serif">个人介绍</view>
-        <view class="intro serif">{{profile.intro}}</view>
-      </view>
-
-      <view class="block">
-        <view class="b-title serif">拍什么</view>
-        <view class="tags">
-          <view class="tag" wx:for="{{profile.services}}" wx:key="*this">{{item}}</view>
+      <image class="body-bg" src="{{bodyBg}}" mode="aspectFill" />
+      <view class="body-mask"></view>
+      <view class="body-inner">
+        <view class="block">
+          <view class="b-title serif">个人介绍</view>
+          <view class="intro serif">{{profile.intro}}</view>
         </view>
-      </view>
 
-      <view class="block">
-        <view class="b-title serif">怎么拍</view>
-        <view class="step" wx:for="{{profile.process}}" wx:key="t">
-          <view class="step-t serif">{{item.t}}</view>
-          <view class="step-d">{{item.d}}</view>
+        <view class="block">
+          <view class="b-title serif">拍什么</view>
+          <view class="tags">
+            <view class="tag" wx:for="{{profile.services}}" wx:key="*this">{{item}}</view>
+          </view>
         </view>
-      </view>
 
-      <view class="block">
-        <view class="b-title serif">用什么拍</view>
-        <view class="eq" wx:for="{{profile.equipment}}" wx:key="*this">{{item}}</view>
-      </view>
+        <view class="block">
+          <view class="b-title serif">怎么拍</view>
+          <view class="step" wx:for="{{profile.process}}" wx:key="t">
+            <view class="step-t serif">{{item.t}}</view>
+            <view class="step-d">{{item.d}}</view>
+          </view>
+        </view>
 
-      <view class="home-safe"></view>
+        <view class="block">
+          <view class="b-title serif">用什么拍</view>
+          <view class="eq" wx:for="{{profile.equipment}}" wx:key="*this">{{item}}</view>
+        </view>
+
+        <view class="home-safe"></view>
+      </view>
     </view>
   </scroll-view>
 

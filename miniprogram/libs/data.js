@@ -97,6 +97,7 @@ function toProfile(site) {
     qr: site.qr || DEFAULT_PROFILE.qr,
     notice: site.notice || DEFAULT_PROFILE.notice,
     avatar: (site.avatar && !/^wxfile:|^http:\/\/tmp\//.test(site.avatar)) ? site.avatar : '',
+    bodyBg: (site.bodyBg && !/^wxfile:|^http:\/\/tmp\//.test(site.bodyBg)) ? site.bodyBg : '',
     heroSlides: Array.isArray(site.heroSlides) ? site.heroSlides : []
   };
 }
@@ -269,6 +270,15 @@ async function getProfile(force) {
         fromSite.avatar = '';
       }
     }
+    // 介绍区背景图同样按对象路径补签
+    if (fromSite.bodyBg && !/^https?:\/\//.test(fromSite.bodyBg)) {
+      try {
+        const signed = await signPhotos([fromSite.bodyBg], 86400 * 365 * 3);
+        fromSite.bodyBg = (signed && signed[0]) || '';
+      } catch (e) {
+        fromSite.bodyBg = '';
+      }
+    }
     // 首页轮播图同样按对象路径补签，剔除补签失败的脏项
     if (Array.isArray(fromSite.heroSlides) && fromSite.heroSlides.length) {
       try {
@@ -434,18 +444,41 @@ async function listLeads() {
   const db = await cloud.getDB();
   const r = await db.collection('photos')
     .where({ event_id: 'site-leads' })
-    .limit(20)
+    .limit(50)
     .get();
   const rows = (r.data || []).map(d => {
     let o = {};
     try {
       o = JSON.parse(codec.decode(d.payload)) || {};
     } catch (e) {}
+    o._id = d._id || '';
     o._code = d.code || '';
     o._at = d.saved_at || 0;
     return o;
   });
   return rows.sort((a, b) => (b._at || 0) - (a._at || 0));
+}
+
+// 删除一条预约线索（按 code 定位 photos 记录并移除；leads 集合尽力同步）
+async function deleteLead(code) {
+  if (!code) return;
+  const db = await cloud.getDB();
+  const r = await db.collection('photos')
+    .where({ event_id: 'site-leads' })
+    .limit(50)
+    .get();
+  const target = (r.data || []).find(d => d.code === code);
+  if (!target) return;
+  await db.collection('photos').doc(target._id).remove();
+  try {
+    const doc = JSON.parse(codec.decode(target.payload) || '{}');
+    const lr = await db.collection('leads')
+      .where({ created_at: doc.created_at, contact: doc.contact })
+      .get();
+    (lr.data || []).forEach(x => {
+      try { db.collection('leads').doc(x._id).remove(); } catch (e) {}
+    });
+  } catch (e) {}
 }
 
 module.exports = {
@@ -464,5 +497,6 @@ module.exports = {
   getWork,
   signPhotos,
   addLead,
-  listLeads
+  listLeads,
+  deleteLead
 };

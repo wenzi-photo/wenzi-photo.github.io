@@ -74,6 +74,10 @@ Page({
         const sa = await data.signPhotos([site.avatar], 86400 * 365 * 3);
         site.avatar = (sa && sa[0]) || '';
       }
+      if (site.bodyBg && !/^https?:\/\//.test(site.bodyBg)) {
+        const sb = await data.signPhotos([site.bodyBg], 86400 * 365 * 3);
+        site.bodyBg = (sb && sb[0]) || '';
+      }
       const openid = await auth.getOpenid();
       const admins = await auth.getAdmins();
       this.setData({ site, ready: true, tab: this._tab || 'works', openid, admins, openidDbg: auth.getOpenidDbg() });
@@ -193,6 +197,28 @@ Page({
           wx.hideLoading();
         } catch (err) {
           console.error('[admin] 头像上传失败', err);
+          wx.hideLoading();
+          wx.showToast({ title: '上传失败', icon: 'none' });
+        }
+      }
+    });
+  },
+
+  async onBodyBg() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['original', 'compressed'],
+      success: async (res) => {
+        const temp = res.tempFiles[0].tempFilePath;
+        wx.showLoading({ title: '上传中', mask: true });
+        try {
+          const url = await data.uploadCover(temp, 'bodybg_' + Date.now());
+          this.setData({ 'site.bodyBg': url });
+          wx.hideLoading();
+        } catch (err) {
+          console.error('[admin] 背景图上传失败', err);
           wx.hideLoading();
           wx.showToast({ title: '上传失败', icon: 'none' });
         }
