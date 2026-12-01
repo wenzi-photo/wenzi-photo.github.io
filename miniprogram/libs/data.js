@@ -96,7 +96,7 @@ function toProfile(site) {
     hero: site.hero || DEFAULT_PROFILE.hero,
     qr: site.qr || DEFAULT_PROFILE.qr,
     notice: site.notice || DEFAULT_PROFILE.notice,
-    avatar: site.avatar || '',
+    avatar: (site.avatar && !/^wxfile:|^http:\/\/tmp\//.test(site.avatar)) ? site.avatar : '',
     heroSlides: Array.isArray(site.heroSlides) ? site.heroSlides : []
   };
 }
@@ -176,10 +176,22 @@ async function setAdmins(list) {
 // 上传一张封面图到云存储，返回可长期使用的访问地址
 async function uploadCover(tempPath, name) {
   const st = await cloud.getStorage();
-  const fileName = (name || Date.now()) + '.jpg';
+  const ext = /\.png$/i.test(tempPath) ? '.png' : '.jpg';
+  const fileName = (name || Date.now()) + ext;
   const path = 'site/covers/' + fileName;
-  const contentType = /\.png$/i.test(fileName) ? 'image/png' : 'image/jpeg';
-  const up = await st.upload(path, tempPath, { contentType });
+  const contentType = ext === '.png' ? 'image/png' : 'image/jpeg';
+
+  // 关键：SDK 在小程序端若直接把本地临时路径字符串当 body 上传，会把路径文本写进对象；
+  // 先读成二进制再传，保证上传的是图片内容（读取失败才回退路径字符串）。
+  let body = tempPath;
+  try {
+    const fs = wx.getFileSystemManager();
+    body = fs.readFileSync(tempPath);
+  } catch (e) {
+    console.warn('[uploadCover] 读取本地临时文件失败，回退路径直传', e);
+  }
+
+  const up = await st.upload(path, body, { contentType });
   // SDK 失败时返回 { data:null, error } 而不抛错，必须显式校验，避免把不存在的路径写入库
   if (!up || up.error || !up.data) {
     const err = up && up.error;
