@@ -85,6 +85,15 @@
   <view class="foot">{{profile.brand_en || 'WZ WEDDING'}} · v1.3</view>
   <view class="safe"></view>
 
+  <!-- 左滑返回：回到预约页 -->
+  <view class="swipe-hint hint-left" bindtap="goBack">
+    <view class="chevrons">
+      <view class="chev chev-left"></view>
+      <view class="chev chev-2 chev-left"></view>
+      <view class="chev chev-3 chev-left"></view>
+    </view>
+  </view>
+
   <!-- 就地编辑弹层 -->
   <view class="mask" wx:if="{{editor}}" bindtap="closeEdit">
     <view class="sheet" catchtap="noop">

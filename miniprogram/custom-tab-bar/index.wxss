@@ -1,4 +1,6 @@
 /* custom-tab-bar/index.wxss */
+.tab-bar.hide { display: none; }
+
 .tab-bar {
   position: fixed;
   left: 0; right: 0; bottom: 0;

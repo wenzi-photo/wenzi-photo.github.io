@@ -2,6 +2,7 @@
 Component({
   data: {
     selected: 0,
+    visible: true,
     list: [
       { pagePath: '/pages/main/main', text: '首页', icon: '/images/tab-home.png', active: '/images/tab-home-on.png' },
       { pagePath: '/pages/gallery/gallery', text: '作品', icon: '/images/tab-works.png', active: '/images/tab-works-on.png' },

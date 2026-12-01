@@ -79,6 +79,8 @@
 }
 .chev-2 { margin-left: -12rpx; opacity: .55; }
 .chev-3 { margin-left: -12rpx; opacity: .28; }
+.hint-left { left: 24rpx; right: auto; }
+.chev-left { transform: rotate(225deg); }
 @keyframes hintNudge {
   0%, 100% { transform: translateX(-7rpx); opacity: .5; }
   50%      { transform: translateX(7rpx);  opacity: 1; }

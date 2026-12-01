@@ -11,7 +11,9 @@ Page({
   data: {
     current: 0,
     // 首页顶部轮播区锁定外层横滑；滚到介绍区后由组件上报解锁
-    swipeLocked: true
+    swipeLocked: true,
+    // 底部导航栏仅在「我的」页展示，其余页隐藏
+    tabBarVisible: false
   },
 
   onLoad(query) {
@@ -23,6 +25,7 @@ Page({
 
   onShow() {
     this.syncTabBar();
+    this.syncTabBarVisible();
   },
 
   syncTabBar() {
@@ -31,11 +34,21 @@ Page({
     }
   },
 
+  // 仅「我的」(index 3) 显示底部导航，首页/作品/预约隐藏
+  syncTabBarVisible() {
+    const visible = this.data.current === 3;
+    this.setData({ tabBarVisible: visible });
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ visible });
+    }
+  },
+
   onChange(e) {
     const c = e.detail.current;
     this.setData({ current: c });
     if (c !== 0) this.setData({ swipeLocked: false });
     this.syncTabBar();
+    this.syncTabBarVisible();
     this.refreshPane(c);
   },
 
@@ -48,6 +61,7 @@ Page({
       if (i !== 0) this.setData({ swipeLocked: false });
     }
     this.syncTabBar();
+    this.syncTabBarVisible();
     this.refreshPane(i);
   },
 

@@ -77,5 +77,14 @@
     </view>
   </block>
 
+  <!-- 左滑返回：回到作品页 -->
+  <view class="swipe-hint hint-left" bindtap="goBack">
+    <view class="chevrons">
+      <view class="chev chev-left"></view>
+      <view class="chev chev-2 chev-left"></view>
+      <view class="chev chev-3 chev-left"></view>
+    </view>
+  </view>
+
   <view class="safe-b"></view>
 </scroll-view>

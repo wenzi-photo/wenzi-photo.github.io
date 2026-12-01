@@ -28,6 +28,9 @@ Component({
   methods: {
     noop() {},
 
+    switchPane(index) { this.triggerEvent('switch-pane', { index }); },
+    goBack() { this.switchPane(1); },
+
     refresh() {
       const want = app.globalData.bookingPackage;
       if (want && this.data.pkgNames.length) {

@@ -111,6 +111,7 @@ Component({
       this.triggerEvent('switch-pane', { index });
     },
 
+    goHome() { this.switchPane(0); },
     goContact() { this.switchPane(2); },
 
     goPricing() { wx.navigateTo({ url: '/pages/pricing/pricing' }); },
