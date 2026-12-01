@@ -1,6 +1,6 @@
-<view class="home">
+<scroll-view scroll-y class="home" enhanced show-scrollbar="{{false}}">
 
-  <!-- 首屏竖图轮播（自动播放，手势透传给外层切换） -->
+  <!-- 半屏轮播（自动播放，横滑手势透传给外层切换） -->
   <view class="hero">
     <swiper
       class="hero-swiper"
@@ -47,6 +47,36 @@
       </view>
       <text class="swipe-txt">滑动</text>
     </view>
-
   </view>
-</view>
+
+  <!-- 下半屏：个人介绍 / 服务 / 流程 / 设备 -->
+  <view class="home-body">
+    <view class="block">
+      <view class="b-title serif">个人介绍</view>
+      <view class="intro serif">{{profile.intro}}</view>
+    </view>
+
+    <view class="block">
+      <view class="b-title serif">拍什么</view>
+      <view class="tags">
+        <view class="tag" wx:for="{{profile.services}}" wx:key="*this">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="block">
+      <view class="b-title serif">怎么拍</view>
+      <view class="step" wx:for="{{profile.process}}" wx:key="t">
+        <view class="step-t serif">{{item.t}}</view>
+        <view class="step-d">{{item.d}}</view>
+      </view>
+    </view>
+
+    <view class="block">
+      <view class="b-title serif">用什么拍</view>
+      <view class="eq" wx:for="{{profile.equipment}}" wx:key="*this">{{item}}</view>
+    </view>
+
+    <view class="home-safe"></view>
+  </view>
+
+</scroll-view>
