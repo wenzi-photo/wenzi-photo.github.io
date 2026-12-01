@@ -1,5 +1,6 @@
 // pages/mine/mine.js —— 个人中心（客户端 / 管理端双身份）
 const data = require('../../libs/data');
+const auth = require('../../libs/auth');
 
 Page({
   data: {
@@ -8,8 +9,8 @@ Page({
     leadCount: 0
   },
 
-  onShow() {
-    const isAdmin = wx.getStorageSync('admin_ok') === '8888';
+  async onShow() {
+    const isAdmin = await auth.checkAdmin();
     this.setData({ isAdmin });
     this.load(isAdmin);
   },
@@ -48,7 +49,7 @@ Page({
       content: '退出后这一页就只剩客户能看到的内容。',
       success: (r) => {
         if (!r.confirm) return;
-        wx.removeStorageSync('admin_ok');
+        auth.clearAdmin();
         this.setData({ isAdmin: false, leadCount: 0 });
         wx.showToast({ title: '已退出', icon: 'none' });
       }

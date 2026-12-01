@@ -142,3 +142,18 @@ page { background: #f7f2ea; }
 }
 
 
+
+/* 管理员白名单 */
+.admin-row {
+  display: flex; align-items: center; gap: 16rpx;
+  padding: 18rpx 0; border-bottom: 1rpx solid #f1e8db;
+}
+.admin-oid {
+  flex: 1; min-width: 0; font-size: 20rpx; color: #6b5b49;
+  line-height: 1.6; word-break: break-all;
+}
+.admin-oid.sm { font-size: 19rpx; color: #8a7863; }
+.admin-del {
+  flex: none; font-size: 22rpx; color: #a8664a;
+  padding: 8rpx 20rpx; border: 1rpx solid #e6c6bb; border-radius: 6rpx;
+}

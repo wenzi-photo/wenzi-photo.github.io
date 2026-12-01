@@ -1,5 +1,6 @@
 // pages/index/index.js
 const data = require('../../libs/data');
+const auth = require('../../libs/auth');
 
 Page({
   data: {
@@ -17,8 +18,8 @@ Page({
     this.loadAll();
   },
 
-  onShow() {
-    this.setData({ isAdmin: wx.getStorageSync('admin_ok') === '8888' });
+  async onShow() {
+    this.setData({ isAdmin: await auth.checkAdmin() });
     // 从别处返回时，若套餐被改过，轻量刷新
     if (this._loadedOnce) this.loadFeatured();
   },

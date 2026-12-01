@@ -1,4 +1,5 @@
 const data = require('../../libs/data');
+const auth = require('../../libs/auth');
 
 function fmt(ts) {
   if (!ts) return '';
@@ -9,7 +10,16 @@ function fmt(ts) {
 
 Page({
   data: { list: [], loading: true, err: '' },
-  onShow() { this.load(); },
+  onShow() { this.checkAuth(); },
+
+  async checkAuth() {
+    const ok = await auth.checkAdmin();
+    if (!ok) {
+      wx.redirectTo({ url: '/pages/index/index' });
+      return;
+    }
+    this.load();
+  },
   async load() {
     try {
       const rows = await data.listLeads();

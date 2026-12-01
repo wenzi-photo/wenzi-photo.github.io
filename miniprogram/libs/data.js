@@ -107,6 +107,7 @@ function buildDefaultSite() {
     phone: '',
     hero: DEFAULT_PROFILE.hero,
     qr: DEFAULT_PROFILE.qr,
+    admins: [],
     avatar: DEFAULT_PROFILE.avatar || '',
     packages: DEFAULT_PACKAGES.map((p) => ({
       name: p.name,
@@ -148,6 +149,15 @@ async function saveSite(site) {
   cache.works = null;
   cache.ts = 0;
   return res;
+}
+
+// 管理员白名单（openid 数组）写回：读取最新站点配置，仅覆盖 admins 后存新版本
+async function setAdmins(list) {
+  const site = (await getSite(true)) || buildDefaultSite();
+  site.admins = (list || []).filter(Boolean);
+  await saveSite(site);
+  cache.site = site;
+  return site.admins;
 }
 
 // 上传一张封面图到云存储，返回可长期使用的访问地址
@@ -394,6 +404,7 @@ module.exports = {
   getSite,
   buildDefaultSite,
   saveSite,
+  setAdmins,
   uploadCover,
   getProfile,
   getPackages,

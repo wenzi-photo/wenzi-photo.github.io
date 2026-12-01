@@ -1,4 +1,5 @@
 const data = require('../../libs/data');
+const auth = require('../../libs/auth');
 
 Page({
   data: {
@@ -10,14 +11,18 @@ Page({
       const sys = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
       this.setData({ statusH: sys.statusBarHeight || 44 });
     } catch (e) {}
-    if (!wx.getStorageSync('admin_ok')) {
+    this.initAdmin();
+  },
+  async initAdmin() {
+    const ok = await auth.checkAdmin();
+    if (!ok) {
       wx.redirectTo({ url: '/pages/index/index' });
       return;
     }
     this.load();
   },
   onShow() {
-    if (wx.getStorageSync('admin_ok')) this.load();
+    auth.checkAdmin().then((ok) => { if (ok) this.load(); });
   },
   async load() {
     try {
@@ -46,7 +51,7 @@ Page({
   goProfile() { wx.navigateTo({ url: '/pages/admin/admin?tab=brand' }); },
   goHome() { wx.switchTab({ url: '/pages/index/index' }); },
   logout() {
-    wx.removeStorageSync('admin_ok');
+    auth.clearAdmin();
     wx.showToast({ title: '\u5df2\u9000\u51fa\u7ba1\u7406', icon: 'none' });
     setTimeout(() => wx.switchTab({ url: '/pages/index/index' }), 700);
   }

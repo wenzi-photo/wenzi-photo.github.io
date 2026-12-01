@@ -4,6 +4,7 @@
     "ignore": [
       { "type": "folder", "value": "node_modules" },
       { "type": "folder", "value": "tests" },
+      { "type": "folder", "value": "cloudfunctions" },
       { "type": "file", "value": "**/*.map" },
       { "type": "file", "value": "**/*.ts" },
       { "type": "file", "value": "qr.png" },
@@ -25,5 +26,6 @@
   "appid": "wxfd6695700c4aa26d",
   "projectname": "wenzi-photo-select",
   "miniprogramRoot": "./",
+  "cloudfunctionRoot": "cloudfunctions/",
   "condition": {}
 }

@@ -186,6 +186,30 @@
         <textarea class="in ta" value="{{step.d}}" data-path="process[{{si}}].d" bindinput="onField" />
       </view>
     </view>
+
+    <view class="group">
+      <view class="group-hd"><view class="gh-t serif">管理员</view></view>
+
+      <view class="field" wx:if="{{openid}}">
+        <view class="lb">当前微信编号（点按复制）</view>
+        <view class="admin-oid" bindtap="copyOpenid">{{openid}}</view>
+      </view>
+
+      <view class="admin-row" wx:for="{{admins}}" wx:key="*this">
+        <view class="admin-oid sm">{{item}}</view>
+        <view class="admin-del" data-oi="{{item}}" bindtap="onDelAdmin">移出</view>
+      </view>
+
+      <view class="field">
+        <view class="lb">粘贴对方报来的编号添加</view>
+        <input class="in" value="{{newAdminOid}}" bindinput="onNewAdminOid" placeholder="管理员微信编号" />
+      </view>
+
+      <view class="field last">
+        <view class="btn ghost block" bindtap="onAddAdminByInput">按编号添加管理员</view>
+        <view class="btn ghost block" style="margin-top:20rpx;" bindtap="onAddCurrentAdmin">把当前微信加为管理员</view>
+      </view>
+    </view>
   </block>
 
   <view class="gap"></view>

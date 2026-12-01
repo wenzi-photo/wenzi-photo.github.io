@@ -1,7 +1,6 @@
 // pages/admin/admin.js —— 小程序内编辑作品 / 套餐 / 简介
 const data = require('../../libs/data');
-
-const PWD = '8888';
+const auth = require('../../libs/auth');
 
 Page({
   data: {
@@ -10,28 +9,57 @@ Page({
     site: null,
     saving: false,
     tips: '',
-    openPkg: -1
+    openPkg: -1,
+    openid: '',
+    admins: [],
+    newAdminOid: ''
   },
 
-  onLoad(query) {
+  async onLoad(query) {
     this._tab = (query && query.tab) || 'works';
-    if (wx.getStorageSync('admin_ok') === PWD) {
+    const ok = await auth.checkAdmin();
+    if (ok) {
       this.boot();
       return;
     }
+    this.askPwd();
+  },
+
+  // 口令兜底通道：白名单命中直接进；首个超管自动登记；其余展示编号拒绝
+  askPwd() {
     wx.showModal({
       title: '管理入口',
       editable: true,
       placeholderText: '输入口令',
-      success: (r) => {
-        if (r.confirm && String(r.content || '').trim() === PWD) {
-          const first = !wx.getStorageSync('admin_ok');
-          wx.setStorageSync('admin_ok', PWD);
-          if (first) {
-            wx.redirectTo({ url: '/pages/dash/dash' });
+      success: async (r) => {
+        if (r.confirm && auth.checkPwd(r.content)) {
+          const openid = await auth.getOpenid();
+          const admins = await auth.getAdmins();
+          if (!openid) {
+            // 云函数不可用：回退口令放行，避免锁死后台
+            auth.markAdmin();
+            this.boot();
             return;
           }
-          this.boot();
+          if (admins.indexOf(openid) >= 0) {
+            auth.markAdmin();
+            this.boot();
+            return;
+          }
+          if (!admins.length) {
+            try { await data.setAdmins([openid]); } catch (e) {}
+            auth.markAdmin();
+            this.boot();
+            return;
+          }
+          wx.setClipboardData({ data: openid });
+          wx.showModal({
+            title: '暂无权限',
+            showCancel: false,
+            content: '你的微信不在管理员名单内。编号已复制，发给现有管理员添加即可。',
+            confirmText: '知道了'
+          });
+          setTimeout(() => wx.navigateBack(), 1200);
         } else {
           wx.showToast({ title: '口令不对', icon: 'none' });
           setTimeout(() => wx.navigateBack(), 700);
@@ -60,7 +88,9 @@ Page({
           { t: '交付', d: '7 个工作日内出预览，线上选片，选完 15 天内交付精修原图。' }
         ];
       }
-      this.setData({ site, ready: true, tab: this._tab || 'works' });
+      const openid = await auth.getOpenid();
+      const admins = await auth.getAdmins();
+      this.setData({ site, ready: true, tab: this._tab || 'works', openid, admins });
     } catch (e) {
       console.error('[admin] 读取失败', e);
       this.setData({ site: data.buildDefaultSite(), ready: true });
@@ -206,6 +236,71 @@ Page({
     });
   },
 
+  onNewAdminOid(e) {
+    this.setData({ newAdminOid: e.detail.value });
+  },
+
+  // 按编号手动添加管理员（对方把自己的编号报过来后粘贴）
+  async onAddAdminByInput() {
+    const oi = String(this.data.newAdminOid || '').trim();
+    if (!oi) { wx.showToast({ title: '先粘贴编号', icon: 'none' }); return; }
+    const admins = (this.data.admins || []).slice();
+    if (admins.indexOf(oi) >= 0) { wx.showToast({ title: '已是管理员', icon: 'none' }); return; }
+    admins.push(oi);
+    wx.showLoading({ title: '保存中', mask: true });
+    try {
+      const list = await data.setAdmins(admins);
+      this.setData({ admins: list, newAdminOid: '' });
+      wx.hideLoading();
+      wx.showToast({ title: '已添加', icon: 'none' });
+    } catch (e) {
+      console.error('[admin] 添加管理员失败', e);
+      wx.hideLoading();
+      wx.showToast({ title: '保存失败', icon: 'none' });
+    }
+  },
+
+  // 把当前微信加入管理员白名单
+  async onAddCurrentAdmin() {
+    const openid = this.data.openid;
+    if (!openid) { wx.showToast({ title: '未取到微信标识', icon: 'none' }); return; }
+    const admins = (this.data.admins || []).slice();
+    if (admins.indexOf(openid) >= 0) { wx.showToast({ title: '已是管理员', icon: 'none' }); return; }
+    admins.push(openid);
+    wx.showLoading({ title: '保存中', mask: true });
+    try {
+      const list = await data.setAdmins(admins);
+      this.setData({ admins: list });
+      wx.hideLoading();
+      wx.showToast({ title: '已添加', icon: 'none' });
+    } catch (e) {
+      console.error('[admin] 添加管理员失败', e);
+      wx.hideLoading();
+      wx.showToast({ title: '保存失败', icon: 'none' });
+    }
+  },
+
+  onDelAdmin(e) {
+    const oi = e.currentTarget.dataset.oi;
+    const admins = (this.data.admins || []).slice();
+    if (admins.length <= 1) { wx.showToast({ title: '至少留一名管理员', icon: 'none' }); return; }
+    wx.showModal({
+      title: '移出管理员？',
+      content: '该微信将不能再进入后台。',
+      confirmColor: '#a8664a',
+      success: (r) => {
+        if (!r.confirm) return;
+        const next = admins.filter((x) => x !== oi);
+        data.setAdmins(next).then((list) => this.setData({ admins: list }));
+      }
+    });
+  },
+
+  copyOpenid() {
+    if (!this.data.openid) return;
+    wx.setClipboardData({ data: this.data.openid, success: () => wx.showToast({ title: '编号已复制', icon: 'none' }) });
+  },
+
   onDelPkg(e) {
     const pi = Number(e.currentTarget.dataset.i);
     const list = (this.data.site.packages || []).slice();
@@ -261,6 +356,7 @@ Page({
     });
     delete site.servicesText;
     delete site.equipmentText;
+    site.admins = this.data.admins || [];
     if (!site.works || !site.works.length) {
       wx.showToast({ title: '至少留一组作品', icon: 'none' });
       return;

@@ -8,5 +8,9 @@ App({
     // 入选阈值兜底（真实值取场次的 threshold）
     defaultThreshold: 4
   },
-  onLaunch() {}
+  onLaunch() {
+    if (wx.cloud) {
+      try { wx.cloud.init({ env: this.globalData.env, traceUser: false }); } catch (e) {}
+    }
+  }
 });
