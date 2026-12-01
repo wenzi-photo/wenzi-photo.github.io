@@ -158,3 +158,29 @@ page { background: #f7f2ea; }
   flex: none; font-size: 22rpx; color: #a8664a;
   padding: 8rpx 20rpx; border: 1rpx solid #e6c6bb; border-radius: 6rpx;
 }
+
+/* 首页轮播图管理 */
+.slide-grid { display: flex; flex-wrap: wrap; gap: 16rpx; margin-bottom: 26rpx; }
+.slide-item { position: relative; width: 150rpx; height: 190rpx; }
+.slide-thumb { width: 100%; height: 100%; border-radius: 6rpx; border: 1rpx solid #e4d9ca; }
+.slide-del {
+  position: absolute; top: -12rpx; right: -12rpx;
+  width: 34rpx; height: 34rpx; border-radius: 50%;
+  background: #a8664a; color: #fff; font-size: 22rpx; line-height: 34rpx; text-align: center;
+}
+
+/* 作品选图弹层 */
+.picker-mask {
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0;
+  background: rgba(30,24,18,.55); z-index: 100;
+  display: flex; align-items: flex-end;
+}
+.picker-sheet {
+  width: 100%; max-height: 70vh; background: #f7f2ea;
+  border-radius: 24rpx 24rpx 0 0;
+  padding: 30rpx 26rpx calc(30rpx + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column;
+}
+.picker-t { font-size: 30rpx; color: #3d3229; margin-bottom: 24rpx; }
+.picker-grid { display: flex; flex-wrap: wrap; gap: 16rpx; max-height: 46vh; }
+.picker-grid .slide-item { width: 32%; height: 220rpx; }

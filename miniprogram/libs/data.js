@@ -25,8 +25,16 @@ const DEFAULT_PROFILE = {
   phone: '',
   hero: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg',
   qr: '/images/wx-qr.jpg',
-  notice: '档期有限，建议提前 1–2 个月预定。'
+  notice: '档期有限，建议提前 1–2 个月预定。',
+  heroSlides: []
 };
+
+// 首页兜底轮播图（后台未配置首页图时使用，均为静态托管公读直链）
+const SLIDE_CDN = 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/';
+const DEFAULT_SLIDES = [
+  SLIDE_CDN + 'C02.jpg', SLIDE_CDN + 'C03.jpg', SLIDE_CDN + 'D01.jpg',
+  SLIDE_CDN + 'D02.jpg', SLIDE_CDN + 'D06.jpg'
+];
 
 const DEFAULT_PACKAGES = [
   {
@@ -88,7 +96,8 @@ function toProfile(site) {
     hero: site.hero || DEFAULT_PROFILE.hero,
     qr: site.qr || DEFAULT_PROFILE.qr,
     notice: site.notice || DEFAULT_PROFILE.notice,
-    avatar: site.avatar || ''
+    avatar: site.avatar || '',
+    heroSlides: Array.isArray(site.heroSlides) ? site.heroSlides : []
   };
 }
 
@@ -112,6 +121,7 @@ function buildDefaultSite() {
     qr: DEFAULT_PROFILE.qr,
     admins: [],
     avatar: DEFAULT_PROFILE.avatar || '',
+    heroSlides: [],
     packages: DEFAULT_PACKAGES.map((p) => ({
       name: p.name,
       price: p.price,
@@ -245,6 +255,15 @@ async function getProfile(force) {
         fromSite.avatar = (signed && signed[0]) || '';
       } catch (e) {
         fromSite.avatar = '';
+      }
+    }
+    // 首页轮播图同样按对象路径补签，剔除补签失败的脏项
+    if (Array.isArray(fromSite.heroSlides) && fromSite.heroSlides.length) {
+      try {
+        const signed = await signPhotos(fromSite.heroSlides, 86400 * 365 * 3);
+        fromSite.heroSlides = signed.filter(Boolean);
+      } catch (e) {
+        fromSite.heroSlides = [];
       }
     }
     cache.profile = fromSite;
@@ -421,6 +440,7 @@ module.exports = {
   DEFAULT_PROFILE,
   DEFAULT_PACKAGES,
   DEFAULT_WORKS,
+  DEFAULT_SLIDES,
   getSite,
   buildDefaultSite,
   saveSite,

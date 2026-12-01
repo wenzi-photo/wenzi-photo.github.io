@@ -13,8 +13,12 @@ Page({
     openid: '',
     openidDbg: '',
     admins: [],
-    newAdminOid: ''
+    newAdminOid: '',
+    showWorkPicker: false,
+    workImages: []
   },
+
+  noop() {},
 
   async onLoad(query) {
     this._tab = (query && query.tab) || 'works';
@@ -52,6 +56,7 @@ Page({
       let site = await data.getSite(true);
       if (!site || !site.works) site = data.buildDefaultSite();
       site = JSON.parse(JSON.stringify(site));
+      site.heroSlides = Array.isArray(site.heroSlides) ? site.heroSlides : [];
       site.packages = (site.packages || []).map((p) => Object.assign({}, p, {
         includesText: (p.includes || []).join(String.fromCharCode(10)),
         giftsText: (p.gifts || []).join(String.fromCharCode(10))
@@ -215,6 +220,68 @@ Page({
         }
       }
     });
+  },
+
+  // ===== 首页轮播图 =====
+  _pushSlide(url) {
+    if (!url) return;
+    const list = (this.data.site.heroSlides || []).slice();
+    if (list.indexOf(url) >= 0) {
+      wx.showToast({ title: '这张已在首页', icon: 'none' });
+      return;
+    }
+    list.push(url);
+    this.setData({ 'site.heroSlides': list, showWorkPicker: false });
+    wx.showToast({ title: '已加入首页轮播', icon: 'none' });
+  },
+
+  onHeroSlideUpload() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['original', 'compressed'],
+      success: async (res) => {
+        const temp = res.tempFiles[0].tempFilePath;
+        wx.showLoading({ title: '上传中', mask: true });
+        try {
+          const url = await data.uploadCover(temp, 'hero_' + Date.now());
+          this._pushSlide(url);
+          wx.hideLoading();
+        } catch (err) {
+          console.error('[admin] 首页图上传失败', err);
+          wx.hideLoading();
+          wx.showToast({ title: '上传失败，可稍后再试', icon: 'none' });
+        }
+      }
+    });
+  },
+
+  onRemoveHeroSlide(e) {
+    const i = Number(e.currentTarget.dataset.i);
+    const list = (this.data.site.heroSlides || []).slice();
+    list.splice(i, 1);
+    this.setData({ 'site.heroSlides': list });
+  },
+
+  onPickWorkImage() {
+    const works = this.data.site.works || [];
+    const seen = {};
+    const images = [];
+    works.forEach((w) => {
+      [w.cover].concat(w.photos || []).forEach((u) => {
+        if (u && !seen[u]) { seen[u] = true; images.push({ url: u, title: w.title || '' }); }
+      });
+    });
+    this.setData({ workImages: images, showWorkPicker: true });
+  },
+
+  closeWorkPicker() {
+    this.setData({ showWorkPicker: false });
+  },
+
+  onChooseWorkImage(e) {
+    this._pushSlide(e.currentTarget.dataset.url);
   },
 
   async onQr() {

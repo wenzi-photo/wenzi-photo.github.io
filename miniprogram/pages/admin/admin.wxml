@@ -108,9 +108,21 @@
         <text class="cu-plus">+</text><text>{{site.avatar ? '更换头像（我的页显示）' : '上传头像（我的页显示）'}}</text>
       </view>
 
-      <image wx:if="{{site.hero}}" class="poster-prev" src="{{site.hero}}" mode="widthFix" lazy-load />
-      <view class="cover-up" bindtap="onHero">
-        <text class="cu-plus">+</text><text>{{site.hero ? '更换首页首图' : '上传首页首图'}}</text>
+      <view class="field">
+        <view class="lb">首页轮播图（建议 3–6 张）</view>
+        <view class="slide-grid" wx:if="{{site.heroSlides && site.heroSlides.length}}">
+          <view class="slide-item" wx:for="{{site.heroSlides}}" wx:key="*this">
+            <image class="slide-thumb" src="{{item}}" mode="aspectFill" lazy-load />
+            <view class="slide-del" data-i="{{index}}" bindtap="onRemoveHeroSlide">×</view>
+          </view>
+        </view>
+        <view class="hint" wx:else>还没选图，首页会用默认客片展示。</view>
+        <view class="cover-up" bindtap="onHeroSlideUpload">
+          <text class="cu-plus">+</text><text>上传首页图</text>
+        </view>
+        <view class="cover-up" bindtap="onPickWorkImage">
+          <text class="cu-plus">+</text><text>从已上传作品里选图</text>
+        </view>
       </view>
 
       <image wx:if="{{site.qr}}" class="poster-prev" src="{{site.qr}}" mode="widthFix" lazy-load />
@@ -228,5 +240,18 @@
 
   <view class="bar" wx:if="{{tab!=='works'}}">
     <view class="btn solid block" bindtap="onSave">{{saving ? '保存中…' : '保存并同步'}}</view>
+  </view>
+
+  <!-- 从作品中选首页图 -->
+  <view class="picker-mask" wx:if="{{showWorkPicker}}" bindtap="closeWorkPicker">
+    <view class="picker-sheet" catchtap="noop">
+      <view class="picker-t serif">从作品中选图</view>
+      <scroll-view scroll-y class="picker-grid">
+        <view class="slide-item" wx:for="{{workImages}}" wx:key="url">
+          <image class="slide-thumb" src="{{item.url}}" mode="aspectFill" lazy-load bindtap="onChooseWorkImage" data-url="{{item.url}}" />
+        </view>
+      </scroll-view>
+      <view class="btn ghost" bindtap="closeWorkPicker">关闭</view>
+    </view>
   </view>
 </view>
