@@ -83,8 +83,8 @@ async function signedUrlMap(paths, expires) {
   const res = await st.createSignedUrls(list, expires || 3600);
   const arr = (res && res.data) || [];
   arr.forEach((it) => {
-    const key = it.path || it.fileID || it.id;
-    out[key] = it.fullSignedURL || it.signedUrl || it.publicUrl || '';
+    const key = it.path || it.fileID || it.id || it.key || it.name;
+    out[key] = it.fullSignedURL || it.signedUrl || it.publicUrl || it.url || '';
   });
   return out;
 }

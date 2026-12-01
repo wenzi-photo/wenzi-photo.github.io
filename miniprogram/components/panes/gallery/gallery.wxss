@@ -57,4 +57,9 @@
 .ext-sub { font-size: 23rpx; color: #7d6a58; line-height: 1.6; margin-top: 8rpx; }
 .ext-arrow { flex-shrink: 0; width: 34rpx; height: 34rpx; padding: 0 10rpx; }
 
+/* 预约入口 */
+.booking { border: 1rpx solid #d8c3a5; }
+.go-book { display: flex; align-items: center; flex: none; padding-left: 20rpx; }
+.go-book-t { font-size: 28rpx; color: #7a5a3f; letter-spacing: 4rpx; font-weight: 600; }
+
 .tail, .safe-b { height: calc(130rpx + env(safe-area-inset-bottom)); }

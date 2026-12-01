@@ -42,12 +42,6 @@
         "selectedIconPath": "images/tab-works-on.png"
       },
       {
-        "pagePath": "pages/pricing/pricing",
-        "text": "套餐",
-        "iconPath": "images/tab-price.png",
-        "selectedIconPath": "images/tab-price-on.png"
-      },
-      {
         "pagePath": "pages/contact/contact",
         "text": "预约",
         "iconPath": "images/tab-booking.png",

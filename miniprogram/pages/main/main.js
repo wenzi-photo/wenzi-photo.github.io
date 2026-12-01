@@ -1,9 +1,8 @@
 // pages/main/main.js —— 宿主页：swiper 承载五个内容组件，连续跟手切换
-const PANES = ['paneIndex', 'paneGallery', 'panePricing', 'paneContact', 'paneMine'];
+const PANES = ['paneIndex', 'paneGallery', 'paneContact', 'paneMine'];
 const SHARE_PATHS = [
   '/pages/index/index',
   '/pages/gallery/gallery',
-  '/pages/pricing/pricing',
   '/pages/contact/contact',
   '/pages/mine/mine'
 ];

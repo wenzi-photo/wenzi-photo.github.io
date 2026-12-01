@@ -95,8 +95,7 @@ Component({
       this.triggerEvent('switch-pane', { index });
     },
 
-    goContact() { this.switchPane(3); },
-    goPricing() { this.switchPane(2); },
+    goContact() { this.switchPane(2); },
 
     openExternal() {
       wx.navigateToMiniProgram({

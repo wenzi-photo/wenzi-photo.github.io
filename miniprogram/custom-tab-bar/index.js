@@ -5,7 +5,6 @@ Component({
     list: [
       { pagePath: '/pages/main/main', text: '首页', icon: '/images/tab-home.png', active: '/images/tab-home-on.png' },
       { pagePath: '/pages/gallery/gallery', text: '作品', icon: '/images/tab-works.png', active: '/images/tab-works-on.png' },
-      { pagePath: '/pages/pricing/pricing', text: '套餐', icon: '/images/tab-price.png', active: '/images/tab-price-on.png' },
       { pagePath: '/pages/contact/contact', text: '预约', icon: '/images/tab-booking.png', active: '/images/tab-booking-on.png' },
       { pagePath: '/pages/mine/mine', text: '我的', icon: '/images/tab-mine.png', active: '/images/tab-mine-on.png' }
     ]

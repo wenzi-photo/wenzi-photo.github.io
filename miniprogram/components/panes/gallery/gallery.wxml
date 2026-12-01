@@ -22,7 +22,7 @@
 
   <view wx:elif="{{list.length===0}}" class="empty">
     <view class="big">作品整理中</view>
-    <view class="sub">新的作品会陆续放到这里，先看看套餐或直接聊聊也行。</view>
+    <view class="sub">新的作品会陆续放到这里，也可以先聊聊档期。</view>
     <view class="btn ghost sm empty-btn" bindtap="goContact">聊聊档期</view>
   </view>
 
@@ -53,14 +53,17 @@
     <image class="ext-arrow" src="/images/ic-arrow.png" mode="aspectFit" />
   </view>
 
-  <!-- 套餐入口 -->
-  <view class="ext" bindtap="goPricing">
+  <!-- 预约入口：右箭头 + 预约二字，直达预约 tab -->
+  <view class="ext booking" bindtap="goContact">
     <view class="ext-body">
-      <view class="ext-kicker en">Pricing</view>
-      <view class="ext-title serif">套餐与报价</view>
-      <view class="ext-sub">看看当天怎么拍、包含哪些内容，加修多少一张。</view>
+      <view class="ext-kicker en">Booking</view>
+      <view class="ext-title serif">预约档期</view>
+      <view class="ext-sub">挑好日期，先来聊聊当天想怎么拍</view>
     </view>
-    <image class="ext-arrow" src="/images/ic-arrow.png" mode="aspectFit" />
+    <view class="go-book">
+      <text class="go-book-t">预约</text>
+      <image class="ext-arrow" src="/images/ic-arrow.png" mode="aspectFit" />
+    </view>
   </view>
 
   <view class="tail">

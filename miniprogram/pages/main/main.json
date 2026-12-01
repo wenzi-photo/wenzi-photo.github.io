@@ -6,7 +6,6 @@
   "usingComponents": {
     "pane-index": "/components/panes/index/index",
     "pane-gallery": "/components/panes/gallery/gallery",
-    "pane-pricing": "/components/panes/pricing/pricing",
     "pane-contact": "/components/panes/contact/contact",
     "pane-mine": "/components/panes/mine/mine"
   }

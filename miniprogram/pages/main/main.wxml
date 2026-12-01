@@ -6,9 +6,6 @@
     <pane-gallery class="pane" id="paneGallery" bind:switch-pane="onSwitchPane" />
   </swiper-item>
   <swiper-item>
-    <pane-pricing class="pane" id="panePricing" bind:switch-pane="onSwitchPane" />
-  </swiper-item>
-  <swiper-item>
     <pane-contact class="pane" id="paneContact" bind:switch-pane="onSwitchPane" />
   </swiper-item>
   <swiper-item>

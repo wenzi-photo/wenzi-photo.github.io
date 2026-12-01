@@ -65,6 +65,10 @@ Page({
           { t: '交付', d: '7 个工作日内出预览，线上选片，选完 15 天内交付精修原图。' }
         ];
       }
+      if (site.avatar && !/^https?:\/\//.test(site.avatar)) {
+        const sa = await data.signPhotos([site.avatar], 86400 * 365 * 3);
+        site.avatar = (sa && sa[0]) || '';
+      }
       const openid = await auth.getOpenid();
       const admins = await auth.getAdmins();
       this.setData({ site, ready: true, tab: this._tab || 'works', openid, admins, openidDbg: auth.getOpenidDbg() });

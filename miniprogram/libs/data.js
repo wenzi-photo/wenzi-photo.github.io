@@ -168,7 +168,9 @@ async function uploadCover(tempPath, name) {
   const fileID =
     (up && (up.fileID || (up.data && (up.data.fileID || up.data.path || up.data.id)))) || path;
   const map = await cloud.signedUrlMap([fileID], 86400 * 365 * 3);
-  return map[fileID] || Object.values(map)[0] || fileID;
+  const signed = map[fileID] || Object.values(map).find(Boolean) || '';
+  // 优先签名长链；拿不到时回退对象路径，读取侧会再补签，避免存入不可解析的脏值
+  return signed || fileID;
 }
 
 function toPackages(site) {
@@ -227,6 +229,15 @@ async function getProfile(force) {
   const site = await getSite(force);
   const fromSite = toProfile(site);
   if (fromSite) {
+    // 头像若存的是云存储对象路径，读取时补签成可访问链接（兼容历史脏数据）
+    if (fromSite.avatar && !/^https?:\/\//.test(fromSite.avatar)) {
+      try {
+        const signed = await signPhotos([fromSite.avatar], 86400 * 365 * 3);
+        fromSite.avatar = (signed && signed[0]) || '';
+      } catch (e) {
+        fromSite.avatar = '';
+      }
+    }
     cache.profile = fromSite;
     return fromSite;
   }
