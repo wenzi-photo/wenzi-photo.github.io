@@ -50,9 +50,10 @@ Component({
 
     switchPane(index) { this.triggerEvent('switch-pane', { index }); },
 
-    // 客户「我的预约」：切到预约表单栏
+    // 客户「预约档期」：切到预约表单栏
     goBooking() { this.switchPane(2); },
-    goBack() { this.switchPane(2); },
+    // 「关于作品」：切到作品集栏
+    goWorks() { this.switchPane(1); },
 
     goSelect() { wx.navigateTo({ url: '/pages/select/select' }); },
     goAbout() { wx.navigateTo({ url: '/pages/about/about' }); },
