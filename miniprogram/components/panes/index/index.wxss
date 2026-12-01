@@ -181,3 +181,12 @@
 }
 
 .home-safe { height: calc(40rpx + env(safe-area-inset-bottom)); }
+
+
+/* 吸附收起/展开时，主视觉与箭头平滑弹出弹入（拖动跟手时不启用过渡） */
+.snapping .hero-inner,
+.snapping .hero-top,
+.snapping .side-hint,
+.snapping .down-hint {
+  transition: opacity .3s ease, transform .3s ease;
+}
