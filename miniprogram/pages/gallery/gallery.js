@@ -1,6 +1,7 @@
 // pages/gallery/gallery.js
 const data = require('../../libs/data');
 const app = getApp();
+const nav = require('../../libs/swipe').swipe(1);
 
 // 作品牛小程序：AppID、分享页路径，以及兜底 H5 链接
 const ZPN_APPID = 'wxc146ea0b70c7793d';
@@ -16,6 +17,10 @@ Page({
     all: [],
     list: []
   },
+
+  onTouchStart: nav.onTouchStart,
+  onTouchEnd: nav.onTouchEnd,
+  noop: nav.noop,
 
   onLoad() {
     this.load();

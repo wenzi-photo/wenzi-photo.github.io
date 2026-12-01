@@ -1,11 +1,12 @@
 <!-- pages/index/index.wxml -->
-<view class="home">
+<view class="home" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
 
   <!-- 首屏大图轮播 -->
   <view class="hero">
     <swiper
       class="hero-swiper"
       circular
+      catchtouchend="noop"
       autoplay="{{slides.length > 1}}"
       interval="4500"
       duration="600"
@@ -88,7 +89,7 @@
       </view>
       <view class="more" bindtap="goWorks">全部作品 →</view>
     </view>
-    <scroll-view class="work-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+    <scroll-view class="work-scroll" scroll-x enable-flex show-scrollbar="{{false}}" catchtouchend="noop">
       <view class="work-row">
         <view class="work-card" wx:for="{{works}}" wx:key="work_id" data-id="{{item.work_id}}" bindtap="goWork">
           <image wx:if="{{item.cover_url}}" class="work-cover" src="{{item.cover_url}}" mode="aspectFill" lazy-load />

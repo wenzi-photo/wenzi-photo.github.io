@@ -1,5 +1,6 @@
 // pages/pricing/pricing.js
 const data = require('../../libs/data');
+const nav = require('../../libs/swipe').swipe(2);
 
 const TERMS = [
   {
@@ -54,6 +55,10 @@ Page({
     main: null,
     terms: TERMS
   },
+
+  onTouchStart: nav.onTouchStart,
+  onTouchEnd: nav.onTouchEnd,
+  noop: nav.noop,
 
   onLoad() {
     this.load();

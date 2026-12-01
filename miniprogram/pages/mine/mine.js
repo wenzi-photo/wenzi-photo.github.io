@@ -1,6 +1,7 @@
 // pages/mine/mine.js —— 个人中心（客户端 / 管理端双身份）
 const data = require('../../libs/data');
 const auth = require('../../libs/auth');
+const nav = require('../../libs/swipe').swipe(4);
 
 Page({
   data: {
@@ -8,6 +9,10 @@ Page({
     isAdmin: false,
     leadCount: 0
   },
+
+  onTouchStart: nav.onTouchStart,
+  onTouchEnd: nav.onTouchEnd,
+  noop: nav.noop,
 
   async onShow() {
     const isAdmin = await auth.checkAdmin();

@@ -46,7 +46,12 @@ page { background: #f7f2ea; }
 .hero-down {
   position: absolute; left: 0; right: 0; bottom: 62rpx;
   width: 36rpx; height: 36rpx; margin: 0 auto;
-  opacity: .8;
+  opacity: .7;
+  animation: floatDown 1.8s ease-in-out infinite;
+}
+@keyframes floatDown {
+  0%, 100% { transform: translateY(0); opacity: .5; }
+  50% { transform: translateY(12rpx); opacity: .95; }
 }
 
 /* ============ 通用区块 ============ */

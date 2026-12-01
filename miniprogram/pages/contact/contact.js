@@ -1,6 +1,7 @@
 // pages/contact/contact.js
 const data = require('../../libs/data');
 const app = getApp();
+const nav = require('../../libs/swipe').swipe(3);
 
 Page({
   data: {
@@ -16,6 +17,10 @@ Page({
     submitting: false,
     done: false
   },
+
+  onTouchStart: nav.onTouchStart,
+  onTouchEnd: nav.onTouchEnd,
+  noop: nav.noop,
 
   onLoad() {
     this.init();

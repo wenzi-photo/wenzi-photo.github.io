@@ -1,5 +1,5 @@
 <!-- pages/pricing/pricing.wxml -->
-<view class="page">
+<view class="page" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
 
   <view class="head">
     <view class="en">WEDDING · PHOTOGRAPHY</view>

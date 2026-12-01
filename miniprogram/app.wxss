@@ -10,7 +10,7 @@ page {
 
 view, text, image, scroll-view { box-sizing: border-box; }
 
-.serif { font-family: "Songti SC", "STSong", "SimSun", serif; }
+.serif { font-family: "Songti SC", "STSong", "SimSun", serif; font-weight: 500; }
 .en { font-family: "Didot", "Times New Roman", serif; letter-spacing: 4rpx; text-transform: uppercase; }
 
 .wrap { padding: 0 40rpx; }

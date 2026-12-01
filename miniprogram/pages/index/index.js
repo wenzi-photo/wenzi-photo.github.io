@@ -1,6 +1,7 @@
 // pages/index/index.js
 const data = require('../../libs/data');
 const auth = require('../../libs/auth');
+const nav = require('../../libs/swipe').swipe(0);
 
 Page({
   data: {
@@ -14,6 +15,10 @@ Page({
     slides: ['https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg'],
     year: new Date().getFullYear()
   },
+
+  onTouchStart: nav.onTouchStart,
+  onTouchEnd: nav.onTouchEnd,
+  noop: nav.noop,
 
   onLoad() {
     this.loadAll();
