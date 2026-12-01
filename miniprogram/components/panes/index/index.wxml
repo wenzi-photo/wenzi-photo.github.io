@@ -54,7 +54,6 @@
           <view class="dchev"></view>
           <view class="dchev dchev-2"></view>
         </view>
-        <text class="down-txt">下滑</text>
       </view>
     </view>
 
@@ -100,6 +99,5 @@
       <view class="chev chev-2"></view>
       <view class="chev chev-3"></view>
     </view>
-    <text class="swipe-txt">作品</text>
   </view>
 </view>

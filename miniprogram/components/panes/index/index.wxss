@@ -75,10 +75,13 @@
 /* 下滑引导（尖角朝下） */
 .down-hint {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
-  display: flex; flex-direction: column; align-items: center; gap: 12rpx;
+  display: flex; flex-direction: column; align-items: center;
   pointer-events: none;
 }
-.down-chevrons { display: flex; flex-direction: column; align-items: center; animation: hintY 2.2s ease-in-out infinite; }
+.down-chevrons {
+  display: flex; flex-direction: column; align-items: center;
+  margin-bottom: -14rpx; animation: hintY 2.2s ease-in-out infinite;
+}
 .dchev {
   width: 34rpx; height: 34rpx;
   border-top: 6rpx solid #fffaf3;

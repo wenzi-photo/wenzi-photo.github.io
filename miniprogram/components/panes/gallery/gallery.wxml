@@ -60,7 +60,6 @@
       <view class="chev chev-2"></view>
       <view class="chev chev-3"></view>
     </view>
-    <text class="swipe-txt">预约</text>
   </view>
 
   <view class="tail">
