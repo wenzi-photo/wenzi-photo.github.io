@@ -24,14 +24,17 @@
     rgba(28,22,18,.42) 100%
   );
 }
-/* 底部透明玻璃过渡：位于轮播图下方、被图片盖住，只做极淡柔化，不染实白 */
+/* 底部羽化过渡：交界处柔焦模糊，像开屏解锁一样消融衔接，不留硬白边 */
 .hero-fade {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 200rpx; z-index: 0;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 360rpx; z-index: 2;
   pointer-events: none;
+  -webkit-backdrop-filter: blur(12rpx);
+  backdrop-filter: blur(12rpx);
   background: linear-gradient(to bottom,
     rgba(247,242,234,0) 0%,
-    rgba(247,242,234,.10) 55%,
-    rgba(247,242,234,.18) 100%);
+    rgba(247,242,234,.05) 38%,
+    rgba(247,242,234,.16) 72%,
+    rgba(247,242,234,.30) 100%);
 }
 
 /* 顶部英文 */
@@ -129,7 +132,7 @@
 .body-mask {
   position: absolute; left: 0; top: 0; width: 100%; height: 100%;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(247,242,234,0) 0%, rgba(247,242,234,.3) 30%, rgba(247,242,234,.9) 58%, rgba(247,242,234,.88) 100%);
+  background: linear-gradient(180deg, rgba(247,242,234,0) 0%, rgba(247,242,234,.18) 22%, rgba(247,242,234,.72) 45%, rgba(247,242,234,.9) 70%, rgba(247,242,234,.88) 100%);
 }
 .body-inner { position: relative; z-index: 2; }
 .block { margin-bottom: 60rpx; }
