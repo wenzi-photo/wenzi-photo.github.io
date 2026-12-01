@@ -60,9 +60,22 @@ Page({
   },
 
   copyWechat() {
-    const wx0 = this.data.profile.wechat;
-    if (!wx0) return;
-    wx.setClipboardData({ data: wx0 });
+    const wx0 = (this.data.profile.wechat || '').trim();
+    if (!wx0) {
+      wx.showToast({ title: '暂未填写微信号', icon: 'none' });
+      return;
+    }
+    wx.setClipboardData({
+      data: wx0,
+      success: () => {
+        wx.showModal({
+          title: '微信号已复制',
+          content: '回到微信，搜索粘贴这个号码就能添加我：' + wx0,
+          showCancel: false,
+          confirmText: '知道了'
+        });
+      }
+    });
   },
 
   async submit() {

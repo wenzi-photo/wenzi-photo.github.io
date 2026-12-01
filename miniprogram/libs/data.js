@@ -22,6 +22,7 @@ const DEFAULT_PROFILE = {
   ],
   wechat: 'FMzailushang',
   phone: '',
+  hero: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg',
   notice: '档期有限，建议提前 1–2 个月预定。'
 };
 
@@ -81,6 +82,7 @@ function toProfile(site) {
     process: site.process || DEFAULT_PROFILE.process,
     wechat: site.wechat || DEFAULT_PROFILE.wechat,
     phone: site.phone || '',
+    hero: site.hero || DEFAULT_PROFILE.hero,
     notice: site.notice || DEFAULT_PROFILE.notice,
     avatar: site.avatar || ''
   };
@@ -101,6 +103,7 @@ function buildDefaultSite() {
     process: DEFAULT_PROFILE.process.map((p) => ({ t: p.t, d: p.d })),
     wechat: DEFAULT_PROFILE.wechat,
     phone: '',
+    hero: DEFAULT_PROFILE.hero,
     avatar: DEFAULT_PROFILE.avatar || '',
     packages: DEFAULT_PACKAGES.map((p) => ({
       name: p.name,

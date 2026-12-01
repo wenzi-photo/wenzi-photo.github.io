@@ -54,7 +54,7 @@ Page({
 
       const featured = packages.filter((p) => p.popular)[0] || packages[0] || null;
 
-      this.setData({ profile, works: list, featured, loading: false });
+      this.setData({ profile, works: list, featured, heroImg: profile.hero || this.data.heroImg, loading: false });
       this._loadedOnce = true;
       wx.setNavigationBarTitle({ title: profile.brand || 'WZ摄影' });
     } catch (e) {
@@ -67,7 +67,7 @@ Page({
     try {
       const [packages, profile] = await Promise.all([data.getPackages(true), data.getProfile(true)]);
       const featured = packages.filter((p) => p.popular)[0] || packages[0] || null;
-      this.setData({ featured, profile });
+      this.setData({ featured, profile, heroImg: profile.hero || this.data.heroImg });
       if (profile) wx.setNavigationBarTitle({ title: profile.brand || 'WZ摄影' });
     } catch (e) { /* ignore */ }
   },

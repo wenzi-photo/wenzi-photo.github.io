@@ -4,22 +4,23 @@
 .head { padding: 80rpx 40rpx 30rpx; }
 .head .sub { margin-top: 18rpx; }
 
-.wx-card {
-  margin: 20rpx 40rpx 10rpx;
-  padding: 30rpx 32rpx;
-  background: #fffaf3;
-  border: 1rpx solid #e4d9ca;
-  border-radius: 8rpx;
-  display: flex; align-items: center; justify-content: space-between;
+/* 双联系入口 */
+.contact-row {
+  display: flex; gap: 22rpx;
+  margin: 24rpx 40rpx 0;
 }
-.wx-l { flex: 1; min-width: 0; }
-.wx-k { font-size: 21rpx; color: #a8967f; letter-spacing: 2rpx; }
-.wx-v { font-size: 30rpx; color: #2c2622; letter-spacing: 1rpx; margin-top: 6rpx; }
-.wx-copy {
-  font-size: 22rpx; color: #7a5a3f;
-  border: 1rpx solid #ded3c4; border-radius: 4rpx;
-  padding: 8rpx 20rpx;
+.c-card {
+  flex: 1; min-width: 0;
+  background: #fffaf3; border: 1rpx solid #e4d9ca; border-radius: 10rpx;
+  padding: 30rpx 24rpx; text-align: center; line-height: 1.4;
 }
+.c-card::after { border: none; }
+button.c-card { margin: 0; font-family: inherit; line-height: 1.4; }
+.c-primary { background: #7a5a3f; border-color: #7a5a3f; }
+.c-t { font-size: 28rpx; color: #3d3229; letter-spacing: 3rpx; }
+.c-primary .c-t { color: #f7f2ea; }
+.c-s { font-size: 20rpx; color: #a8967f; letter-spacing: 1rpx; margin-top: 8rpx; }
+.c-primary .c-s { color: rgba(247,242,234,.82); }
 
 .form { padding: 26rpx 40rpx 0; }
 .field { margin-bottom: 34rpx; }
