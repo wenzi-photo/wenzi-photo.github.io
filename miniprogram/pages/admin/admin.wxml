@@ -195,6 +195,8 @@
         <view class="admin-oid" bindtap="copyOpenid">{{openid}}</view>
       </view>
 
+      <view class="hint" wx:if="{{openidDbg}}" style="margin:12rpx 0;">编号状态：{{openidDbg}}</view>
+
       <view class="admin-row" wx:for="{{admins}}" wx:key="*this">
         <view class="admin-oid sm">{{item}}</view>
         <view class="admin-del" data-oi="{{item}}" bindtap="onDelAdmin">移出</view>

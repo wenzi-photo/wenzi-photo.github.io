@@ -11,6 +11,7 @@ Page({
     tips: '',
     openPkg: -1,
     openid: '',
+    openidDbg: '',
     admins: [],
     newAdminOid: ''
   },
@@ -90,7 +91,7 @@ Page({
       }
       const openid = await auth.getOpenid();
       const admins = await auth.getAdmins();
-      this.setData({ site, ready: true, tab: this._tab || 'works', openid, admins });
+      this.setData({ site, ready: true, tab: this._tab || 'works', openid, admins, openidDbg: auth.getOpenidDbg() });
     } catch (e) {
       console.error('[admin] 读取失败', e);
       this.setData({ site: data.buildDefaultSite(), ready: true });

@@ -6,19 +6,41 @@ const data = require('./data');
 const PWD = '8888';
 const OPENID_KEY = 'wz_openid';
 const ADMIN_KEY = 'admin_ok';
+const DBG_KEY = 'wz_openid_dbg';
+
+function setDbg(msg) {
+  try { wx.setStorageSync(DBG_KEY, msg); } catch (e) {}
+  return msg;
+}
 
 // 取当前微信 openid（云函数换取，结果缓存到本地）
 function getOpenid() {
   const cached = wx.getStorageSync(OPENID_KEY);
-  if (cached) return Promise.resolve(cached);
-  if (!wx.cloud) return Promise.resolve('');
+  if (cached) { setDbg('命中本地缓存编号'); return Promise.resolve(cached); }
+  if (typeof wx.cloud === 'undefined' || !wx.cloud) {
+    return Promise.resolve(setDbg('wx.cloud 不存在：云开发未初始化'));
+  }
   return wx.cloud.callFunction({ name: 'getopenid' })
     .then((res) => {
-      const openid = (res.result && res.result.openid) || '';
-      if (openid) wx.setStorageSync(OPENID_KEY, openid);
+      const result = res && res.result;
+      const openid = (result && result.openid) || '';
+      if (openid) {
+        wx.setStorageSync(OPENID_KEY, openid);
+        setDbg('成功取到编号');
+      } else {
+        setDbg('调用成功但编号为空：' + JSON.stringify(result || res).slice(0, 120));
+      }
       return openid;
     })
-    .catch(() => '');
+    .catch((err) => {
+      const msg = (err && (err.errMsg || err.message)) || JSON.stringify(err);
+      setDbg('调用云函数失败：' + String(msg).slice(0, 120));
+      return '';
+    });
+}
+
+function getOpenidDbg() {
+  return wx.getStorageSync(DBG_KEY) || '';
 }
 
 // openid 形态：以 o 开头，字母数字下划线减号，约 28 位；微信号不满足该格式
@@ -68,4 +90,4 @@ function checkPwd(pwd) {
   return String(pwd || '').trim() === PWD;
 }
 
-module.exports = { PWD, isOpenid, getOpenid, getAdmins, sanitizeAdmins, checkAdmin, markAdmin, clearAdmin, checkPwd };
+module.exports = { PWD, isOpenid, getOpenid, getOpenidDbg, getAdmins, sanitizeAdmins, checkAdmin, markAdmin, clearAdmin, checkPwd };
