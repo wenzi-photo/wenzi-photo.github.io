@@ -256,6 +256,10 @@ Page({
       wx.showToast({ title: '这张已在首页', icon: 'none' });
       return;
     }
+    if (list.length >= 6) {
+      wx.showToast({ title: '首页轮播最多 6 张', icon: 'none' });
+      return;
+    }
     list.push(url);
     this.setData({ 'site.heroSlides': list, showWorkPicker: false });
     wx.showToast({ title: '已加入首页轮播', icon: 'none' });
@@ -287,7 +291,23 @@ Page({
     const i = Number(e.currentTarget.dataset.i);
     const list = (this.data.site.heroSlides || []).slice();
     list.splice(i, 1);
+    this._syncSlideSelection(list);
     this.setData({ 'site.heroSlides': list });
+  },
+
+  onRemoveHeroSlideByUrl(e) {
+    const url = e.currentTarget.dataset.url;
+    const list = (this.data.site.heroSlides || []).slice().filter((u) => u !== url);
+    this._syncSlideSelection(list);
+    this.setData({ 'site.heroSlides': list });
+  },
+
+  // 轮播图变动后，同步弹层内作品图的勾选态
+  _syncSlideSelection(list) {
+    const workImages = this.data.workImages.map((im) =>
+      Object.assign({}, im, { selected: list.indexOf(im.url) >= 0 })
+    );
+    this.setData({ workImages });
   },
 
   onPickWorkImage() {

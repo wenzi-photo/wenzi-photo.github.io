@@ -253,11 +253,24 @@
   <!-- 从作品中选首页图 -->
   <view class="picker-mask" wx:if="{{showWorkPicker}}" bindtap="closeWorkPicker">
     <view class="picker-sheet" catchtap="noop">
-      <view class="picker-t serif">从作品中选图</view>
+      <view class="picker-head">
+        <view class="picker-t serif">从作品中选图</view>
+        <view class="picker-count">已选 {{site.heroSlides.length || 0}}/6</view>
+      </view>
+
+      <view class="cur-strip">
+        <view class="cur-box" wx:for="{{site.heroSlides}}" wx:key="*this">
+          <image class="cur-thumb" src="{{item}}" mode="aspectFill" lazy-load />
+          <view class="cur-del" data-url="{{item}}" bindtap="onRemoveHeroSlideByUrl">×</view>
+        </view>
+        <view class="cur-empty" wx:if="{{!site.heroSlides || !site.heroSlides.length}}">当前还没选图，首页会用默认客片展示。</view>
+      </view>
+
+      <view class="picker-label">作品图（点一下加入，再点一下移出）</view>
       <scroll-view scroll-y class="picker-grid">
-        <view class="slide-item {{item.selected ? 'is-sel' : ''}}" wx:for="{{workImages}}" wx:key="url">
-          <image class="slide-thumb" src="{{item.url}}" mode="aspectFill" lazy-load bindtap="onChooseWorkImage" data-url="{{item.url}}" />
-          <view class="slide-check" wx:if="{{item.selected}}">✓</view>
+        <view class="gcell {{item.selected ? 'is-sel' : ''}}" wx:for="{{workImages}}" wx:key="url" data-url="{{item.url}}" bindtap="onChooseWorkImage">
+          <image class="gimg" src="{{item.url}}" mode="aspectFill" lazy-load />
+          <view class="gflag" wx:if="{{item.selected}}">已选</view>
         </view>
       </scroll-view>
       <view class="btn ghost" bindtap="closeWorkPicker">关闭</view>

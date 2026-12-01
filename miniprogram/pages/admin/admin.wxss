@@ -176,17 +176,38 @@ page { background: #f7f2ea; }
   display: flex; align-items: flex-end;
 }
 .picker-sheet {
-  width: 100%; max-height: 70vh; background: #f7f2ea;
+  width: 100%; max-height: 74vh; background: #f7f2ea;
   border-radius: 24rpx 24rpx 0 0;
   padding: 30rpx 26rpx calc(30rpx + env(safe-area-inset-bottom));
   display: flex; flex-direction: column;
 }
-.picker-t { font-size: 30rpx; color: #3d3229; margin-bottom: 24rpx; }
-.picker-grid { display: flex; flex-wrap: wrap; gap: 16rpx; max-height: 46vh; }
-.picker-grid .slide-item { width: 32%; height: 220rpx; }
-.picker-grid .slide-item.is-sel .slide-thumb { border-color: #07C160; box-shadow: 0 0 0 2rpx #07C160; }
-.slide-check {
-  position: absolute; top: 8rpx; right: 8rpx;
-  width: 34rpx; height: 34rpx; border-radius: 50%;
-  background: #07C160; color: #fff; font-size: 22rpx; line-height: 34rpx; text-align: center;
+.picker-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22rpx; }
+.picker-t { font-size: 30rpx; color: #3d3229; }
+.picker-count { font-size: 22rpx; color: #a8967f; letter-spacing: 1rpx; }
+
+/* 当前轮播预览 */
+.cur-strip { display: flex; flex-wrap: wrap; gap: 14rpx; margin-bottom: 24rpx; }
+.cur-box { position: relative; width: 120rpx; height: 150rpx; border-radius: 6rpx; overflow: hidden; background: #ece1d2; }
+.cur-thumb { width: 100%; height: 100%; display: block; }
+.cur-del {
+  position: absolute; top: -10rpx; right: -10rpx;
+  width: 32rpx; height: 32rpx; border-radius: 50%;
+  background: #a8664a; color: #fff; font-size: 20rpx; line-height: 32rpx; text-align: center;
+}
+.cur-empty { font-size: 22rpx; color: #a8967f; padding: 18rpx 4rpx; }
+
+.picker-label { font-size: 22rpx; color: #a8967f; margin-bottom: 16rpx; letter-spacing: 1rpx; }
+.picker-grid { display: flex; flex-wrap: wrap; flex: 1; }
+.gcell {
+  position: relative; width: 31.5%; height: 258rpx;
+  margin: 0 14rpx 14rpx 0; border-radius: 6rpx; overflow: hidden;
+  background: #ece1d2;
+}
+.gcell:nth-child(3n) { margin-right: 0; }
+.gimg { width: 100%; height: 100%; display: block; border: 3rpx solid transparent; box-sizing: border-box; border-radius: 6rpx; }
+.gcell.is-sel .gimg { border-color: #7a5a3f; }
+.gflag {
+  position: absolute; left: 0; bottom: 0; right: 0;
+  background: rgba(122,90,63,.92); color: #fff;
+  font-size: 17rpx; text-align: center; padding: 4rpx 0; letter-spacing: 2rpx;
 }
