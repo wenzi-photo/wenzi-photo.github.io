@@ -8,7 +8,7 @@
   background: #f7f2ea;
 }
 .hero-swiper {
-  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1;
   transform: translateY(calc(var(--p, 0) * -28rpx));
 }
 .hero-bg { width: 100%; height: 100%; }
@@ -24,15 +24,14 @@
     rgba(28,22,18,.42) 100%
   );
 }
-/* 底部渐隐到页面底色，衔接下方介绍区（长缓过渡，无硬边） */
+/* 底部透明玻璃过渡：位于轮播图下方、被图片盖住，只做极淡柔化，不染实白 */
 .hero-fade {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 230rpx; z-index: 2;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 200rpx; z-index: 0;
   pointer-events: none;
   background: linear-gradient(to bottom,
     rgba(247,242,234,0) 0%,
-    rgba(247,242,234,.32) 42%,
-    rgba(247,242,234,.66) 74%,
-    #f7f2ea 100%);
+    rgba(247,242,234,.10) 55%,
+    rgba(247,242,234,.18) 100%);
 }
 
 /* 顶部英文 */
@@ -130,7 +129,7 @@
 .body-mask {
   position: absolute; left: 0; top: 0; width: 100%; height: 100%;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(247,242,234,0) 0%, rgba(247,242,234,.5) 26%, rgba(247,242,234,.92) 52%, rgba(247,242,234,.88) 100%);
+  background: linear-gradient(180deg, rgba(247,242,234,0) 0%, rgba(247,242,234,.3) 30%, rgba(247,242,234,.9) 58%, rgba(247,242,234,.88) 100%);
 }
 .body-inner { position: relative; z-index: 2; }
 .block { margin-bottom: 60rpx; }

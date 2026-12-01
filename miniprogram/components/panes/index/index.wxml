@@ -7,7 +7,7 @@
         class="hero-swiper"
         circular
         autoplay="{{slides.length > 1}}"
-        interval="1500"
+        interval="2200"
         duration="600"
         indicator-dots="{{slides.length > 1}}"
         indicator-color="rgba(255,250,243,.35)"

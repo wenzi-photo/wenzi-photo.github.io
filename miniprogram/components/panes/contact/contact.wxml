@@ -86,5 +86,14 @@
     </view>
   </view>
 
+  <!-- 右滑前往：我的页 -->
+  <view class="swipe-hint hint-right" bindtap="goMine">
+    <view class="chevrons">
+      <view class="chev chev-right"></view>
+      <view class="chev chev-2 chev-right"></view>
+      <view class="chev chev-3 chev-right"></view>
+    </view>
+  </view>
+
   <view class="safe-b"></view>
 </scroll-view>

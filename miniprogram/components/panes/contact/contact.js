@@ -30,6 +30,7 @@ Component({
 
     switchPane(index) { this.triggerEvent('switch-pane', { index }); },
     goBack() { this.switchPane(1); },
+    goMine() { this.switchPane(3); },
 
     refresh() {
       const want = app.globalData.bookingPackage;

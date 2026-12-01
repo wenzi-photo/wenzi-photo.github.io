@@ -104,6 +104,8 @@ button.c-card {
 }
 .chev-2 { margin-left: -12rpx; opacity: .55; }
 .chev-3 { margin-left: -12rpx; opacity: .28; }
+.hint-right { right: 24rpx; left: auto; }
+.chev-right { transform: rotate(45deg); }
 @keyframes hintNudge {
   0%, 100% { transform: translateX(7rpx); opacity: .5; }
   50%      { transform: translateX(-7rpx); opacity: 1; }
