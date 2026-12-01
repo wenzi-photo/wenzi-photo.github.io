@@ -95,7 +95,7 @@
   </scroll-view>
 
   <!-- 右侧常驻引导：切到作品页（固定右中，同作品页滑动样式） -->
-  <view class="swipe-hint" bindtap="goWorks">
+  <view class="swipe-hint {{collapsed ? 'show' : ''}}" bindtap="goWorks">
     <view class="chevrons">
       <view class="chev"></view>
       <view class="chev chev-2"></view>
