@@ -85,3 +85,9 @@
 }
 
 .tail, .safe-b { height: calc(130rpx + env(safe-area-inset-bottom)); }
+.ext-swiper {
+  width: 188rpx; height: 150rpx; border-radius: 6rpx; flex-shrink: 0;
+  overflow: hidden;
+}
+.ext-swiper .ext-img { width: 100%; height: 100%; border-radius: 6rpx; }
+

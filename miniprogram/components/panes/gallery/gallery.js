@@ -17,7 +17,8 @@ Component({
     all: [],
     list: [],
     entryPricingImg: '',
-    entryWorksImg: ''
+    entryWorksImg: '',
+    worksSlides: []
   },
 
   lifetimes: {
@@ -37,9 +38,9 @@ Component({
         const has = this.data.cats.indexOf(cat) >= 0;
         this.setData({ activeCat: has ? cat : '全部' });
         this.apply();
-      } else if (this._needReload) {
-        this._needReload = false;
-        this.load();
+      } else {
+        // 切回作品页时强制重读云端，后台改动及时反映
+        this.load(true);
       }
     },
 
@@ -79,8 +80,11 @@ Component({
         }
         const entryPricingImg = entryMap[(profile && profile.entryPricingImg)] || '';
         const entryWorksImg = entryMap[(profile && profile.entryWorksImg)] || '';
+        // 完整作品集入口轮播：与首页轮播共用同一组图；无配置时回退旧单图，再回退默认图
+        const heroSlides = (profile && Array.isArray(profile.heroSlides)) ? profile.heroSlides : [];
+        const worksSlides = heroSlides.length ? heroSlides.slice() : (entryWorksImg ? [entryWorksImg] : []);
 
-        this.setData({ all, cats, showCats: cats.length > 2, entryPricingImg, entryWorksImg, loading: false }, () => this.apply());
+        this.setData({ all, cats, showCats: cats.length > 2, entryPricingImg, entryWorksImg, worksSlides, loading: false }, () => this.apply());
       } catch (e) {
         console.error('[gallery] 加载失败', e);
         this.setData({ loading: false });

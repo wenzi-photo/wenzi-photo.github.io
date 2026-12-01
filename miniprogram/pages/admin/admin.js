@@ -57,6 +57,15 @@ Page({
       if (!site || !site.works) site = data.buildDefaultSite();
       site = JSON.parse(JSON.stringify(site));
       site.heroSlides = Array.isArray(site.heroSlides) ? site.heroSlides : [];
+      // 后台轮播网格同样补签，避免历史对象路径在后台裂图
+      if (site.heroSlides.length) {
+        try {
+          const signed = await data.signPhotos(site.heroSlides, 86400 * 365 * 3);
+          site.heroSlides = signed.filter(Boolean);
+        } catch (e) {
+          site.heroSlides = [];
+        }
+      }
       site.packages = (site.packages || []).map((p) => Object.assign({}, p, {
         includesText: (p.includes || []).join(String.fromCharCode(10)),
         giftsText: (p.gifts || []).join(String.fromCharCode(10))

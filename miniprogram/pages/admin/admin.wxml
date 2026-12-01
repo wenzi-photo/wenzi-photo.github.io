@@ -143,11 +143,8 @@
       </view>
 
       <view class="field">
-        <view class="lb">作品页 · 完整作品集卡片缩略图</view>
-        <image wx:if="{{site.entryWorksImg}}" class="poster-prev" src="{{site.entryWorksImg}}" mode="aspectFill" lazy-load />
-        <view class="cover-up" bindtap="onEntryWorks">
-          <text class="cu-plus">+</text><text>{{site.entryWorksImg ? '更换作品集入口缩略图' : '上传作品集入口缩略图'}}</text>
-        </view>
+        <view class="lb">作品页 · 完整作品集卡片预览</view>
+        <view class="hint">与上方「首页轮播图」共用同一组图；在首页轮播图处增删后，首页和作品页作品集卡片会一起轮播展示。</view>
       </view>
 
       <image wx:if="{{site.qr}}" class="poster-prev" src="{{site.qr}}" mode="widthFix" lazy-load />
