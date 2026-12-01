@@ -17,7 +17,10 @@ Page({
     admins: [],
     newAdminOid: '',
     showWorkPicker: false,
-    workImages: []
+    workImages: [],
+    dragIndex: -1,
+    dragDy: 0,
+    dragging: false
   },
 
   noop() {},
@@ -444,8 +447,67 @@ Page({
     });
   },
 
-  onGoWork(e) {
-    this.openEditor(Number(e.currentTarget.dataset.i));
+  // ===== 作品长按拖拽排序 =====
+  _measureWorkCards() {
+    this.createSelectorQuery().selectAll('.wcard').boundingClientRect((rects) => {
+      this._rects = (rects || []).map((r) => ({ top: r.top, height: r.height }));
+    }).exec();
+  },
+
+  onWorkTouchStart(e) {
+    const idx = Number(e.currentTarget.dataset.i);
+    const t = e.touches[0];
+    this._touch = { idx, y: t.clientY, active: false, moved: false };
+    if (this._longTimer) clearTimeout(this._longTimer);
+    this._longTimer = setTimeout(() => {
+      if (!this._touch) return;
+      this._touch.active = true;
+      this.setData({ dragIndex: idx, dragging: true, dragDy: 0 });
+      this._measureWorkCards();
+      if (wx.vibrateShort) wx.vibrateShort({ type: 'light' });
+    }, 450);
+  },
+
+  onWorkTouchMove(e) {
+    if (!this._touch || !this._touch.active) return;
+    const t = e.touches[0];
+    const dy = t.clientY - this._touch.y;
+    const list = (this.data.site.works || []).slice();
+    const idx = this.data.dragIndex;
+    const rect = this._rects && this._rects[idx];
+    if (!rect || list.length < 2) {
+      this.setData({ dragDy: dy });
+      return;
+    }
+    const win = wx.getSystemInfoSync();
+    const gapPx = (18 / 750) * win.windowWidth;
+    const rowH = rect.height + gapPx;
+    const curCenter = rect.top + rect.height / 2 + dy;
+    let target = Math.round((curCenter - rect.height / 2) / rowH);
+    target = Math.max(0, Math.min(list.length - 1, target));
+
+    if (target !== idx) {
+      const [item] = list.splice(idx, 1);
+      list.splice(target, 0, item);
+      // 同步移动缓存的卡片矩形，保持与新顺序对应
+      if (this._rects) {
+        const [rc] = this._rects.splice(idx, 1);
+        this._rects.splice(target, 0, rc);
+      }
+      this._touch.moved = true;
+      this.setData({ 'site.works': list, dragIndex: target });
+    }
+    this.setData({ dragDy: dy });
+  },
+
+  onWorkTouchEnd() {
+    if (this._longTimer) { clearTimeout(this._longTimer); this._longTimer = null; }
+    const touch = this._touch || {};
+    this.setData({ dragIndex: -1, dragging: false, dragDy: 0 });
+    if (touch.moved) this._markDirty();
+    // 未进入拖拽态视为轻点：进入编辑
+    if (!touch.active && touch.idx != null) this.openEditor(touch.idx);
+    this._touch = null;
   },
 
   openEditor(i) {

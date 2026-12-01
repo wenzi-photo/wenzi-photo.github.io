@@ -1,5 +1,5 @@
 <!-- pages/admin/admin.wxml -->
-<view class="page">
+<view class="page {{dragging ? 'no-scroll' : ''}}">
 
   <view class="topbar">
     <view class="tabs">
@@ -13,10 +13,12 @@
 
   <!-- ========== 作品：列表 ========== -->
   <block wx:elif="{{tab==='works'}}">
-    <view class="lead">点一场进入编辑。作品只留婚礼，客户在「作品」里看到的就是这些封面。</view>
+    <view class="lead">点一场进入编辑；长按卡片上下拖动可调整顺序，改完记得保存。作品只留婚礼，客户在「作品」里看到的就是这些封面。</view>
 
     <view class="wlist">
-      <view class="wcard" wx:for="{{site.works}}" wx:key="id" data-i="{{index}}" bindtap="onGoWork">
+      <view class="wcard {{dragIndex===index ? 'dragging' : ''}}" wx:for="{{site.works}}" wx:key="id" data-i="{{index}}"
+        style="{{dragIndex===index ? 'transform:translateY(' + dragDy + 'px)' : ''}}"
+        bindtouchstart="onWorkTouchStart" bindtouchmove="onWorkTouchMove" bindtouchend="onWorkTouchEnd" bindtouchcancel="onWorkTouchEnd">
         <image wx:if="{{item.cover}}" class="wc-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
         <view wx:else class="wc-cover wc-ph">作品</view>
         <view class="wc-main">

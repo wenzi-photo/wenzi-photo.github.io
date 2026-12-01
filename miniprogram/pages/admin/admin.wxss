@@ -1,6 +1,7 @@
 /* pages/admin/admin.wxss */
 page { background: #f7f2ea; }
 .page { min-height: 100vh; padding-bottom: 200rpx; }
+.page.no-scroll { overflow: hidden; }
 
 /* 顶部分段 */
 .topbar {
@@ -47,6 +48,14 @@ page { background: #f7f2ea; }
   padding: 4rpx 14rpx; border-radius: 4rpx; letter-spacing: 2rpx;
 }
 .wc-arrow { font-size: 36rpx; color: #cbb9a2; flex: none; padding-right: 6rpx; }
+
+/* 拖拽中的卡片：悬浮跟随，其余卡片让位 */
+.wcard.dragging {
+  position: relative; z-index: 20;
+  background: #fff;
+  box-shadow: 0 16rpx 40rpx rgba(60, 40, 24, .22);
+  border-color: #d8c6ad;
+}
 
 .addbtn {
   margin: 8rpx 32rpx 0; padding: 34rpx 0;
