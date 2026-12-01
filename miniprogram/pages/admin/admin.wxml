@@ -87,6 +87,7 @@
           <text class="cu-plus">+</text><text>{{p.poster ? '更换套餐整页图（传了以图展示）' : '上传套餐整页图（传了以图展示）'}}</text>
         </view>
         <image wx:if="{{p.poster}}" class="poster-prev" src="{{p.poster}}" mode="widthFix" lazy-load />
+        <view wx:if="{{p.poster}}" class="pkg-del poster-rm" data-i="{{pi}}" bindtap="onRemovePkgPoster">移除整页图（恢复数字报价）</view>
 
         <view class="row-hd">
           <view class="hot {{p.hot?'on':''}}" data-i="{{pi}}" bindtap="onHot">{{p.hot ? '主推中' : '设为主推'}}</view>

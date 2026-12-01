@@ -78,6 +78,23 @@ Page({
         const sb = await data.signPhotos([site.bodyBg], 86400 * 365 * 3);
         site.bodyBg = (sb && sb[0]) || '';
       }
+      // 套餐封面 / 整页海报图同样补签，避免后台预览裂图
+      if (Array.isArray(site.packages) && site.packages.length) {
+        const refs = [];
+        site.packages.forEach((pk) => {
+          if (pk.cover) refs.push(pk.cover);
+          if (pk.poster) refs.push(pk.poster);
+        });
+        if (refs.length) {
+          const signed = await data.signPhotos(refs, 86400 * 365 * 3);
+          const remap = {};
+          refs.forEach((r, i) => { remap[r] = signed[i] || r; });
+          site.packages = site.packages.map((pk) => Object.assign({}, pk, {
+            cover: remap[pk.cover] || pk.cover,
+            poster: remap[pk.poster] || pk.poster
+          }));
+        }
+      }
       const openid = await auth.getOpenid();
       const admins = await auth.getAdmins();
       this.setData({ site, ready: true, tab: this._tab || 'works', openid, admins, openidDbg: auth.getOpenidDbg() });
@@ -180,6 +197,13 @@ Page({
         }
       }
     });
+  },
+
+  onRemovePkgPoster(e) {
+    const pi = Number(e.currentTarget.dataset.i);
+    const list = this.data.site.packages.slice();
+    list[pi] = Object.assign({}, list[pi], { poster: '' });
+    this.setData({ 'site.packages': list });
   },
 
   async onAvatar() {

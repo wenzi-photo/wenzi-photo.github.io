@@ -58,7 +58,7 @@ Component({
 
   lifetimes: {
     attached() {
-      this.load();
+      this.load(true);
     }
   },
 
@@ -75,14 +75,16 @@ Component({
         const [list, site] = await Promise.all([data.getPackages(force), data.getSite(force)]);
         const terms = (site && site.terms && site.terms.length) ? site.terms : TERMS;
         const main = (list && list[0]) || null;
+        // 整页报价海报图：取任意一档已上传的海报，不局限于第一档
+        const posterPkg = (list || []).find((p) => p && p.poster) || null;
+        let posterUrl = '';
+        if (posterPkg && posterPkg.poster) {
+          const signed = await data.signPhotos([posterPkg.poster], 3600 * 24 * 365);
+          posterUrl = signed[0] || '';
+        }
         if (main) {
           main.incLine = (main.includes || []).join(' | ');
-          if (main.poster) {
-            const signed = await data.signPhotos([main.poster], 3600 * 24 * 365);
-            main.posterUrl = signed[0] || '';
-          } else {
-            main.posterUrl = '';
-          }
+          main.posterUrl = posterUrl;
         }
         this.setData({ packages: list || [], main, terms, loading: false });
       } catch (e) {
