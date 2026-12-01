@@ -21,12 +21,21 @@ function getOpenid() {
     .catch(() => '');
 }
 
+// openid 形态：以 o 开头，字母数字下划线减号，约 28 位；微信号不满足该格式
+function isOpenid(s) {
+  return /^o[A-Za-z0-9_-]{19,39}$/.test(String(s || '').trim());
+}
+
+// 过滤掉历史误录的微信号等非 openid 项
+function sanitizeAdmins(list) {
+  return (Array.isArray(list) ? list : []).filter(isOpenid);
+}
+
 // 读云端白名单 openid 列表
 async function getAdmins() {
   try {
     const site = await data.getSite(true);
-    const arr = (site && site.admins) || [];
-    return Array.isArray(arr) ? arr.filter(Boolean) : [];
+    return sanitizeAdmins(site && site.admins);
   } catch (e) {
     return [];
   }
@@ -59,4 +68,4 @@ function checkPwd(pwd) {
   return String(pwd || '').trim() === PWD;
 }
 
-module.exports = { PWD, getOpenid, getAdmins, checkAdmin, markAdmin, clearAdmin, checkPwd };
+module.exports = { PWD, isOpenid, getOpenid, getAdmins, sanitizeAdmins, checkAdmin, markAdmin, clearAdmin, checkPwd };

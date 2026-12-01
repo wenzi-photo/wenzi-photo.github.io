@@ -244,6 +244,7 @@ Page({
   async onAddAdminByInput() {
     const oi = String(this.data.newAdminOid || '').trim();
     if (!oi) { wx.showToast({ title: '先粘贴编号', icon: 'none' }); return; }
+    if (!auth.isOpenid(oi)) { wx.showToast({ title: '这不是微信编号（编号以 o 开头）', icon: 'none' }); return; }
     const admins = (this.data.admins || []).slice();
     if (admins.indexOf(oi) >= 0) { wx.showToast({ title: '已是管理员', icon: 'none' }); return; }
     admins.push(oi);
