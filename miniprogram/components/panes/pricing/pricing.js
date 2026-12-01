@@ -93,6 +93,12 @@ Component({
       }
     },
 
+    onPreviewPoster() {
+      if (this.data.main && this.data.main.posterUrl) {
+        wx.previewImage({ urls: [this.data.main.posterUrl], current: this.data.main.posterUrl });
+      }
+    },
+
     goBook() {
       this.triggerEvent('switch-pane', { index: 3 });
     }

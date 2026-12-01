@@ -98,7 +98,9 @@ function toProfile(site) {
     notice: site.notice || DEFAULT_PROFILE.notice,
     avatar: (site.avatar && !/^wxfile:|^http:\/\/tmp\//.test(site.avatar)) ? site.avatar : '',
     bodyBg: (site.bodyBg && !/^wxfile:|^http:\/\/tmp\//.test(site.bodyBg)) ? site.bodyBg : '',
-    heroSlides: Array.isArray(site.heroSlides) ? site.heroSlides : []
+    heroSlides: Array.isArray(site.heroSlides) ? site.heroSlides : [],
+    entryPricingImg: (site.entryPricingImg && !/^wxfile:|^http:\/\//.test(site.entryPricingImg)) ? site.entryPricingImg : '',
+    entryWorksImg: (site.entryWorksImg && !/^wxfile:|^http:\/\//.test(site.entryWorksImg)) ? site.entryWorksImg : ''
   };
 }
 
@@ -123,6 +125,8 @@ function buildDefaultSite() {
     admins: [],
     avatar: DEFAULT_PROFILE.avatar || '',
     heroSlides: [],
+    entryPricingImg: '',
+    entryWorksImg: '',
     packages: DEFAULT_PACKAGES.map((p) => ({
       name: p.name,
       price: p.price,

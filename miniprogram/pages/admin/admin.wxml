@@ -134,6 +134,22 @@
         </view>
       </view>
 
+      <view class="field">
+        <view class="lb">作品页 · 套餐报价卡片缩略图</view>
+        <image wx:if="{{site.entryPricingImg}}" class="poster-prev" src="{{site.entryPricingImg}}" mode="aspectFill" lazy-load />
+        <view class="cover-up" bindtap="onEntryPricing">
+          <text class="cu-plus">+</text><text>{{site.entryPricingImg ? '更换套餐入口缩略图' : '上传套餐入口缩略图'}}</text>
+        </view>
+      </view>
+
+      <view class="field">
+        <view class="lb">作品页 · 完整作品集卡片缩略图</view>
+        <image wx:if="{{site.entryWorksImg}}" class="poster-prev" src="{{site.entryWorksImg}}" mode="aspectFill" lazy-load />
+        <view class="cover-up" bindtap="onEntryWorks">
+          <text class="cu-plus">+</text><text>{{site.entryWorksImg ? '更换作品集入口缩略图' : '上传作品集入口缩略图'}}</text>
+        </view>
+      </view>
+
       <image wx:if="{{site.qr}}" class="poster-prev" src="{{site.qr}}" mode="widthFix" lazy-load />
       <view class="cover-up" bindtap="onQr">
         <text class="cu-plus">+</text><text>{{site.qr ? '更换微信二维码' : '上传微信二维码'}}</text>

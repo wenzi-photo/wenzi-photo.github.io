@@ -95,6 +95,12 @@ Page({
           }));
         }
       }
+      // 作品页两张入口卡片缩略图补签
+      const entryRefs = ['entryPricingImg', 'entryWorksImg'].filter((k) => site[k] && !/^https?:\/\//.test(site[k]));
+      if (entryRefs.length) {
+        const signed = await data.signPhotos(entryRefs.map((k) => site[k]), 86400 * 365 * 3);
+        entryRefs.forEach((k, i) => { site[k] = signed[i] || site[k]; });
+      }
       const openid = await auth.getOpenid();
       const admins = await auth.getAdmins();
       this.setData({ site, ready: true, tab: this._tab || 'works', openid, admins, openidDbg: auth.getOpenidDbg() });
@@ -243,6 +249,50 @@ Page({
           wx.hideLoading();
         } catch (err) {
           console.error('[admin] 背景图上传失败', err);
+          wx.hideLoading();
+          wx.showToast({ title: '上传失败', icon: 'none' });
+        }
+      }
+    });
+  },
+
+  async onEntryPricing() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['original', 'compressed'],
+      success: async (res) => {
+        const temp = res.tempFiles[0].tempFilePath;
+        wx.showLoading({ title: '上传中', mask: true });
+        try {
+          const url = await data.uploadCover(temp, 'entry-pricing_' + Date.now());
+          this.setData({ 'site.entryPricingImg': url });
+          wx.hideLoading();
+        } catch (err) {
+          console.error('[admin] 套餐入口图上传失败', err);
+          wx.hideLoading();
+          wx.showToast({ title: '上传失败', icon: 'none' });
+        }
+      }
+    });
+  },
+
+  async onEntryWorks() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['original', 'compressed'],
+      success: async (res) => {
+        const temp = res.tempFiles[0].tempFilePath;
+        wx.showLoading({ title: '上传中', mask: true });
+        try {
+          const url = await data.uploadCover(temp, 'entry-works_' + Date.now());
+          this.setData({ 'site.entryWorksImg': url });
+          wx.hideLoading();
+        } catch (err) {
+          console.error('[admin] 作品集入口图上传失败', err);
           wx.hideLoading();
           wx.showToast({ title: '上传失败', icon: 'none' });
         }

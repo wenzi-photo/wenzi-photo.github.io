@@ -44,7 +44,8 @@
 
   <!-- 套餐报价入口 -->
   <view class="ext pricing" bindtap="goPricing">
-    <view class="pricing-thumb"><text class="pricing-thumb-t serif">¥</text></view>
+    <image wx:if="{{entryPricingImg}}" class="ext-img" src="{{entryPricingImg}}" mode="aspectFill" lazy-load />
+    <view wx:else class="pricing-thumb"><text class="pricing-thumb-t serif">¥</text></view>
     <view class="ext-body">
       <view class="ext-kicker en">Pricing</view>
       <view class="ext-title serif">套餐报价</view>
@@ -55,7 +56,7 @@
 
   <!-- 外部作品集引导入口 -->
   <view class="ext" bindtap="openExternal">
-    <image class="ext-img" src="/images/zpn-entry.jpg" mode="aspectFill" lazy-load />
+    <image class="ext-img" src="{{entryWorksImg || '/images/zpn-entry.jpg'}}" mode="aspectFill" lazy-load />
     <view class="ext-body">
       <view class="ext-kicker en">More Works</view>
       <view class="ext-title serif">完整作品集</view>

@@ -15,7 +15,9 @@ Component({
     showCats: false,
     activeCat: '全部',
     all: [],
-    list: []
+    list: [],
+    entryPricingImg: '',
+    entryWorksImg: ''
   },
 
   lifetimes: {
@@ -44,7 +46,7 @@ Component({
     async load(force) {
       this.setData({ loading: !force });
       try {
-        const works = await data.getWorks(force);
+        const [works, profile] = await Promise.all([data.getWorks(force), data.getProfile(force)]);
         const covers = works.map((w) => w.cover).filter(Boolean);
         let map = {};
         if (covers.length) {
@@ -68,7 +70,17 @@ Component({
           if (w.category && cats.indexOf(w.category) < 0) cats.push(w.category);
         });
 
-        this.setData({ all, cats, showCats: cats.length > 2, loading: false }, () => this.apply());
+        // 两张入口卡片缩略图（后台可配，缺省回退默认）
+        const entryRefs = [profile && profile.entryPricingImg, profile && profile.entryWorksImg].filter(Boolean);
+        const entryMap = {};
+        if (entryRefs.length) {
+          const signed = await data.signPhotos(entryRefs, 3600 * 24 * 365);
+          entryRefs.forEach((r, i) => { entryMap[r] = signed[i] || r; });
+        }
+        const entryPricingImg = entryMap[(profile && profile.entryPricingImg)] || '';
+        const entryWorksImg = entryMap[(profile && profile.entryWorksImg)] || '';
+
+        this.setData({ all, cats, showCats: cats.length > 2, entryPricingImg, entryWorksImg, loading: false }, () => this.apply());
       } catch (e) {
         console.error('[gallery] 加载失败', e);
         this.setData({ loading: false });

@@ -11,7 +11,7 @@
 
   <block wx:else>
     <!-- 已上传整页套餐图：以图展示 -->
-    <image wx:if="{{main.posterUrl}}" class="poster" src="{{main.posterUrl}}" mode="widthFix" lazy-load />
+    <image wx:if="{{main.posterUrl}}" class="poster" src="{{main.posterUrl}}" mode="widthFix" lazy-load bindtap="onPreviewPoster" />
 
     <block wx:else>
       <!-- 价格 -->
