@@ -8,6 +8,9 @@ Component({
     slides: data.DEFAULT_SLIDES,
     heroH: 0,
     heroP: 0,
+    scrollTop: 0,
+    animating: false,
+    collapsed: false,
     bodyBg: '/images/bg-lawn.jpg'
   },
 
@@ -48,17 +51,51 @@ Component({
       });
     },
 
-    // 顶部轮播区锁定外层横滑；滚过 hero 后解锁，介绍区可右滑切作品页
     onScroll(e) {
       const top = (e.detail && e.detail.scrollTop) || 0;
+      this._lastTop = top;
       const locked = this.data.heroH ? top < this.data.heroH - 60 : true;
       this.reportLock(locked);
-      // 上滑进度 0~1：驱动主视觉淡出 + 图片视差，像开屏解锁那样收起
+      // 上滑进度 0~1：驱动主视觉淡出 + 图片视差
       const p = this.data.heroH ? Math.min(1, Math.max(0, top / this.data.heroH)) : 0;
       if (Math.abs(p - (this._p || 0)) > 0.01) {
         this._p = p;
         this.setData({ heroP: p });
       }
+    },
+
+    onTouchStart() { this._dragging = true; },
+
+    // 手势结束：越过阈值就收起并停在个人介绍顶部（解锁进桌面），否则回弹到轮播
+    onTouchEnd() {
+      this._dragging = false;
+      if (this._snapping || !this.data.heroH) return;
+      const top = this._lastTop || 0;
+      const TH = this.data.heroH * 0.35;
+
+      // 已在介绍页：只有继续下拉回到顶部附近才展开，正文浏览时不干预位置
+      if (this.data.collapsed) {
+        if (top < TH) {
+          this._snapping = true;
+          this.setData({ animating: true, scrollTop: 0, heroP: 0, collapsed: false });
+          this.reportLock(true);
+          setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 360);
+        }
+        return;
+      }
+
+      this._snapping = true;
+      this.setData({ animating: true });
+      if (top > TH) {
+        // 收起：hero 完全让出，介绍区贴到视口顶部
+        this.setData({ scrollTop: this.data.heroH, heroP: 1, collapsed: true });
+        this.reportLock(false);
+      } else {
+        // 回弹：回到全屏轮播
+        this.setData({ scrollTop: 0, heroP: 0, collapsed: false });
+        this.reportLock(true);
+      }
+      setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 360);
     },
 
     reportLock(locked) {

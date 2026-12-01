@@ -4,8 +4,7 @@
 
 /* 近全屏轮播 */
 .hero {
-  position: relative; overflow: hidden;
-  height: calc(92vh - var(--p, 0) * 56vh);
+  position: relative; height: 92vh; overflow: hidden;
   background: #f7f2ea;
 }
 .hero-swiper {
