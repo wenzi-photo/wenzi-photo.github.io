@@ -55,11 +55,10 @@
 
   <!-- 右滑引导：滑到预约 tab -->
   <view class="swipe-hint">
-    <view class="hint-circle">
-      <view class="chevrons">
-        <view class="chev"></view>
-        <view class="chev chev-2"></view>
-      </view>
+    <view class="chevrons">
+      <view class="chev"></view>
+      <view class="chev chev-2"></view>
+      <view class="chev chev-3"></view>
     </view>
     <text class="swipe-txt">预约</text>
   </view>

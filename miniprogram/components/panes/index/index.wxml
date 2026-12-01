@@ -26,6 +26,7 @@
 
     <!-- 主视觉 -->
     <view class="hero-inner">
+      <view class="brand-cn serif">文子婚礼摄影</view>
       <view class="brand-en-sub">WENZI WEDDING</view>
       <view class="slogan serif">{{profile.slogan || '把这一天，拍成能看一辈子的样子'}}</view>
       <view class="meta">
@@ -39,11 +40,10 @@
 
     <!-- 右滑引导 -->
     <view class="swipe-hint">
-      <view class="hint-circle">
-        <view class="chevrons">
-          <view class="chev"></view>
-          <view class="chev chev-2"></view>
-        </view>
+      <view class="chevrons">
+        <view class="chev"></view>
+        <view class="chev chev-2"></view>
+        <view class="chev chev-3"></view>
       </view>
       <text class="swipe-txt">滑动</text>
     </view>
