@@ -32,39 +32,15 @@ Page({
       title: '管理入口',
       editable: true,
       placeholderText: '输入口令',
-      success: async (r) => {
+      success: (r) => {
         if (r.confirm && auth.checkPwd(r.content)) {
-          const openid = await auth.getOpenid();
-          const admins = await auth.getAdmins();
-          if (!openid) {
-            // 云函数不可用：回退口令放行，避免锁死后台
-            auth.markAdmin();
-            this.boot();
-            return;
-          }
-          if (admins.indexOf(openid) >= 0) {
-            auth.markAdmin();
-            this.boot();
-            return;
-          }
-          if (!admins.length) {
-            try { await data.setAdmins([openid]); } catch (e) {}
-            auth.markAdmin();
-            this.boot();
-            return;
-          }
-          wx.setClipboardData({ data: openid });
-          wx.showModal({
-            title: '暂无权限',
-            showCancel: false,
-            content: '你的微信不在管理员名单内。编号已复制，发给现有管理员添加即可。',
-            confirmText: '知道了'
-          });
-          setTimeout(() => wx.navigateBack(), 1200);
-        } else {
-          wx.showToast({ title: '口令不对', icon: 'none' });
-          setTimeout(() => wx.navigateBack(), 700);
+          // 口令为超管兜底：校验通过即进入后台；进后台后可点“把当前微信加为管理员”写回白名单。
+          auth.markAdmin();
+          this.boot();
+          return;
         }
+        wx.showToast({ title: '口令不对', icon: 'none' });
+        setTimeout(() => wx.navigateBack(), 700);
       },
       fail: () => wx.navigateBack()
     });
