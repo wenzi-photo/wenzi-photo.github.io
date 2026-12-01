@@ -63,6 +63,7 @@
     <view class="home-body">
       <image class="body-bg" src="{{bodyBg}}" mode="aspectFill" />
       <view class="body-mask"></view>
+      <view class="body-top-fade"></view>
       <view class="body-inner">
         <view class="block">
           <view class="b-title serif">个人介绍</view>

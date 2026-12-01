@@ -20,22 +20,22 @@
     to bottom,
     rgba(28,22,18,.5) 0%,
     rgba(28,22,18,.08) 30%,
-    rgba(28,22,18,.22) 58%,
-    rgba(28,22,18,.42) 100%
+    rgba(28,22,18,.18) 58%,
+    rgba(28,22,18,.28) 100%
   );
 }
-/* 底部毛玻璃过渡：只在滑向下层的过程中随进度显现，默认全屏时轮播图保持清晰 */
+/* 底部毛玻璃过渡：只在滑向下层的过程中随进度显现；加长羽化段，图底消融进米白，不留硬线 */
 .hero-fade {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 360rpx; z-index: 2;
+  position: absolute; left: 0; right: 0; bottom: 0; height: 560rpx; z-index: 2;
   pointer-events: none;
   opacity: calc(var(--p, 0));
-  -webkit-backdrop-filter: blur(18rpx);
-  backdrop-filter: blur(18rpx);
+  -webkit-backdrop-filter: blur(22rpx);
+  backdrop-filter: blur(22rpx);
   background: linear-gradient(to bottom,
     rgba(247,242,234,0) 0%,
-    rgba(247,242,234,.08) 38%,
-    rgba(247,242,234,.20) 72%,
-    rgba(247,242,234,.36) 100%);
+    rgba(247,242,234,.10) 30%,
+    rgba(247,242,234,.30) 60%,
+    rgba(247,242,234,.72) 100%);
 }
 
 /* 顶部英文 */
@@ -133,9 +133,18 @@
 .body-mask {
   position: absolute; left: 0; top: 0; width: 100%; height: 100%;
   z-index: 1;
-  background: linear-gradient(180deg, rgba(247,242,234,0) 0%, rgba(247,242,234,.18) 22%, rgba(247,242,234,.72) 45%, rgba(247,242,234,.9) 70%, rgba(247,242,234,.88) 100%);
+  background: linear-gradient(180deg, rgba(247,242,234,0) 0%, rgba(247,242,234,.14) 28%, rgba(247,242,234,.55) 52%, rgba(247,242,234,.88) 74%, rgba(247,242,234,.88) 100%);
 }
 .body-inner { position: relative; z-index: 2; }
+/* 介绍区顶部向上衔接的米白柔化带，与轮播图底部羽化连成一片，消除图接图硬边 */
+.body-top-fade {
+  position: absolute; left: 0; top: 0; width: 100%; height: 380rpx; z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    rgba(247,242,234,.78) 0%,
+    rgba(247,242,234,.30) 52%,
+    rgba(247,242,234,0) 100%);
+}
 .block { margin-bottom: 60rpx; }
 .b-title {
   font-size: 33rpx; color: #2c2622; letter-spacing: 3rpx; margin-bottom: 30rpx;
