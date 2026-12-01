@@ -21,6 +21,8 @@ button.c-card { margin: 0; font-family: inherit; line-height: 1.4; }
 .c-primary .c-t { color: #f7f2ea; }
 .c-s { font-size: 20rpx; color: #a8967f; letter-spacing: 1rpx; margin-top: 8rpx; }
 .c-primary .c-s { color: rgba(247,242,234,.82); }
+.qr-card { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.qr-img { width: 210rpx; margin-bottom: 18rpx; border-radius: 8rpx; }
 
 .form { padding: 26rpx 40rpx 0; }
 .field { margin-bottom: 34rpx; }

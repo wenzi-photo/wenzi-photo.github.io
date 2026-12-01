@@ -184,6 +184,28 @@ Page({
     });
   },
 
+  async onQr() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['original', 'compressed'],
+      success: async (res) => {
+        const temp = res.tempFiles[0].tempFilePath;
+        wx.showLoading({ title: '上传中', mask: true });
+        try {
+          const url = await data.uploadCover(temp, 'qr_' + Date.now());
+          this.setData({ 'site.qr': url });
+          wx.hideLoading();
+        } catch (err) {
+          console.error('[admin] 二维码上传失败', err);
+          wx.hideLoading();
+          wx.showToast({ title: '上传失败', icon: 'none' });
+        }
+      }
+    });
+  },
+
   onDelPkg(e) {
     const pi = Number(e.currentTarget.dataset.i);
     const list = (this.data.site.packages || []).slice();

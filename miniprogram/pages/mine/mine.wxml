@@ -21,12 +21,12 @@
       <view class="ra">›</view>
     </view>
 
-    <view class="row" bindtap="copyWechat" hover-class="row-hover">
+    <view class="row" bindtap="previewQr" hover-class="row-hover">
       <view class="ri">
         <view class="rt serif">联系我</view>
-        <view class="rs">微信 {{profile.wechat || 'FMzailushang'}}</view>
+        <view class="rs">扫码添加微信，档期咨询更快</view>
       </view>
-      <view class="ra copy">复制</view>
+      <view class="ra">扫码</view>
     </view>
 
     <view class="row" bindtap="goAbout" hover-class="row-hover">

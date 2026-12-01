@@ -108,6 +108,11 @@
         <text class="cu-plus">+</text><text>{{site.hero ? '更换首页首图' : '上传首页首图'}}</text>
       </view>
 
+      <image wx:if="{{site.qr}}" class="poster-prev" src="{{site.qr}}" mode="widthFix" lazy-load />
+      <view class="cover-up" bindtap="onQr">
+        <text class="cu-plus">+</text><text>{{site.qr ? '更换微信二维码' : '上传微信二维码'}}</text>
+      </view>
+
       <view class="field">
         <view class="lb">中文名</view>
         <input class="in" value="{{site.brand}}" data-path="brand" bindinput="onField" />

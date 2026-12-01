@@ -59,22 +59,12 @@ Page({
     this.setData({ 'form.pkgIndex': Number(e.detail.value) });
   },
 
-  copyWechat() {
-    const wx0 = (this.data.profile.wechat || '').trim();
-    if (!wx0) {
-      wx.showToast({ title: '暂未填写微信号', icon: 'none' });
-      return;
-    }
-    wx.setClipboardData({
-      data: wx0,
-      success: () => {
-        wx.showModal({
-          title: '微信号已复制',
-          content: '回到微信，搜索粘贴这个号码就能添加我：' + wx0,
-          showCancel: false,
-          confirmText: '知道了'
-        });
-      }
+  previewQr() {
+    const url = (this.data.profile.qr || '/images/wx-qr.jpg').trim();
+    wx.previewImage({
+      urls: [url],
+      current: url,
+      fail: () => wx.showToast({ title: '二维码打开失败，可复制微信号添加', icon: 'none' })
     });
   },
 
