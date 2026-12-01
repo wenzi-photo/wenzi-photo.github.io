@@ -51,7 +51,7 @@
       <view class="row" bindtap="goLeads" hover-class="row-hover">
         <image class="ri-ic" src="/images/ic-leads.png" mode="aspectFit" />
         <view class="ri">
-          <view class="rt serif">预约与线索</view>
+          <view class="rt serif">预约</view>
           <view class="rs">客户填的婚期和联系方式</view>
         </view>
         <view class="ra {{leadCount ? 'hot' : ''}}">{{leadCount ? leadCount + ' 条新' : '›'}}</view>

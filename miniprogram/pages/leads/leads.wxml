@@ -1,7 +1,7 @@
 <view class="page">
   <view class="hd">
     <view class="kicker">Leads</view>
-    <view class="h1 serif">预约与线索</view>
+    <view class="h1 serif">预约</view>
     <view class="sub">客户在小程序里提交的咨询，按时间倒序。点联系方式可复制。</view>
   </view>
 
@@ -15,7 +15,7 @@
   <view class="card" wx:for="{{list}}" wx:key="_code">
     <view class="c-top">
       <view class="c-name serif">{{item.name || '未留名'}}</view>
-      <view class="tag {{item.done ? 'ok' : ''}}">{{item.unread ? '新' : item.statusText}}</view>
+      <view class="tag {{item.done ? 'ok' : ''}}">{{item.statusText}}</view>
     </view>
 
     <view class="c-row" data-v="{{item.contact}}" bindtap="copyContact">

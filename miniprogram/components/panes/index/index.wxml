@@ -18,7 +18,6 @@
         </swiper-item>
       </swiper>
       <view class="hero-shade"></view>
-      <view class="hero-fade"></view>
 
       <!-- 顶部英文 -->
       <view class="hero-top">
@@ -42,6 +41,11 @@
       <!-- 左侧轮播引导 -->
       <view class="side-hint hint-left">
         <view class="chev chev-left"></view>
+      </view>
+
+      <!-- 右侧轮播引导 -->
+      <view class="side-hint hint-right">
+        <view class="chev chev-right"></view>
       </view>
 
       <!-- 下滑引导 -->

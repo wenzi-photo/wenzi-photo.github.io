@@ -27,17 +27,17 @@ Page({
       const marks = wx.getStorageSync('lead_marks') || {};
       // 进入本页即视为已读，回“我的”后未读角标自动消除
       const reads = wx.getStorageSync('lead_reads') || {};
-      let touched = false;
       const list = rows.map(r => {
         const o = Object.assign({}, r);
+        const code = r._code;
+        if (!reads[code]) reads[code] = Date.now();
         o.timeText = fmt(r.created_at || r._at);
-        o.done = !!marks[r._code];
-        o.unread = !reads[r._code];
+        o.done = !!marks[code];
+        o.unread = false;
         o.statusText = o.done ? '已联系' : '待联系';
-        if (!reads[r._code]) { reads[r._code] = Date.now(); touched = true; }
         return o;
       });
-      if (touched) wx.setStorageSync('lead_reads', reads);
+      wx.setStorageSync('lead_reads', reads);
       this.setData({ list, loading: false, err: '' });
     } catch (e) {
       this.setData({ loading: false, err: '读取失败，检查网络后重试' });

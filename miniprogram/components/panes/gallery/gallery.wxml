@@ -54,7 +54,7 @@
   </view>
 
   <!-- 右滑引导：滑到预约 tab -->
-  <view class="swipe-hint">
+  <view class="swipe-hint" bindtap="goContact">
     <view class="chevrons">
       <view class="chev"></view>
       <view class="chev chev-2"></view>

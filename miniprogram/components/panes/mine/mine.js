@@ -20,6 +20,12 @@ Component({
     }
   },
 
+  pageLifetimes: {
+    show() {
+      this.refresh();
+    }
+  },
+
   methods: {
     noop() {},
 
