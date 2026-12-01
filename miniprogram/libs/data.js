@@ -26,6 +26,10 @@ const DEFAULT_PROFILE = {
   hero: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg',
   qr: '/images/wx-qr.jpg',
   notice: '档期有限，建议提前 1–2 个月预定。',
+  contactTitle: '聊聊你的婚礼',
+  contactSub: '留下婚期和联系方式，我会在当天回你。急着定的话，直接加微信更快。',
+  contactOnlineT: '在线咨询',
+  contactWxT: '微信添加',
   heroSlides: []
 };
 
@@ -96,6 +100,10 @@ function toProfile(site) {
     hero: site.hero || DEFAULT_PROFILE.hero,
     qr: site.qr || DEFAULT_PROFILE.qr,
     notice: site.notice || DEFAULT_PROFILE.notice,
+    contactTitle: site.contactTitle || DEFAULT_PROFILE.contactTitle,
+    contactSub: site.contactSub || DEFAULT_PROFILE.contactSub,
+    contactOnlineT: site.contactOnlineT || DEFAULT_PROFILE.contactOnlineT,
+    contactWxT: site.contactWxT || DEFAULT_PROFILE.contactWxT,
     avatar: (site.avatar && !/^wxfile:|^http:\/\/tmp\//.test(site.avatar)) ? site.avatar : '',
     bodyBg: (site.bodyBg && !/^wxfile:|^http:\/\/tmp\//.test(site.bodyBg)) ? site.bodyBg : '',
     heroSlides: Array.isArray(site.heroSlides) ? site.heroSlides : [],
@@ -122,6 +130,11 @@ function buildDefaultSite() {
     phone: '',
     hero: DEFAULT_PROFILE.hero,
     qr: DEFAULT_PROFILE.qr,
+    notice: DEFAULT_PROFILE.notice,
+    contactTitle: DEFAULT_PROFILE.contactTitle,
+    contactSub: DEFAULT_PROFILE.contactSub,
+    contactOnlineT: DEFAULT_PROFILE.contactOnlineT,
+    contactWxT: DEFAULT_PROFILE.contactWxT,
     admins: [],
     avatar: DEFAULT_PROFILE.avatar || '',
     heroSlides: [],

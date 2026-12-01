@@ -24,10 +24,11 @@
     rgba(28,22,18,.42) 100%
   );
 }
-/* 底部羽化过渡：交界处柔焦模糊，像开屏解锁一样消融衔接，不留硬白边 */
+/* 底部羽化过渡：只在滑向下层的过程中随进度显现，默认全屏时轮播图保持清晰 */
 .hero-fade {
   position: absolute; left: 0; right: 0; bottom: 0; height: 360rpx; z-index: 2;
   pointer-events: none;
+  opacity: calc(var(--p, 0));
   -webkit-backdrop-filter: blur(12rpx);
   backdrop-filter: blur(12rpx);
   background: linear-gradient(to bottom,

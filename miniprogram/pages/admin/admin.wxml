@@ -5,7 +5,7 @@
     <view class="tabs">
       <view class="tb {{tab==='works'?'on':''}}" data-t="works" bindtap="onTab">作品</view>
       <view class="tb {{tab==='pricing'?'on':''}}" data-t="pricing" bindtap="onTab">套餐</view>
-      <view class="tb {{tab==='brand'?'on':''}}" data-t="brand" bindtap="onTab">简介</view>
+      <view class="tb {{tab==='brand'?'on':''}}" data-t="brand" bindtap="onTab">内容</view>
     </view>
   </view>
 
@@ -98,12 +98,39 @@
     </view>
   </block>
 
-  <!-- ========== 简介 ========== -->
+  <!-- ========== 内容（品牌 / 素材 / 联系 / 介绍 / 预约 / 管理员） ========== -->
   <block wx:else>
-    <view class="lead">关于页和小程序里所有出现你名字的地方都读这里。</view>
+    <view class="lead">按卡片分区填写，改完点最下面「保存并同步」。</view>
 
+    <!-- 品牌门面 -->
     <view class="group">
-      <view class="group-hd"><view class="gh-t serif">品牌</view></view>
+      <view class="group-hd"><view class="gh-t serif">品牌门面</view><view class="gh-n">名字与首页大字</view></view>
+
+      <view class="field">
+        <view class="lb">中文名</view>
+        <input class="in" value="{{site.brand}}" data-path="brand" bindinput="onField" />
+      </view>
+      <view class="field">
+        <view class="lb">英文名</view>
+        <input class="in" value="{{site.brandEn}}" data-path="brandEn" bindinput="onField" />
+      </view>
+      <view class="field">
+        <view class="lb">顶部英文一行</view>
+        <input class="in" value="{{site.brandLine}}" data-path="brandLine" bindinput="onField" placeholder="例如 WENZI · WEDDING PHOTOGRAPHY" />
+      </view>
+      <view class="field">
+        <view class="lb">主标题（首页大字，可换行）</view>
+        <textarea class="in ta" value="{{site.slogan}}" data-path="slogan" bindinput="onField" />
+      </view>
+      <view class="field last">
+        <view class="lb">副标题</view>
+        <input class="in" value="{{site.sub}}" data-path="sub" bindinput="onField" />
+      </view>
+    </view>
+
+    <!-- 图片素材 -->
+    <view class="group">
+      <view class="group-hd"><view class="gh-t serif">图片素材</view><view class="gh-n">头像 / 轮播 / 背景 / 二维码</view></view>
 
       <image wx:if="{{site.avatar}}" class="avatar-prev" src="{{site.avatar}}" mode="aspectFill" lazy-load />
       <view class="cover-up" bindtap="onAvatar">
@@ -128,7 +155,7 @@
       </view>
 
       <view class="field">
-        <view class="lb">介绍区背景图（草坪婚礼，页面会自动淡化）</view>
+        <view class="lb">介绍区背景图（页面会自动淡化）</view>
         <image wx:if="{{site.bodyBg}}" class="poster-prev" src="{{site.bodyBg}}" mode="widthFix" lazy-load />
         <view class="cover-up" bindtap="onBodyBg">
           <text class="cu-plus">+</text><text>{{site.bodyBg ? '更换介绍区背景图' : '上传介绍区背景图'}}</text>
@@ -141,94 +168,84 @@
         <view class="cover-up" bindtap="onEntryPricing">
           <text class="cu-plus">+</text><text>{{site.entryPricingImg ? '更换套餐入口缩略图' : '上传套餐入口缩略图'}}</text>
         </view>
-      </view>
-
-      <view class="field">
-        <view class="lb">作品页 · 完整作品集卡片预览</view>
-        <view class="hint">与上方「首页轮播图」共用同一组图；在首页轮播图处增删后，首页和作品页作品集卡片会一起轮播展示。</view>
+        <view class="hint">作品集卡片与上方「首页轮播图」共用同一组图，增删后两处一起更新。</view>
       </view>
 
       <image wx:if="{{site.qr}}" class="poster-prev" src="{{site.qr}}" mode="widthFix" lazy-load />
       <view class="cover-up" bindtap="onQr">
         <text class="cu-plus">+</text><text>{{site.qr ? '更换微信二维码' : '上传微信二维码'}}</text>
       </view>
-
-      <view class="field">
-        <view class="lb">中文名</view>
-        <input class="in" value="{{site.brand}}" data-path="brand" bindinput="onField" />
-      </view>
-
-      <view class="field">
-        <view class="lb">英文名</view>
-        <input class="in" value="{{site.brandEn}}" data-path="brandEn" bindinput="onField" />
-      </view>
-
-      <view class="field">
-        <view class="lb">顶部英文一行</view>
-        <input class="in" value="{{site.brandLine}}" data-path="brandLine" bindinput="onField" placeholder="例如 WENZI · WEDDING PHOTOGRAPHY" />
-      </view>
-
-      <view class="field">
-        <view class="lb">主标题</view>
-        <textarea class="in ta" value="{{site.slogan}}" data-path="slogan" bindinput="onField" placeholder="首页大字，可换行" />
-      </view>
-
-      <view class="field last">
-        <view class="lb">副标题</view>
-        <input class="in" value="{{site.sub}}" data-path="sub" bindinput="onField" />
-      </view>
     </view>
 
+    <!-- 联系方式 -->
     <view class="group">
-      <view class="group-hd"><view class="gh-t serif">联系与所在地</view></view>
+      <view class="group-hd"><view class="gh-t serif">联系方式</view><view class="gh-n">客户能找到你的方式</view></view>
 
       <view class="field">
         <view class="lb">微信号</view>
         <input class="in" value="{{site.wechat}}" data-path="wechat" bindinput="onField" />
         <view class="hint">客户点一下能复制</view>
       </view>
-
       <view class="field">
         <view class="lb">城市</view>
         <input class="in" value="{{site.city}}" data-path="city" bindinput="onField" />
       </view>
-
       <view class="field last">
         <view class="lb">从业年数</view>
         <input class="in" type="number" value="{{site.years}}" data-path="years" bindinput="onField" />
       </view>
     </view>
 
+    <!-- 介绍内容 -->
     <view class="group">
-      <view class="group-hd"><view class="gh-t serif">自我介绍</view></view>
-      <view class="field last">
-        <textarea class="in ta tall" value="{{site.intro}}" data-path="intro" bindinput="onField" placeholder="关于页正文，讲你为什么拍婚礼" />
-      </view>
-    </view>
+      <view class="group-hd"><view class="gh-t serif">介绍内容</view><view class="gh-n">关于页与首页下方介绍</view></view>
 
-    <view class="group">
-      <view class="group-hd"><view class="gh-t serif">拍什么 · 服务列表</view></view>
-      <view class="field last">
-        <view class="lb">一行一条，关于页「拍这些」展示</view>
+      <view class="field">
+        <view class="lb">自我介绍</view>
+        <textarea class="in ta tall" value="{{site.intro}}" data-path="intro" bindinput="onField" placeholder="讲你为什么拍婚礼" />
+      </view>
+      <view class="field">
+        <view class="lb">拍什么 · 服务列表（一行一条）</view>
         <textarea class="in ta" value="{{site.servicesText}}" data-path="services" bindinput="onLines" placeholder="婚礼跟拍&#10;领证跟拍&#10;出阁 · 回门宴&#10;约拍" />
       </view>
-    </view>
-
-    <view class="group">
-      <view class="group-hd"><view class="gh-t serif">用什么拍 · 设备</view></view>
-      <view class="field last">
-        <view class="lb">一行一条，关于页「用什么拍」展示</view>
+      <view class="field">
+        <view class="lb">用什么拍 · 设备（一行一条）</view>
         <textarea class="in ta" value="{{site.equipmentText}}" data-path="equipment" bindinput="onLines" placeholder="Canon EOS R6&#10;Canon EOS RP" />
+      </view>
+      <view class="field last">
+        <view class="lb">怎么拍 · 流程三步</view>
+        <view class="field" wx:for="{{site.process}}" wx:key="t" wx:for-item="step" wx:for-index="si" style="margin-bottom:26rpx;">
+          <view class="lb">第 {{si + 1}} 步 · 标题</view>
+          <input class="in" value="{{step.t}}" data-path="process[{{si}}].t" bindinput="onField" />
+          <view class="lb" style="margin-top: 20rpx;">第 {{si + 1}} 步 · 描述</view>
+          <textarea class="in ta" value="{{step.d}}" data-path="process[{{si}}].d" bindinput="onField" />
+        </view>
       </view>
     </view>
 
+    <!-- 预约页文案 -->
     <view class="group">
-      <view class="group-hd"><view class="gh-t serif">怎么拍 · 流程三步</view></view>
-      <view class="field" wx:for="{{site.process}}" wx:key="t" wx:for-item="step" wx:for-index="si">
-        <view class="lb">第 {{si + 1}} 步 · 标题</view>
-        <input class="in" value="{{step.t}}" data-path="process[{{si}}].t" bindinput="onField" />
-        <view class="lb" style="margin-top: 20rpx;">第 {{si + 1}} 步 · 描述</view>
-        <textarea class="in ta" value="{{step.d}}" data-path="process[{{si}}].d" bindinput="onField" />
+      <view class="group-hd"><view class="gh-t serif">预约页文案</view><view class="gh-n">客户填预约表单那一页</view></view>
+
+      <view class="field">
+        <view class="lb">页面标题</view>
+        <input class="in" value="{{site.contactTitle}}" data-path="contactTitle" bindinput="onField" placeholder="聊聊你的婚礼" />
+      </view>
+      <view class="field">
+        <view class="lb">页面副标题</view>
+        <textarea class="in ta" value="{{site.contactSub}}" data-path="contactSub" bindinput="onField" />
+      </view>
+      <view class="field">
+        <view class="lb">「在线咨询」卡片标题</view>
+        <input class="in" value="{{site.contactOnlineT}}" data-path="contactOnlineT" bindinput="onField" />
+      </view>
+      <view class="field">
+        <view class="lb">「微信添加」卡片标题</view>
+        <input class="in" value="{{site.contactWxT}}" data-path="contactWxT" bindinput="onField" />
+      </view>
+      <view class="field last">
+        <view class="lb">底部提示文案</view>
+        <input class="in" value="{{site.notice}}" data-path="notice" bindinput="onField" />
       </view>
     </view>
 

@@ -74,6 +74,10 @@ Page({
       let site = await data.getSite(true);
       if (!site || !site.works) site = data.buildDefaultSite();
       site = JSON.parse(JSON.stringify(site));
+      // 旧版云端缺预约文案字段时，补默认值，后台输入框不空白
+      ['contactTitle', 'contactSub', 'contactOnlineT', 'contactWxT', 'notice'].forEach((k) => {
+        if (site[k] === undefined || site[k] === null) site[k] = data.DEFAULT_PROFILE[k];
+      });
       site.heroSlides = Array.isArray(site.heroSlides) ? site.heroSlides : [];
       // 后台轮播网格同样补签，避免历史对象路径在后台裂图
       if (site.heroSlides.length) {

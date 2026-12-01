@@ -2,20 +2,20 @@
 
   <view class="head">
     <view class="kicker">Booking</view>
-    <view class="h1 serif">聊聊你的婚礼</view>
-    <view class="sub">留下婚期和联系方式，我会在当天回你。急着定的话，直接加微信更快。</view>
+    <view class="h1 serif">{{profile.contactTitle || '聊聊你的婚礼'}}</view>
+    <view class="sub">{{profile.contactSub || '留下婚期和联系方式，我会在当天回你。急着定的话，直接加微信更快。'}}</view>
   </view>
 
   <!-- 两个联系入口：在线客服 / 微信添加（点按复制微信号） -->
   <view class="contact-row">
     <button class="c-card c-primary" open-type="contact" session-from="booking">
       <view class="c-badge"><image class="c-icon" src="/images/ic-wechat.png" mode="aspectFit" /></view>
-      <view class="c-t serif">在线咨询</view>
+      <view class="c-t serif">{{profile.contactOnlineT || '在线咨询'}}</view>
       <view class="c-s">微信客服，直接聊</view>
     </button>
     <view class="c-card" bindtap="copyWechat">
       <view class="c-badge alt"><image class="c-icon" src="/images/ic-wechat.png" mode="aspectFit" /></view>
-      <view class="c-t serif">微信添加</view>
+      <view class="c-t serif">{{profile.contactWxT || '微信添加'}}</view>
       <view class="c-s">点击复制：{{profile.wechat || 'AlangWenzi'}}</view>
     </view>
   </view>
