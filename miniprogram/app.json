@@ -8,10 +8,14 @@
     "pages/about/about",
     "pages/select/select",
     "pages/viewer/viewer",
-    "pages/admin/admin"
+    "pages/admin/admin",
+    "pages/dash/dash",
+    "pages/leads/leads",
+    "pages/work-edit/work-edit",
+    "pages/mine/mine"
   ],
   "window": {
-    "navigationBarTitleText": "蚊子 · 婚礼跟拍",
+    "navigationBarTitleText": "WZ摄影",
     "navigationBarBackgroundColor": "#f7f2ea",
     "navigationBarTextStyle": "black",
     "backgroundColor": "#f7f2ea",
@@ -25,23 +29,38 @@
     "list": [
       {
         "pagePath": "pages/index/index",
-        "text": "首页"
+        "text": "首页",
+        "iconPath": "images/tab-home.png",
+        "selectedIconPath": "images/tab-home-on.png"
       },
       {
         "pagePath": "pages/gallery/gallery",
-        "text": "作品"
+        "text": "作品",
+        "iconPath": "images/tab-works.png",
+        "selectedIconPath": "images/tab-works-on.png"
       },
       {
         "pagePath": "pages/pricing/pricing",
-        "text": "套餐"
+        "text": "套餐",
+        "iconPath": "images/tab-price.png",
+        "selectedIconPath": "images/tab-price-on.png"
       },
       {
         "pagePath": "pages/contact/contact",
-        "text": "预约"
+        "text": "预约",
+        "iconPath": "images/tab-booking.png",
+        "selectedIconPath": "images/tab-booking-on.png"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的",
+        "iconPath": "images/tab-mine.png",
+        "selectedIconPath": "images/tab-mine-on.png"
       }
     ]
   },
   "style": "v2",
+  "navigateToMiniProgramAppIdList": ["wxc146ea0b70c7793d"],
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"
 }

@@ -2,6 +2,11 @@
 const data = require('../../libs/data');
 const app = getApp();
 
+// 作品牛小程序：AppID、分享页路径，以及兜底 H5 链接
+const ZPN_APPID = 'wxc146ea0b70c7793d';
+const ZPN_PATH = 'pages/share/index/index?share_id=57473cf0cfa34fef7386dec97990ab5f';
+const ZPN_URL = 'https://m.zuopinniu.com/s/57473cf0cfa34fef7386dec97990ab5f';
+
 Page({
   data: {
     loading: true,
@@ -87,9 +92,34 @@ Page({
     wx.switchTab({ url: '/pages/contact/contact' });
   },
 
+  goPricing() {
+    wx.switchTab({ url: '/pages/pricing/pricing' });
+  },
+
+  openExternal() {
+    wx.navigateToMiniProgram({
+      appId: ZPN_APPID,
+      path: ZPN_PATH,
+      fail: () => {
+        // 直跳失败（未发布/路径失效/被拦截）时，降级为复制链接引导打开
+        wx.setClipboardData({
+          data: ZPN_URL,
+          success: () => {
+            wx.showModal({
+              title: '链接已复制',
+              content: '回到微信聊天框，把链接粘贴发给任意对话，点开就能查看完整作品集。',
+              showCancel: false,
+              confirmText: '知道了'
+            });
+          }
+        });
+      }
+    });
+  },
+
   onShareAppMessage() {
     return {
-      title: '婚礼客片 · 蚊子婚礼跟拍',
+      title: '婚礼客片 · WZ摄影',
       path: '/pages/gallery/gallery',
       imageUrl: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg'
     };

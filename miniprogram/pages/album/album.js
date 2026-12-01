@@ -58,6 +58,6 @@ Page({
 
   onShareAppMessage() {
     const w = this.data.work || {};
-    return { title: w.title || '作品 · 蚊子婚礼跟拍', path: '/pages/gallery/gallery' };
+    return { title: w.title || '作品 · WZ摄影', path: '/pages/gallery/gallery' };
   }
 });

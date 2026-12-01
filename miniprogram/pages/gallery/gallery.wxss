@@ -19,6 +19,10 @@
 }
 .cat.on { background: #7a5a3f; border-color: #7a5a3f; color: #f7f2ea; }
 
+.preview-tip {
+  padding: 6rpx 40rpx 20rpx;
+  font-size: 21rpx; color: #b3a493; letter-spacing: 1rpx; line-height: 1.7;
+}
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -27,7 +31,7 @@
 }
 .item { }
 .box { position: relative; overflow: hidden; border-radius: 4rpx; background: #ece1d2; }
-.cover { width: 100%; height: 452rpx; display: block; }
+.cover { width: 100%; height: 360rpx; display: block; }
 .cap {
   position: absolute; left: 0; right: 0; bottom: 0;
   padding: 70rpx 18rpx 18rpx;
@@ -40,4 +44,18 @@
 }
 
 .empty-btn { display: inline-flex; margin-top: 34rpx; }
+
+/* 外部作品集引导入口 */
+.ext {
+  display: flex; align-items: center; gap: 24rpx;
+  margin: 36rpx 40rpx 0; padding: 22rpx;
+  background: #fffaf3; border: 1rpx solid #e4d9ca; border-radius: 10rpx;
+}
+.ext-img { width: 188rpx; height: 150rpx; border-radius: 6rpx; flex-shrink: 0; }
+.ext-body { flex: 1; min-width: 0; }
+.ext-kicker { font-size: 18rpx; color: #a8967f; margin-bottom: 8rpx; }
+.ext-title { font-size: 30rpx; color: #2c2622; letter-spacing: 2rpx; }
+.ext-sub { font-size: 23rpx; color: #7d6a58; line-height: 1.6; margin-top: 8rpx; }
+.ext-arrow { flex-shrink: 0; color: #a8967f; font-size: 30rpx; padding: 0 10rpx; }
+
 .tail { height: 40rpx; }

@@ -50,7 +50,8 @@ const TERMS = [
 Page({
   data: {
     loading: true,
-    main: { price: 2180 },
+    packages: [],
+    main: null,
     terms: TERMS
   },
 
@@ -71,9 +72,18 @@ Page({
     this.setData({ loading: !force });
     try {
       const [list, site] = await Promise.all([data.getPackages(force), data.getSite(force)]);
-      const main = (list && list[0]) || data.DEFAULT_PACKAGES[0];
       const terms = (site && site.terms && site.terms.length) ? site.terms : TERMS;
-      this.setData({ main: { price: main.price || 2180 }, terms, loading: false });
+      const main = (list && list[0]) || null;
+      if (main) {
+        main.incLine = (main.includes || []).join(' | ');
+        if (main.poster) {
+          const signed = await data.signPhotos([main.poster], 3600 * 24 * 365);
+          main.posterUrl = signed[0] || '';
+        } else {
+          main.posterUrl = '';
+        }
+      }
+      this.setData({ packages: list || [], main, terms, loading: false });
     } catch (e) {
       console.error('[pricing] 加载失败', e);
       this.setData({ loading: false });

@@ -1,88 +1,159 @@
 /* pages/index/index.wxss */
-.home { min-height: 100vh; background: #f7f2ea; }
+page { background: #f7f2ea; }
+.home { min-height: 100vh; }
 
-/* ---------- 品牌头 ---------- */
-.hero { padding: 120rpx 40rpx 40rpx; }
-.brand-en { font-size: 20rpx; color: #a8967f; letter-spacing: 8rpx; margin-bottom: 26rpx; }
-.brand { font-size: 58rpx; line-height: 1.3; letter-spacing: 3rpx; color: #2c2622; }
-.rule { width: 56rpx; height: 2rpx; background: #7a5a3f; margin: 34rpx 0; }
-.slogan { font-size: 30rpx; line-height: 1.95; color: #4a4038; letter-spacing: 1rpx; }
-.meta { margin-top: 32rpx; font-size: 23rpx; color: #a8967f; letter-spacing: 2rpx; }
-.meta .dot { margin: 0 12rpx; }
+/* ============ 首屏 ============ */
+.hero {
+  position: relative; height: 100vh; overflow: hidden;
+  background: #2c2622;
+}
+.hero-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.hero-shade {
+  position: absolute; left: 0; right: 0; bottom: 0; top: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(28,22,18,.55) 0%,
+    rgba(28,22,18,.12) 32%,
+    rgba(28,22,18,.30) 62%,
+    rgba(28,22,18,.86) 100%
+  );
+}
+.hero-top {
+  position: absolute; left: 0; right: 0; top: 0;
+  padding: 100rpx 48rpx 0; text-align: center;
+}
+.brand-en {
+  font-size: 19rpx; letter-spacing: 10rpx; color: rgba(255,250,243,.82);
+}
+.hero-inner {
+  position: absolute; left: 0; right: 0; bottom: 150rpx;
+  padding: 0 52rpx;
+}
+.brand {
+  font-size: 62rpx; color: #fffaf3; letter-spacing: 4rpx; line-height: 1.3;
+  text-shadow: 0 2rpx 24rpx rgba(0,0,0,.35);
+}
+.slogan {
+  font-size: 27rpx; color: rgba(255,250,243,.92); line-height: 2;
+  margin-top: 22rpx; letter-spacing: 3rpx;
+}
+.meta {
+  margin-top: 34rpx; font-size: 20rpx; color: rgba(255,250,243,.72);
+  letter-spacing: 3rpx;
+}
+.meta .dot { margin: 0 14rpx; color: rgba(255,250,243,.42); }
+.hero-down {
+  position: absolute; left: 0; right: 0; bottom: 62rpx;
+  text-align: center; font-size: 26rpx; color: rgba(255,250,243,.65);
+}
 
-/* ---------- 服务 ---------- */
-.svc-list { border-top: 1rpx solid #e4d9ca; }
+/* ============ 通用区块 ============ */
+.sec { padding: 76rpx 48rpx 0; }
+.sec-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 40rpx;
+}
+.kicker {
+  font-size: 18rpx; letter-spacing: 7rpx; color: #b09a80;
+  text-transform: uppercase;
+}
+.h2 {
+  font-size: 40rpx; color: #3d3229; letter-spacing: 3rpx; margin-top: 16rpx;
+}
+.more { font-size: 21rpx; color: #a08e79; letter-spacing: 2rpx; }
+
+/* ============ 服务 ============ */
+.svc-list {
+  border-top: 1rpx solid #e8ddcf;
+}
 .svc {
-  position: relative;
-  padding: 34rpx 60rpx 34rpx 0;
-  border-bottom: 1rpx solid #e4d9ca;
+  display: flex; align-items: center;
+  padding: 36rpx 0; border-bottom: 1rpx solid #e8ddcf;
 }
-.svc-t { font-size: 34rpx; color: #2c2622; letter-spacing: 1rpx; }
-.svc-d { font-size: 24rpx; color: #8b7c6c; margin-top: 8rpx; }
-.svc-arrow {
-  position: absolute; right: 6rpx; top: 50%; transform: translateY(-50%);
-  font-size: 28rpx; color: #b3a390;
+.svc-idx {
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 24rpx; color: #d2c1a9; letter-spacing: 2rpx;
+  width: 74rpx; flex: none;
 }
+.svc-body { flex: 1; min-width: 0; }
+.svc-t { font-size: 32rpx; color: #3d3229; letter-spacing: 3rpx; }
+.svc-d { font-size: 21rpx; color: #a8967f; margin-top: 10rpx; letter-spacing: 1rpx; }
+.svc-arrow { font-size: 26rpx; color: #ccbba3; flex: none; padding-left: 16rpx; }
 
-/* ---------- 作品横滑 ---------- */
+/* ============ 精选作品 ============ */
 .work-scroll { width: 100%; }
-.work-row { display: flex; padding-right: 40rpx; }
-.work-card { width: 320rpx; margin-right: 24rpx; flex-shrink: 0; }
-.work-cover { width: 320rpx; height: 426rpx; border-radius: 6rpx; background: #ece1d2; display: block; }
-.work-t { font-size: 28rpx; margin-top: 18rpx; color: #2c2622; }
-.work-m { font-size: 17rpx; color: #b3a291; margin-top: 8rpx; letter-spacing: 4rpx; font-family: Georgia, serif; }
+.work-row { display: flex; padding: 0 48rpx; }
+.work-card {
+  flex: none; width: 300rpx; margin-right: 22rpx;
+}
+.work-cover {
+  width: 300rpx; height: 390rpx; border-radius: 8rpx;
+  background: #ece1d2; display: block;
+}
+.work-cover.ph {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18rpx; color: #b8a48e;
+}
+.work-t { font-size: 25rpx; color: #3d3229; margin-top: 16rpx; letter-spacing: 2rpx; }
+.work-m {
+  font-size: 16rpx; color: #b09a80; margin-top: 8rpx; letter-spacing: 4rpx;
+  text-transform: uppercase;
+}
 
 .work-empty {
-  border: 1rpx solid #e4d9ca; background: #fffaf3; border-radius: 8rpx;
-  padding: 90rpx 40rpx; text-align: center;
+  border: 1rpx dashed #d6c6b0; border-radius: 8rpx; padding: 90rpx 0;
+  text-align: center;
 }
-.ph-empty { font-size: 34rpx; color: #b3a390; letter-spacing: 6rpx; margin-bottom: 14rpx; }
+.ph-empty { font-size: 30rpx; color: #c0ad96; letter-spacing: 4rpx; }
+.muted { font-size: 21rpx; color: #b3a493; margin-top: 14rpx; letter-spacing: 1rpx; }
 
-/* ---------- 套餐卡 ---------- */
+/* ============ 套餐卡 ============ */
 .pkg-card {
-  background: #fffaf3; border: 1rpx solid #e4d9ca; border-radius: 8rpx;
-  padding: 40rpx 36rpx;
+  background: #fffdfa; border: 1rpx solid #e8ddcf; border-radius: 10rpx;
+  padding: 44rpx 40rpx;
 }
-.pkg-top { display: flex; align-items: baseline; justify-content: space-between; }
-.pkg-name { font-size: 36rpx; color: #2c2622; letter-spacing: 2rpx; }
-.pkg-price { color: #7a5a3f; }
-.pkg-price .cur { font-size: 24rpx; margin-right: 4rpx; }
-.pkg-price .num { font-size: 46rpx; }
-.pkg-price .unit { font-size: 22rpx; color: #a8967f; margin-left: 6rpx; }
-.pkg-desc { font-size: 25rpx; color: #7d6a58; margin-top: 14rpx; }
-.pkg-line { height: 1rpx; background: #ece1d2; margin: 28rpx 0 24rpx; }
-.pkg-inc { font-size: 25rpx; color: #4a4038; line-height: 2.1; display: flex; }
-.pkg-inc .tick { color: #b3a390; margin-right: 14rpx; }
-
-/* ---------- 选片入口 ---------- */
-.pick { margin-top: 4rpx; }
-.pick-input {
-  margin: 24rpx 0;
-  height: 92rpx;
-  padding: 0 26rpx;
-  background: #f7f2ea;
-  border: 1rpx solid #e4d9ca;
-  border-radius: 6rpx;
-  font-size: 27rpx;
-  color: #2c2622;
+.pkg-top { display: flex; align-items: flex-end; justify-content: space-between; }
+.pkg-name { font-size: 34rpx; color: #3d3229; letter-spacing: 3rpx; }
+.pkg-price { display: flex; align-items: baseline; }
+.cur { font-size: 24rpx; color: #7a5a3f; margin-right: 4rpx; }
+.num {
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 56rpx; color: #7a5a3f; line-height: 1;
 }
-.pick-note { margin-top: 22rpx; text-align: center; }
+.unit { font-size: 19rpx; color: #a8967f; margin-left: 8rpx; }
+.pkg-desc { font-size: 22rpx; color: #a8967f; margin-top: 20rpx; letter-spacing: 1rpx; }
+.pkg-line { height: 1rpx; background: #f0e7da; margin: 32rpx 0 28rpx; }
+.pkg-inc {
+  font-size: 23rpx; color: #4a4038; line-height: 2.1;
+  display: flex; align-items: baseline;
+}
+.pkg-inc .tick { color: #c2ac8e; margin-right: 14rpx; }
 
-/* ---------- 关于 ---------- */
+/* ============ 关于入口 ============ */
 .about-row {
-  margin-top: 40rpx;
-  padding-top: 40rpx; padding-bottom: 40rpx;
-  border-top: 1rpx solid #e4d9ca;
   display: flex; align-items: center; justify-content: space-between;
+  padding: 76rpx 48rpx 0;
 }
-.about-r { color: #b3a390; font-size: 28rpx; }
+.about-l { flex: 1; }
+.h3 { font-size: 40rpx; color: #3d3229; letter-spacing: 3rpx; margin-top: 16rpx; }
+.about-r { font-size: 30rpx; color: #ccbba3; }
 
-/* ---------- 底部 ---------- */
-.foot { padding: 70rpx 40rpx 60rpx; text-align: center; }
-.foot-btn {
-  display: inline-flex; padding: 24rpx 76rpx;
-  border: 1rpx solid #7a5a3f; color: #7a5a3f;
-  font-size: 27rpx; letter-spacing: 4rpx; border-radius: 6rpx;
+/* ============ 底部 ============ */
+.foot {
+  padding: 80rpx 48rpx 0; text-align: center;
 }
-.foot-meta { margin-top: 44rpx; font-size: 21rpx; color: #b3a390; letter-spacing: 3rpx; }
-.foot-note { margin-top: 12rpx; font-size: 21rpx; color: #b3a390; }
+.foot-btn {
+  background: #3d3229; color: #f7f2ea;
+  font-size: 27rpx; letter-spacing: 6rpx;
+  padding: 32rpx 0; border-radius: 6rpx;
+}
+.foot-meta {
+  font-size: 19rpx; color: #a8967f; letter-spacing: 3rpx; margin-top: 36rpx;
+}
+.foot-note {
+  font-size: 18rpx; color: #c0ad96; line-height: 1.9;
+  margin-top: 16rpx; letter-spacing: 1rpx;
+}
+.safe-b { height: calc(60rpx + env(safe-area-inset-bottom)); }
+
+.pkg-cover { width: 100%; height: 300rpx; display: block; border-radius: 14rpx 14rpx 0 0; margin-bottom: 22rpx; }

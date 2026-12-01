@@ -12,6 +12,7 @@
   border-radius: 8rpx;
   display: flex; align-items: center; justify-content: space-between;
 }
+.wx-l { flex: 1; min-width: 0; }
 .wx-k { font-size: 21rpx; color: #a8967f; letter-spacing: 2rpx; }
 .wx-v { font-size: 30rpx; color: #2c2622; letter-spacing: 1rpx; margin-top: 6rpx; }
 .wx-copy {
@@ -54,3 +55,22 @@
 .done { margin: 40rpx 40rpx 0; text-align: center; }
 .done-t { font-size: 40rpx; color: #7a5a3f; margin-bottom: 18rpx; }
 .done .btn { margin-top: 36rpx; }
+
+/* 客服入口 */
+.talk {
+  display: block; width: auto; margin: 22rpx 40rpx 0;
+  background: #fffdfa; border: 1rpx solid #d9c9b3; border-radius: 8rpx;
+  padding: 26rpx 0; line-height: 1.4; text-align: center;
+}
+.talk::after { border: none; }
+.talk-t { display: block; font-size: 28rpx; color: #5c4630; letter-spacing: 3rpx; }
+.talk-s { display: block; font-size: 20rpx; color: #a8967f; letter-spacing: 2rpx; margin-top: 6rpx; }
+.talk.small { margin: 20rpx 0 0; padding: 20rpx 0; background: #f7f2ea; }
+.talk.small .talk-t,
+.talk.small text:first-child { font-size: 25rpx; }
+
+.summary {
+  margin: 24rpx 0 26rpx; padding: 22rpx 22rpx;
+  background: #f7f2ea; border-left: 3rpx solid #c9a97a;
+  font-size: 24rpx; line-height: 1.9; color: #4a4038; border-radius: 2rpx;
+}

@@ -1,0 +1,69 @@
+<view class="page">
+
+  <view class="cw" bindtap="onCoverTap">
+    <image wx:if="{{work.cover}}" class="cw-img" src="{{work.cover}}" mode="aspectFill" />
+    <view wx:else class="cw-ph">点这里放封面</view>
+    <view class="cw-mask"></view>
+    <view class="cw-tip">点封面换图</view>
+  </view>
+
+  <view class="group">
+    <view class="field">
+      <view class="lb">作品名</view>
+      <input class="in" value="{{work.title}}" data-k="title" bindinput="onField" placeholder="例如 出阁 · 杨家" />
+    </view>
+
+    <view class="field">
+      <view class="lb">分类</view>
+      <picker mode="selector" range="{{cats}}" bindchange="onCat">
+        <view class="in pick">{{work.cat || '选一个'}}<text class="pick-arrow">›</text></view>
+      </picker>
+      <view class="hint">作品页会按分类分组显示</view>
+    </view>
+
+    <view class="field">
+      <view class="lb">日期</view>
+      <input class="in" value="{{work.date}}" data-k="date" bindinput="onField" placeholder="例如 2026.11.16" />
+    </view>
+
+    <view class="field last">
+      <view class="lb">地点 / 新人</view>
+      <input class="in" value="{{work.place}}" data-k="place" bindinput="onField" placeholder="例如 高州 · 杨府" />
+    </view>
+  </view>
+
+  <view class="group">
+    <view class="group-hd">
+      <view class="gh-t serif">照片</view>
+      <view class="gh-n">{{work.photos.length || 0}} 张</view>
+    </view>
+    <view class="hint top">点一张设为封面，长按删掉</view>
+
+    <view class="grid">
+      <view
+        class="gcell"
+        wx:for="{{work.photos}}"
+        wx:key="*this"
+        data-url="{{item}}"
+        data-p="{{index}}"
+        bindtap="onPickPhoto"
+        bindlongpress="onDelPhoto"
+      >
+        <image class="gimg {{work.cover === item ? 'cov' : ''}}" src="{{item}}" mode="aspectFill" lazy-load />
+        <view wx:if="{{work.cover === item}}" class="gflag">封面</view>
+      </view>
+
+      <view class="gadd" bindtap="onAdd">
+        <text class="gplus">+</text>
+        <text class="gadd-t">加照片</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="delbar" bindtap="onDelete">删除这一场作品</view>
+  <view class="gap"></view>
+
+  <view class="bar">
+    <view class="btn solid block" bindtap="onSave">{{saving ? '保存中…' : '保存'}}</view>
+  </view>
+</view>

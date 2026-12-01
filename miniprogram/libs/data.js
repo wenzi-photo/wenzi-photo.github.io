@@ -1,18 +1,20 @@
 // libs/data.js —— 内容数据层（作品 / 套餐 / 简介 / 留言）
 // 优先读云端集合；读不到时用内置默认内容兜底，保证页面不空白。
 const cloud = require('./cloud');
+const codec = require('./codec');
 
 const DEFAULT_PROFILE = {
-  name: '蚊子',
-  brand: '蚊子 · 婚礼跟拍',
-  brand_en: 'WENZI WEDDING',
+  name: 'WZ',
+  brand: 'WZ摄影',
+  brand_en: 'WZ WEDDING',
+  avatar: '',
   slogan: '一个人，一台相机，记录一场婚礼真正发生的样子。',
   city: '广东 · 茂名',
   years: '8',
   intro:
-    '我是蚊子，广东茂名人，做婚礼跟拍第 8 年。\n\n不摆拍、不喊口令，尽量让婚礼按它本来的节奏走。我习惯站在稍远一点的地方，等那些没被安排的瞬间自己出现——父亲替女儿别上胸花的手，散场时母亲一个人坐在角落，朋友笑到眼睛都没了。\n\n单人跟拍，从早妆到散场全程在场，当天所有照片都由我自己拍、自己修。',
+    '我是一名婚礼跟拍摄影师，广东茂名人，做婚礼跟拍第 8 年。\n\n不摆拍、不喊口令，尽量让婚礼按它本来的节奏走。我习惯站在稍远一点的地方，等那些没被安排的瞬间自己出现——父亲替女儿别上胸花的手，散场时母亲一个人坐在角落，朋友笑到眼睛都没了。\n\n单人跟拍，从早妆到散场全程在场，当天所有照片都由我自己拍、自己修。',
   equipment: ['Canon EOS R6', 'Canon EOS RP', 'RF 35mm F1.8', 'RF 85mm F2', 'EF 24-70mm F2.8'],
-  services: ['婚礼全天跟拍', '订婚 / 领证跟拍', '婚纱写真', '商业活动记录'],
+  services: ['婚礼跟拍', '领证跟拍', '出阁 · 回门宴', '约拍'],
   process: [
     { t: '沟通', d: '提前聊一次，确认流程、场地、在意的人和必须拍到的画面。' },
     { t: '拍摄', d: '当天从早妆跟到散场，不干预流程，只在对的位置等。' },
@@ -26,12 +28,13 @@ const DEFAULT_PROFILE = {
 const DEFAULT_PACKAGES = [
   {
     pkg_id: 'standard',
-    name: '婚礼跟拍',
+    name: '摄影单机跟拍',
     price: 2180,
     unit: '场',
-    desc: '全天跟拍，从早妆到散场',
-    includes: ['全天跟拍（8 小时）', '精修 150 张', '全部原片（调色）', '线上选片', '7 个工作日出预览'],
-    gifts: ['赠 10 寸摆台一个'],
+    desc: '加精修：25 元/张',
+    includes: ['精修 50 张', '保底原片 300（调色）', '多拍多送'],
+    gifts: [],
+    poster: '',
     popular: true,
     order: 1
   }
@@ -66,7 +69,7 @@ async function getSite(force) {
 function toProfile(site) {
   if (!site) return null;
   return {
-    name: '蚊子',
+    name: site.name || DEFAULT_PROFILE.name,
     brand: site.brand || DEFAULT_PROFILE.brand,
     brand_en: site.brandEn || DEFAULT_PROFILE.brand_en,
     slogan: site.slogan || DEFAULT_PROFILE.slogan,
@@ -78,7 +81,8 @@ function toProfile(site) {
     process: site.process || DEFAULT_PROFILE.process,
     wechat: site.wechat || DEFAULT_PROFILE.wechat,
     phone: site.phone || '',
-    notice: site.notice || DEFAULT_PROFILE.notice
+    notice: site.notice || DEFAULT_PROFILE.notice,
+    avatar: site.avatar || ''
   };
 }
 
@@ -97,11 +101,14 @@ function buildDefaultSite() {
     process: DEFAULT_PROFILE.process.map((p) => ({ t: p.t, d: p.d })),
     wechat: DEFAULT_PROFILE.wechat,
     phone: '',
+    avatar: DEFAULT_PROFILE.avatar || '',
     packages: DEFAULT_PACKAGES.map((p) => ({
       name: p.name,
       price: p.price,
       unit: p.unit,
       desc: p.desc,
+      cover: p.cover || '',
+      poster: p.poster || '',
       includes: (p.includes || []).slice(),
       gifts: (p.gifts || []).slice(),
       hot: !!p.popular
@@ -142,9 +149,10 @@ async function uploadCover(tempPath, name) {
   const st = await cloud.getStorage();
   const path = 'site/covers/' + (name || Date.now()) + '.jpg';
   const up = await st.upload(path, tempPath);
-  const fileID = (up && up.data && (up.data.path || up.data.id)) || path;
+  const fileID =
+    (up && (up.fileID || (up.data && (up.data.fileID || up.data.path || up.data.id)))) || path;
   const map = await cloud.signedUrlMap([fileID], 86400 * 365 * 3);
-  return map[fileID] || fileID;
+  return map[fileID] || Object.values(map)[0] || fileID;
 }
 
 function toPackages(site) {
@@ -157,9 +165,29 @@ function toPackages(site) {
     desc: p.desc || '',
     includes: p.includes || [],
     gifts: p.gifts || [],
+    cover: p.cover || '',
+    poster: p.poster || '',
     popular: !!p.hot,
     order: i + 1
   }));
+}
+
+const CAT_MAP = {
+  '出阁': '出阁 · 回门宴',
+  '回门': '出阁 · 回门宴',
+  '回门宴': '出阁 · 回门宴',
+  '喜宴': '婚礼跟拍',
+  '婚礼': '婚礼跟拍',
+  '跟拍': '婚礼跟拍',
+  '婚纱': '约拍',
+  '写真': '约拍',
+  '领证': '领证跟拍',
+  '约拍': '约拍'
+};
+
+function normCat(c) {
+  const k = String(c || '').trim();
+  return CAT_MAP[k] || k || '婚礼跟拍';
 }
 
 function toWorks(site) {
@@ -168,7 +196,7 @@ function toWorks(site) {
     work_id: w.id || 'w' + (i + 1),
     title: w.title,
     en: w.en || '',
-    category: w.cat || '婚礼',
+    category: normCat(w.cat),
     location: w.place || '',
     shoot_date: w.date || '',
     desc: w.desc || '',
@@ -313,10 +341,44 @@ async function signPhotos(paths, expires) {
 async function addLead(payload) {
   const db = await cloud.getDB();
   const doc = Object.assign(
-    { created_at: Date.now(), status: 'new' },
+    { created_at: Date.now(), status: 'new', source: 'miniprogram' },
     payload || {}
   );
-  return db.collection('leads').add(doc);
+  const rec = {
+    event_id: 'site-leads',
+    code: 'L' + Date.now() + Math.random().toString(36).slice(2, 5),
+    payload: codec.encode(JSON.stringify(doc)),
+    saved_at: Date.now()
+  };
+  let saved = false;
+  try {
+    await db.collection('photos').add(rec);
+    saved = true;
+  } catch (e) {}
+  try {
+    await db.collection('leads').add(doc);
+    saved = true;
+  } catch (e) {}
+  if (!saved) throw new Error('save failed');
+  return rec;
+}
+
+async function listLeads() {
+  const db = await cloud.getDB();
+  const r = await db.collection('photos')
+    .where({ event_id: 'site-leads' })
+    .limit(20)
+    .get();
+  const rows = (r.data || []).map(d => {
+    let o = {};
+    try {
+      o = JSON.parse(codec.decode(d.payload)) || {};
+    } catch (e) {}
+    o._code = d.code || '';
+    o._at = d.saved_at || 0;
+    return o;
+  });
+  return rows.sort((a, b) => (b._at || 0) - (a._at || 0));
 }
 
 module.exports = {
@@ -332,5 +394,6 @@ module.exports = {
   getWorks,
   getWork,
   signPhotos,
-  addLead
+  addLead,
+  listLeads
 };

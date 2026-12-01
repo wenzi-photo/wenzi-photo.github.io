@@ -8,6 +8,8 @@ Page({
     featured: null,
     loading: true,
     eventId: '',
+    isAdmin: false,
+    heroImg: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg',
     year: new Date().getFullYear()
   },
 
@@ -16,8 +18,13 @@ Page({
   },
 
   onShow() {
+    this.setData({ isAdmin: wx.getStorageSync('admin_ok') === '8888' });
     // 从别处返回时，若套餐被改过，轻量刷新
     if (this._loadedOnce) this.loadFeatured();
+  },
+
+  goDash() {
+    wx.navigateTo({ url: '/pages/dash/dash' });
   },
 
   async loadAll() {
@@ -49,7 +56,7 @@ Page({
 
       this.setData({ profile, works: list, featured, loading: false });
       this._loadedOnce = true;
-      wx.setNavigationBarTitle({ title: profile.brand || '蚊子 · 婚礼跟拍' });
+      wx.setNavigationBarTitle({ title: profile.brand || 'WZ摄影' });
     } catch (e) {
       console.error('[index] 加载失败', e);
       this.setData({ loading: false });
@@ -58,9 +65,10 @@ Page({
 
   async loadFeatured() {
     try {
-      const packages = await data.getPackages(true);
+      const [packages, profile] = await Promise.all([data.getPackages(true), data.getProfile(true)]);
       const featured = packages.filter((p) => p.popular)[0] || packages[0] || null;
-      this.setData({ featured });
+      this.setData({ featured, profile });
+      if (profile) wx.setNavigationBarTitle({ title: profile.brand || 'WZ摄影' });
     } catch (e) { /* ignore */ }
   },
 
@@ -103,7 +111,7 @@ Page({
 
   onShareAppMessage() {
     return {
-      title: '蚊子 · 婚礼跟拍｜¥2180 单机全程',
+      title: 'WZ摄影｜婚礼跟拍',
       path: '/pages/index/index',
       imageUrl: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg'
     };

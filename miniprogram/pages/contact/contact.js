@@ -84,14 +84,25 @@ Page({
         message: (f.message || '').trim(),
         source: 'miniprogram'
       });
+      const pkg = this.data.pkgNames[f.pkgIndex] || '待定';
+      const summary = '你好，我是' + name + '。婚期 ' + (f.date || '待定') +
+        '，想了解' + pkg + '。我的联系方式：' + contact +
+        ((f.message || '').trim() ? '。想说的：' + f.message.trim() : '。');
       wx.hideLoading();
-      this.setData({ submitting: false, done: true });
+      this.setData({ submitting: false, done: true, summary });
     } catch (e) {
       console.error('[contact] 提交失败', e);
       wx.hideLoading();
       this.setData({ submitting: false });
       wx.showToast({ title: '提交失败，可直接加微信', icon: 'none' });
     }
+  },
+
+  copySummary() {
+    wx.setClipboardData({
+      data: this.data.summary || '',
+      success: () => wx.showToast({ title: '已复制，去对话里粘贴', icon: 'none' })
+    });
   },
 
   resetForm() {
@@ -102,6 +113,6 @@ Page({
   },
 
   onShareAppMessage() {
-    return { title: '约拍 · 蚊子婚礼跟拍', path: '/pages/index/index' };
+    return { title: '约拍 · WZ摄影', path: '/pages/index/index' };
   }
 });

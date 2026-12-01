@@ -27,12 +27,12 @@ Page({
 
   // 进管理页（页内会校验口令）
   onTapVer() {
-    wx.navigateTo({ url: '/pages/admin/admin' });
+    wx.navigateTo({ url: '/pages/dash/dash' });
   },
 
   onShareAppMessage() {
     return {
-      title: '关于我 · 蚊子婚礼跟拍',
+      title: '关于我 · WZ摄影',
       path: '/pages/about/about',
       imageUrl: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg'
     };

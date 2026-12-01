@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>套餐口径迁移 · WZ摄影</title>
+<script src="./cloudbase.full.js"></script>
+<style>
+  :root{--cream:#f7f2ea;--ink:#2c2622;--brown:#7a5a3f;--line:#ded3c4;--card:#fffaf3;--gold:#c9a97a;--red:#a8664a;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;line-height:1.7;padding:24px 18px 120px;}
+  .wrap{max-width:760px;margin:0 auto;}
+  h1{font-size:22px;letter-spacing:.08em;}
+  .sub{font-size:13px;color:var(--brown);margin:6px 0 22px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px;}
+  .card h2{font-size:15px;letter-spacing:.1em;margin-bottom:10px;}
+  pre{white-space:pre-wrap;font-size:12.5px;line-height:1.7;color:#4a4038;background:#f3ece1;border-radius:8px;padding:12px;}
+  .row{display:flex;gap:16px;flex-wrap:wrap;}
+  .row .card{flex:1;min-width:260px;}
+  .btn{border:1px solid var(--brown);background:var(--brown);color:var(--cream);padding:12px 22px;font-size:14px;letter-spacing:.08em;border-radius:8px;cursor:pointer;font-family:inherit;}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .muted{font-size:12px;color:#a8967f;}
+  .ok{color:var(--gold);} .warn{color:var(--red);}
+  .lock{min-height:70vh;display:flex;align-items:center;justify-content:center;}
+  .lock-card{width:100%;max-width:320px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:32px 26px;text-align:center;}
+  .lock-card input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit;background:#fff;margin:14px 0 10px;}
+  .lock-err{color:var(--red);font-size:12px;min-height:16px;}
+</style>
+</head>
+<body>
+<div class="lock" id="lock">
+  <div class="lock-card">
+    <div class="brand serif" style="font-size:20px;letter-spacing:.12em;">WZ摄影</div>
+    <div class="sub">内容管理 · 口令</div>
+    <input id="pwd" type="password" placeholder="输入口令" />
+    <div class="lock-err" id="lockErr"></div>
+    <button class="btn" id="unlock">进入</button>
+  </div>
+</div>
+
+<div class="wrap" id="app" style="display:none">
+  <h1>套餐口径迁移</h1>
+  <div class="sub">只读核对旧套餐 → 确认后写回新版本。作品、简介、条款等其余内容原样保留。</div>
+
+  <div class="card">
+    <h2>当前云端（最新版本）</h2>
+    <pre id="old">读取中…</pre>
+  </div>
+
+  <div class="row">
+    <div class="card">
+      <h2>将写入的套餐口径</h2>
+      <pre id="next"></pre>
+    </div>
+    <div class="card">
+      <h2>结果</h2>
+      <pre id="result">尚未写回</pre>
+    </div>
+  </div>
+
+  <button class="btn" id="saveBtn" disabled>核对无误后，写回新版本</button>
+  <div class="muted" style="margin-top:10px;">写回是新增一个 site-content 版本，不删除旧版本。</div>
+</div>
+
+<script>
+var CONFIG = {
+  env: "wenzi-photo-d5g7d8v4ld307c0af",
+  accessKey: "eyJhbGciOiJSUzI1NiIsImtpZCI6IjYzNTFhOGEwLTdkNzgtNDhkYy1hYTNkLWQ4NDE2MDVmMWM4ZCJ9.eyJpc3MiOiJodHRwczovL3dlbnppLXBob3RvLWQ1ZzdkOHY0bGQzMDdjMGFmLmFwLXNoYW5naGFpLnRjYi1hcGkudGVuY2VudGNsb3VkYXBpLmNvbSIsInN1YiI6ImFub24iLCJhdWQiOiJ3ZW56aS1waG90by1kNWc3ZDh2NGxkMzA3YzBhZiIsImV4cCI6NDA5OTczNTg2MSwiaWF0IjoxNzk2MDUyNjYxLCJub25jZSI6IkUtc2JpczNkUWMta0tOUnJ2Tl8yd2ciLCJhdF9oYXNoIjoiRS1zYmlzM2RRYy1rS05ScnZOXzJ3ZyIsIm5hbWUiOiJBbm9ueW1vdXMiLCJzY29wZSI6ImFub255bW91cyIsInByb2plY3RfaWQiOiJ3ZW56aS1waG90by1kNWc3ZDh2NGxkMzA3YzBhZiIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJyb2xlIjoiYW5vbiIsImlzX2Fub255bW91cyI6dHJ1ZSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiYW5vbnltb3VzIiwicHJvdmlkZXJzIjpbImFub255bW91cyJdfSwidXNlcl9tZXRhZGF0YSI6eyJuYW1lIjoiQW5vbnltb3VzIn0sInVzZXJfdHlwZSI6IiIsImNsaWVudF90eXBlIjoiY2xpZW50X3VzZXIiLCJpc19zeXN0ZW1fYWRtaW4iOmZhbHNlfQ.m52T92uY1jmHGFkJTWbDX2LZbxb7SgS-gXV-HYhWB0HDdqwb5ciq77D8tm8LN3094q9c6W_WmRW5MpSzFttIwtwTNaawTYQRxZunpYOqatQJYfH6Mc0I_VSAijdy8R0uzqq2RV1c9p2N3B8-umoSyns_dqosb26ihZJiH4t0K_HWwmLlOlNHIOoPeKmn3iAVTC9_ihl_SbseYqhhh1MotRLCx_f09WUNuKG3ll_Omc4x9BBY1sW788-_D9I65YRykuHQZNmjit4yTpQV6TT1SDvN6jRRVU--7Bx36xf6DtMFGQ9tz_sVpNz1lx7JIR1ZTer2hCAvBRDhpFIbGFnvcA",
+  bucket: "photos",
+  pwd: "8888"
+};
+
+var NEW_PKG = {
+  name: "摄影单机跟拍",
+  price: 2180,
+  unit: "场",
+  desc: "加精修：25 元/张",
+  includes: ["精修 50 张", "保底原片 300（调色）", "多拍多送"]
+};
+
+var _app, _db, _latest = null;
+
+async function getDB() {
+  if (_db) return _db;
+  _app = cloudbase.init({ env: CONFIG.env, accessKey: CONFIG.accessKey });
+  var auth = _app.auth();
+  try { await auth.anonymousAuthProvider().signIn(); }
+  catch (e) { try { await auth.signInAnonymously(); } catch (e2) {} }
+  _db = _app.database();
+  return _db;
+}
+
+async function load() {
+  var db = await getDB();
+  var r = await db.collection("photos").where({ event_id: "site-content" }).orderBy("code", "desc").limit(1).get();
+  var doc = (r.data || [])[0];
+  if (!doc) { document.getElementById("old").textContent = "无 site-content 文档"; return; }
+  _latest = doc;
+  var p = doc.payload || {};
+  document.getElementById("old").textContent =
+    "版本 code=" + doc.code + "\n" +
+    "作品场次=" + ((p.works || []).length) + "  条款=" + ((p.terms || []).length) + "\n" +
+    "套餐=" + JSON.stringify(p.packages || [], null, 2);
+  document.getElementById("next").textContent = JSON.stringify(NEW_PKG, null, 2);
+  document.getElementById("saveBtn").disabled = false;
+}
+
+document.getElementById("saveBtn").addEventListener("click", async function () {
+  var btn = this; btn.disabled = true;
+  var out = document.getElementById("result");
+  try {
+    var site = JSON.parse(JSON.stringify(_latest.payload || {}));
+    if (!Array.isArray(site.packages) || !site.packages.length) {
+      site.packages = [{}];
+    }
+    var keep = site.packages[0] || {};
+    site.packages[0] = Object.assign({}, keep, {
+      name: NEW_PKG.name,
+      price: NEW_PKG.price,
+      unit: NEW_PKG.unit,
+      desc: NEW_PKG.desc,
+      includes: NEW_PKG.includes.slice(),
+      poster: keep.poster || "",
+      cover: keep.cover || "",
+      gifts: keep.gifts || [],
+      hot: keep.hot !== false
+    });
+    var db = await getDB();
+    await db.collection("photos").add({
+      event_id: "site-content",
+      code: "v" + Date.now(),
+      payload: site,
+      saved_at: Date.now()
+    });
+    var r2 = await db.collection("photos").where({ event_id: "site-content" }).orderBy("code", "desc").limit(1).get();
+    var back = (r2.data || [])[0];
+    out.textContent = "写回成功 ✓\n新版本 code=" + back.code + "\n套餐=" + JSON.stringify((back.payload.packages || []), null, 2);
+  } catch (e) {
+    out.textContent = "写回失败：" + (e && e.message || e);
+    btn.disabled = false;
+  }
+});
+
+document.getElementById("unlock").addEventListener("click", async function () {
+  var v = document.getElementById("pwd").value.trim();
+  if (v !== CONFIG.pwd) { document.getElementById("lockErr").textContent = "口令不对"; return; }
+  try {
+    await load();
+    document.getElementById("lock").style.display = "none";
+    document.getElementById("app").style.display = "block";
+  } catch (e) {
+    document.getElementById("lockErr").textContent = "连接云端失败，稍后再试";
+  }
+});
+document.getElementById("pwd").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") document.getElementById("unlock").click();
+});
+</script>
+</body>
+</html>

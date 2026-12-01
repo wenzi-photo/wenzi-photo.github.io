@@ -7,6 +7,9 @@
 .head .sub { font-size: 22rpx; color: #a8967f; letter-spacing: 4rpx; margin-top: 14rpx; }
 .head .rule { width: 40rpx; height: 1rpx; background: #c9b7a1; margin: 26rpx auto 0; }
 
+/* 整页套餐图 */
+.poster { width: 100%; display: block; padding: 20rpx 32rpx 0; border-radius: 12rpx; }
+
 /* 价格 */
 .price-box { text-align: center; padding: 30rpx 40rpx 40rpx; }
 .price-box .cur { display: inline-block; font-size: 30rpx; color: #2c2622; vertical-align: 34rpx; margin-right: 6rpx; }
@@ -42,3 +45,5 @@
 .foot .f-sub { font-size: 14rpx; letter-spacing: 5rpx; color: #c0ae98; font-family: Georgia, serif; margin-top: 10rpx; }
 
 .cta { padding: 40rpx 40rpx 20rpx; }
+
+.price-row { display: flex; align-items: baseline; justify-content: center; }

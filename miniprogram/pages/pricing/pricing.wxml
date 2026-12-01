@@ -2,7 +2,7 @@
 <view class="page">
 
   <view class="head">
-    <view class="en">WEDDING PHOTOGRAPHY</view>
+    <view class="en">WEDDING · PHOTOGRAPHY</view>
     <view class="h1 serif">摄影单机跟拍</view>
     <view class="sub">单机 · 全程跟拍</view>
     <view class="rule"></view>
@@ -11,35 +11,42 @@
   <view wx:if="{{loading}}" class="loading"><view class="dot"></view><text>加载中…</text></view>
 
   <block wx:else>
-    <!-- 价格 -->
-    <view class="price-box">
-      <view class="cur">¥</view>
-      <view class="num serif">{{main.price}}</view>
-      <view class="inc-line">保底 &nbsp;|&nbsp; 精修 50 张 &nbsp;|&nbsp; 底片 500 张</view>
-      <view class="extra">加精修：25 元 / 张</view>
-    </view>
+    <!-- 已上传整页套餐图：以图展示 -->
+    <image wx:if="{{main.posterUrl}}" class="poster" src="{{main.posterUrl}}" mode="widthFix" lazy-load />
 
-    <!-- 细则 -->
-    <view class="terms">
-      <view class="term" wx:for="{{terms}}" wx:key="no" wx:for-item="t">
-        <view class="t-head">
-          <view class="t-no">{{t.no}}</view>
-          <view class="t-title serif">{{t.title}}</view>
-          <view class="t-en">{{t.en}}</view>
+    <block wx:else>
+      <!-- 价格 -->
+      <view class="price-box">
+        <view class="price-row">
+          <text class="cur">¥</text>
+          <text class="num serif">{{main.price || 2180}}</text>
         </view>
-        <view class="t-body">
-          <view class="t-item" wx:for="{{t.items}}" wx:key="*this" wx:for-item="it">
-            <view class="t-dot"></view>
-            <view class="t-text">{{it}}</view>
+        <view class="inc-line">{{main.incLine || '精修 50 张 | 保底原片 300（调色） | 多拍多送'}}</view>
+        <view class="extra" wx:if="{{main.desc}}">{{main.desc}}</view>
+      </view>
+
+      <!-- 细则 -->
+      <view class="terms">
+        <view class="term" wx:for="{{terms}}" wx:key="no" wx:for-item="t">
+          <view class="t-head">
+            <view class="t-no">{{t.no}}</view>
+            <view class="t-title serif">{{t.title}}</view>
+            <view class="t-en">{{t.en}}</view>
+          </view>
+          <view class="t-body">
+            <view class="t-item" wx:for="{{t.items}}" wx:key="*this" wx:for-item="it">
+              <view class="t-dot"></view>
+              <view class="t-text">{{it}}</view>
+            </view>
           </view>
         </view>
       </view>
-    </view>
 
-    <view class="foot">
-      <view class="f-en">WENZI</view>
-      <view class="f-sub">MOMENTS · KEPT FOREVER</view>
-    </view>
+      <view class="foot">
+        <view class="f-en">WZ</view>
+        <view class="f-sub">MOMENTS · KEPT FOREVER</view>
+      </view>
+    </block>
 
     <view class="cta">
       <view class="btn solid block" bindtap="goBook">问问档期</view>

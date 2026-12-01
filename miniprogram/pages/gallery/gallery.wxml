@@ -27,17 +27,41 @@
     <view class="btn ghost sm empty-btn" bindtap="goContact">聊聊档期</view>
   </view>
 
-  <view wx:else class="grid">
-    <view class="item" wx:for="{{list}}" wx:key="work_id" data-id="{{item.work_id}}" bindtap="goWork">
-      <view class="box">
-        <image wx:if="{{item.cover_url}}" class="cover" src="{{item.cover_url}}" mode="aspectFill" lazy-load />
-        <view wx:else class="cover ph">作品</view>
-        <view class="cap">
-          <view class="t serif">{{item.title}}</view>
-          <view class="en">{{item.en || item.category}}</view>
+  <view wx:else>
+    <view class="preview-tip">以下为部分作品预览，完整作品集可在下方入口查看。</view>
+    <view class="grid">
+      <view class="item" wx:for="{{list}}" wx:key="work_id" data-id="{{item.work_id}}" bindtap="goWork">
+        <view class="box">
+          <image wx:if="{{item.cover_url}}" class="cover" src="{{item.cover_url}}" mode="aspectFill" lazy-load />
+          <view wx:else class="cover ph">作品</view>
+          <view class="cap">
+            <view class="t serif">{{item.title}}</view>
+            <view class="en">{{item.en || item.category}}</view>
+          </view>
         </view>
       </view>
     </view>
+  </view>
+
+  <!-- 外部作品集引导入口 -->
+  <view class="ext" bindtap="openExternal">
+    <image class="ext-img" src="/images/zpn-entry.jpg" mode="aspectFill" lazy-load />
+    <view class="ext-body">
+      <view class="ext-kicker en">More Works</view>
+      <view class="ext-title serif">完整作品集</view>
+      <view class="ext-sub">更多婚礼客片在作品牛，点按前往查看完整作品集</view>
+    </view>
+    <view class="ext-arrow">→</view>
+  </view>
+
+  <!-- 套餐入口 -->
+  <view class="ext" bindtap="goPricing">
+    <view class="ext-body">
+      <view class="ext-kicker en">Pricing</view>
+      <view class="ext-title serif">套餐与报价</view>
+      <view class="ext-sub">看看当天怎么拍、包含哪些内容，加修多少一张。</view>
+    </view>
+    <view class="ext-arrow">→</view>
   </view>
 
   <view class="tail">

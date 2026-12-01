@@ -9,10 +9,12 @@ Page({
     tab: 'works',
     site: null,
     saving: false,
-    tips: ''
+    tips: '',
+    openPkg: -1
   },
 
-  onLoad() {
+  onLoad(query) {
+    this._tab = (query && query.tab) || 'works';
     if (wx.getStorageSync('admin_ok') === PWD) {
       this.boot();
       return;
@@ -23,7 +25,12 @@ Page({
       placeholderText: '输入口令',
       success: (r) => {
         if (r.confirm && String(r.content || '').trim() === PWD) {
+          const first = !wx.getStorageSync('admin_ok');
           wx.setStorageSync('admin_ok', PWD);
+          if (first) {
+            wx.redirectTo({ url: '/pages/dash/dash' });
+            return;
+          }
           this.boot();
         } else {
           wx.showToast({ title: '口令不对', icon: 'none' });
@@ -44,12 +51,31 @@ Page({
         includesText: (p.includes || []).join(String.fromCharCode(10)),
         giftsText: (p.gifts || []).join(String.fromCharCode(10))
       }));
-      this.setData({ site, ready: true });
+      site.servicesText = (site.services || []).join(String.fromCharCode(10));
+      site.equipmentText = (site.equipment || []).join(String.fromCharCode(10));
+      if (!site.process || !site.process.length) {
+        site.process = [
+          { t: '沟通', d: '提前聊一次，确认流程、场地、在意的人和必须拍到的画面。' },
+          { t: '拍摄', d: '当天从早妆跟到散场，不干预流程，只在对的位置等。' },
+          { t: '交付', d: '7 个工作日内出预览，线上选片，选完 15 天内交付精修原图。' }
+        ];
+      }
+      this.setData({ site, ready: true, tab: this._tab || 'works' });
     } catch (e) {
       console.error('[admin] 读取失败', e);
       this.setData({ site: data.buildDefaultSite(), ready: true });
     }
     wx.hideLoading();
+  },
+
+  onShow() {
+    if (!this.data.ready) return;
+    if (wx.getStorageSync('works_saved')) {
+      wx.removeStorageSync('works_saved');
+      data.getSite(true).then((site) => {
+        if (site && site.works) this.setData({ 'site.works': site.works });
+      }).catch(() => {});
+    }
   },
 
   onTab(e) {
@@ -70,8 +96,7 @@ Page({
     const arr = raw.split('\n').map((x) => x.trim()).filter(Boolean);
     const patch = {};
     patch['site.' + path] = arr;
-    if (path.indexOf('includes') > -1) patch['site.' + path.replace('includes', 'includesText')] = raw;
-    if (path.indexOf('gifts') > -1) patch['site.' + path.replace('gifts', 'giftsText')] = raw;
+    patch['site.' + path + 'Text'] = raw;
     this.setData(patch);
   },
 
@@ -81,37 +106,29 @@ Page({
     this.setData({ 'site.packages': list });
   },
 
-  onPickCover(e) {
-    const wi = e.currentTarget.dataset.w;
-    const url = e.currentTarget.dataset.url;
-    this.setData({ ['site.works[' + wi + '].cover']: url });
-    wx.showToast({ title: '封面已换', icon: 'none' });
+  onTogglePkg(e) {
+    const i = Number(e.currentTarget.dataset.i);
+    this.setData({ openPkg: this.data.openPkg === i ? -1 : i });
   },
 
-  async onAddPhoto(e) {
-    const wi = e.currentTarget.dataset.w;
-    const work = this.data.site.works[wi];
+  async onPkgCover(e) {
+    const pi = Number(e.currentTarget.dataset.i);
     wx.chooseMedia({
-      count: 9,
+      count: 1,
       mediaType: ['image'],
-      sizeType: ['compressed'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['original', 'compressed'],
       success: async (res) => {
+        const temp = res.tempFiles[0].tempFilePath;
         wx.showLoading({ title: '上传中', mask: true });
         try {
-          const urls = [];
-          for (let i = 0; i < res.tempFiles.length; i++) {
-            const u = await data.uploadCover(res.tempFiles[i].tempFilePath, work.id + '_' + Date.now() + '_' + i);
-            if (u) urls.push(u);
-          }
-          const photos = (work.photos || []).concat(urls);
-          this.setData({
-            ['site.works[' + wi + '].photos']: photos,
-            ['site.works[' + wi + '].cover']: work.cover || urls[0] || ''
-          });
+          const url = await data.uploadCover(temp, 'pkg_' + Date.now());
+          const list = this.data.site.packages.slice();
+          list[pi] = Object.assign({}, list[pi], { cover: url });
+          this.setData({ 'site.packages': list });
           wx.hideLoading();
-          wx.showToast({ title: '加了 ' + urls.length + ' 张', icon: 'none' });
         } catch (err) {
-          console.error('[admin] 上传失败', err);
+          console.error('[admin] 套餐封面上传失败', err);
           wx.hideLoading();
           wx.showToast({ title: '上传失败', icon: 'none' });
         }
@@ -119,55 +136,75 @@ Page({
     });
   },
 
-  onRemovePhoto(e) {
-    const wi = e.currentTarget.dataset.w;
-    const pi = e.currentTarget.dataset.p;
-    const work = this.data.site.works[wi];
-    if ((work.photos || []).length <= 1) {
-      wx.showToast({ title: '至少留一张', icon: 'none' });
-      return;
-    }
-    wx.showModal({
-      title: '删掉这张？',
-      content: '只从作品集里移除，云上文件不动。',
-      success: (r) => {
-        if (!r.confirm) return;
-        const photos = work.photos.slice();
-        photos.splice(pi, 1);
-        const next = { ['site.works[' + wi + '].photos']: photos };
-        if (work.cover === work.photos[pi]) next['site.works[' + wi + '].cover'] = photos[0];
-        this.setData(next);
+
+  async onPkgPoster(e) {
+    const pi = Number(e.currentTarget.dataset.i);
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['original', 'compressed'],
+      success: async (res) => {
+        const temp = res.tempFiles[0].tempFilePath;
+        wx.showLoading({ title: '上传中', mask: true });
+        try {
+          const url = await data.uploadCover(temp, 'pkg-poster-' + Date.now());
+          const list = this.data.site.packages.slice();
+          list[pi] = Object.assign({}, list[pi], { poster: url });
+          this.setData({ 'site.packages': list });
+          wx.hideLoading();
+        } catch (err) {
+          console.error('[admin] 套餐整页图上传失败', err);
+          wx.hideLoading();
+          wx.showToast({ title: '上传失败', icon: 'none' });
+        }
       }
     });
   },
 
+  onDelPkg(e) {
+    const pi = Number(e.currentTarget.dataset.i);
+    const list = (this.data.site.packages || []).slice();
+    if (list.length <= 1) {
+      wx.showToast({ title: '至少留一档套餐', icon: 'none' });
+      return;
+    }
+    wx.showModal({
+      title: '删掉这一档？',
+      content: '客户那边就看不到这一档了。',
+      confirmColor: '#a8664a',
+      success: (r) => {
+        if (!r.confirm) return;
+        list.splice(pi, 1);
+        if (!list.some((x) => x.hot || x.popular)) list[0].hot = true;
+        this.setData({ 'site.packages': list, openPkg: this.data.openPkg >= list.length ? -1 : this.data.openPkg });
+      }
+    });
+  },
+
+  onGoWork(e) {
+    this.openEditor(Number(e.currentTarget.dataset.i));
+  },
+
+  openEditor(i) {
+    wx.setStorageSync('edit_ctx', { index: i, works: this.data.site.works });
+    wx.navigateTo({ url: '/pages/work-edit/work-edit' });
+  },
+
   onAddWork() {
-    const list = this.data.site.works.slice();
+    const list = (this.data.site.works || []).slice();
     list.push({
       id: 'w' + Date.now(),
-      title: '新作品',
-      en: 'NEW WORK',
-      cat: '婚礼',
+      title: '',
+      en: '',
+      cat: '出阁',
       date: '',
       place: '',
       cover: '',
       photos: []
     });
     this.setData({ 'site.works': list });
-    wx.showToast({ title: '加了一组，记得填内容', icon: 'none' });
-  },
-
-  onDelWork(e) {
-    const wi = e.currentTarget.dataset.w;
-    wx.showModal({
-      title: '删掉这组作品？',
-      success: (r) => {
-        if (!r.confirm) return;
-        const list = this.data.site.works.slice();
-        list.splice(wi, 1);
-        this.setData({ 'site.works': list });
-      }
-    });
+    this.openEditor(list.length - 1);
   },
 
   async onSave() {
@@ -178,6 +215,8 @@ Page({
       delete p.giftsText;
       return p;
     });
+    delete site.servicesText;
+    delete site.equipmentText;
     if (!site.works || !site.works.length) {
       wx.showToast({ title: '至少留一组作品', icon: 'none' });
       return;

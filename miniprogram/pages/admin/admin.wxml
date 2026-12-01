@@ -9,107 +9,178 @@
     </view>
   </view>
 
-  <view wx:if="{{!ready}}" class="loading"><view class="dot"></view><text>读取中…</text></view>
+  <view wx:if="{{!ready}}" class="loading">读取中…</view>
 
-  <block wx:elif="{{tab==='brand'}}">
-    <view class="sec">
-      <view class="lb">中文名</view>
-      <input class="in" value="{{site.brand}}" data-path="brand" bindinput="onField" />
-      <view class="lb">英文名</view>
-      <input class="in" value="{{site.brandEn}}" data-path="brandEn" bindinput="onField" />
-      <view class="lb">主标题（回车可换行）</view>
-      <textarea class="in ta" value="{{site.slogan}}" data-path="slogan" bindinput="onField" auto-height />
-      <view class="lb">副标</view>
-      <input class="in" value="{{site.sub}}" data-path="sub" bindinput="onField" />
-      <view class="lb">城市</view>
-      <input class="in" value="{{site.city}}" data-path="city" bindinput="onField" />
-      <view class="lb">从业年数</view>
-      <input class="in" value="{{site.years}}" data-path="years" bindinput="onField" />
-      <view class="lb">微信号</view>
-      <input class="in" value="{{site.wechat}}" data-path="wechat" bindinput="onField" />
-      <view class="lb">简介正文</view>
-      <textarea class="in ta tall" value="{{site.intro}}" data-path="intro" bindinput="onField" />
+  <!-- ========== 作品：列表 ========== -->
+  <block wx:elif="{{tab==='works'}}">
+    <view class="lead">点一场进入编辑。作品只留婚礼，客户在「作品」里看到的就是这些封面。</view>
+
+    <view class="wlist">
+      <view class="wcard" wx:for="{{site.works}}" wx:key="id" data-i="{{index}}" bindtap="onGoWork">
+        <image class="wc-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
+        <view class="wc-main">
+          <view class="wc-t serif">{{item.title || '未命名'}}</view>
+          <view class="wc-s">{{item.date || '未填日期'}}<text class="dot">·</text>{{item.photos.length || 0}} 张</view>
+          <view class="wc-cat">{{item.cat || '婚礼'}}</view>
+        </view>
+        <view class="wc-arrow">›</view>
+      </view>
+    </view>
+
+    <view class="addbtn" bindtap="onAddWork">
+      <text class="add-plus">+</text>
+      <text>新增一场作品</text>
     </view>
   </block>
 
+  <!-- ========== 套餐 ========== -->
   <block wx:elif="{{tab==='pricing'}}">
-    <view class="sec" wx:for="{{site.packages}}" wx:key="index" wx:for-item="p" wx:for-index="pi">
-      <view class="pk-head">
-        <text class="pk-name serif">{{p.name}}</text>
-        <view class="hot {{p.hot?'on':''}}" data-i="{{pi}}" bindtap="onHot">{{p.hot?'主推':'设为主推'}}</view>
+    <view class="lead">客户在「套餐」页看到的报价单。改完点最下面保存。</view>
+
+    <view class="group" wx:for="{{site.packages}}" wx:key="index" wx:for-item="p" wx:for-index="pi">
+      <view class="pkg-head" data-i="{{pi}}" bindtap="onTogglePkg">
+        <image wx:if="{{p.cover}}" class="ph" src="{{p.cover}}" mode="aspectFill" />
+        <view wx:else class="ph ph-ph">封面</view>
+        <view class="ph-main">
+          <view class="ph-name serif">{{p.name || '未命名套餐'}}</view>
+          <view class="ph-price">¥{{p.price || '—'}}<text class="ph-unit">/{{p.unit || '场'}}</text></view>
+        </view>
+        <view class="ph-arrow">{{openPkg === pi ? '收起' : '展开'}}</view>
       </view>
-      <view class="lb">档位名</view>
-      <input class="in" value="{{p.name}}" data-path="packages[{{pi}}].name" bindinput="onField" />
-      <view class="lb">价格</view>
-      <input class="in" type="number" value="{{p.price}}" data-path="packages[{{pi}}].price" bindinput="onField" />
-      <view class="lb">一句话描述</view>
-      <input class="in" value="{{p.desc}}" data-path="packages[{{pi}}].desc" bindinput="onField" />
-      <view class="lb">包含项（每行一条）</view>
-      <textarea class="in ta" value="{{p.includesText}}" data-lines="{{pi}}" data-path="packages[{{pi}}].includes" bindinput="onLines" placeholder="4 小时跟拍&#10;精修 80 张" />
-      <view class="lb">赠品（每行一条）</view>
-      <textarea class="in ta" value="{{p.giftsText}}" data-path="packages[{{pi}}].gifts" bindinput="onLines" />
+
+      <block wx:if="{{openPkg === pi}}">
+        <view class="field">
+          <view class="lb">套餐名称</view>
+          <input class="in" value="{{p.name}}" data-path="packages[{{pi}}].name" bindinput="onField" placeholder="例如 经典单机跟拍" />
+        </view>
+
+        <view class="field">
+          <view class="lb">价格</view>
+          <view class="in-row">
+            <text class="in-pre">¥</text>
+            <input class="in flex1" type="number" value="{{p.price}}" data-path="packages[{{pi}}].price" bindinput="onField" />
+          </view>
+          <view class="hint">只填数字</view>
+        </view>
+
+        <view class="field">
+          <view class="lb">一句话描述</view>
+          <input class="in" value="{{p.desc}}" data-path="packages[{{pi}}].desc" bindinput="onField" />
+        </view>
+
+        <view class="field">
+          <view class="lb">包含项</view>
+          <textarea class="in ta" value="{{p.includesText}}" data-path="packages[{{pi}}].includes" bindinput="onLines" placeholder="一行一条，例如：&#10;全天跟拍 8 小时&#10;精修 50 张" />
+          <view class="hint">一行一条，客户看到的是竖排列表</view>
+        </view>
+
+        <view class="field last">
+          <view class="lb">赠送项</view>
+          <textarea class="in ta" value="{{p.giftsText}}" data-path="packages[{{pi}}].gifts" bindinput="onLines" placeholder="一行一条，没有就留空" />
+        </view>
+
+        <view class="cover-up" data-i="{{pi}}" bindtap="onPkgCover">
+          <text class="cu-plus">+</text><text>上传套餐封面图</text>
+        </view>
+
+        <view class="cover-up" data-i="{{pi}}" bindtap="onPkgPoster">
+          <text class="cu-plus">+</text><text>{{p.poster ? '更换套餐整页图（传了以图展示）' : '上传套餐整页图（传了以图展示）'}}</text>
+        </view>
+        <image wx:if="{{p.poster}}" class="poster-prev" src="{{p.poster}}" mode="widthFix" lazy-load />
+
+        <view class="row-hd">
+          <view class="hot {{p.hot?'on':''}}" data-i="{{pi}}" bindtap="onHot">{{p.hot ? '主推中' : '设为主推'}}</view>
+          <view class="pkg-del" data-i="{{pi}}" bindtap="onDelPkg">删除此档</view>
+        </view>
+      </block>
     </view>
   </block>
 
+  <!-- ========== 简介 ========== -->
   <block wx:else>
-    <view class="sec" wx:for="{{site.works}}" wx:key="id" wx:for-item="w" wx:for-index="wi">
-      <view class="wk-head">
-        <image class="wk-cover" src="{{w.cover}}" mode="aspectFill" />
-        <view class="wk-info">
-          <view class="serif">{{w.title || '未命名'}}</view>
-          <view class="wk-sub">{{w.photos.length}} 张 · {{w.cat}}</view>
-        </view>
-        <view class="wk-del" data-w="{{wi}}" bindtap="onDelWork">删除</view>
+    <view class="lead">关于页和小程序里所有出现你名字的地方都读这里。</view>
+
+    <view class="group">
+      <view class="group-hd"><view class="gh-t serif">品牌</view></view>
+
+      <view class="field">
+        <view class="lb">中文名</view>
+        <input class="in" value="{{site.brand}}" data-path="brand" bindinput="onField" />
       </view>
 
-      <view class="row">
-        <view class="col">
-          <view class="lb">作品名</view>
-          <input class="in" value="{{w.title}}" data-path="works[{{wi}}].title" bindinput="onField" />
-        </view>
-        <view class="col">
-          <view class="lb">分类</view>
-          <input class="in" value="{{w.cat}}" data-path="works[{{wi}}].cat" bindinput="onField" />
-        </view>
-      </view>
-      <view class="row">
-        <view class="col">
-          <view class="lb">日期</view>
-          <input class="in" value="{{w.date}}" data-path="works[{{wi}}].date" bindinput="onField" />
-        </view>
-        <view class="col">
-          <view class="lb">地点</view>
-          <input class="in" value="{{w.place}}" data-path="works[{{wi}}].place" bindinput="onField" />
-        </view>
+      <view class="field">
+        <view class="lb">英文名</view>
+        <input class="in" value="{{site.brandEn}}" data-path="brandEn" bindinput="onField" />
       </view>
 
-      <view class="lb">点图换封面 · 长按删图</view>
-      <scroll-view class="thumbs" scroll-x enable-flex show-scrollbar="{{false}}">
-        <view class="th-row">
-          <view class="th-wrap" wx:for="{{w.photos}}" wx:key="*this" wx:for-item="u" wx:for-index="pi">
-            <image
-              class="th {{w.cover===u?'on':''}}"
-              src="{{u}}"
-              mode="aspectFill"
-              data-w="{{wi}}"
-              data-url="{{u}}"
-              bindtap="onPickCover"
-              bindlongpress="onRemovePhoto"
-              data-p="{{pi}}"
-            />
-            <view wx:if="{{w.cover===u}}" class="th-tag">封面</view>
-          </view>
-          <view class="th-add" data-w="{{wi}}" bindtap="onAddPhoto">+</view>
-        </view>
-      </scroll-view>
+      <view class="field">
+        <view class="lb">主标题</view>
+        <textarea class="in ta" value="{{site.slogan}}" data-path="slogan" bindinput="onField" placeholder="首页大字，可换行" />
+      </view>
+
+      <view class="field last">
+        <view class="lb">副标题</view>
+        <input class="in" value="{{site.sub}}" data-path="sub" bindinput="onField" />
+      </view>
     </view>
 
-    <view class="add-work" bindtap="onAddWork">+ 新增一组作品</view>
+    <view class="group">
+      <view class="group-hd"><view class="gh-t serif">联系与所在地</view></view>
+
+      <view class="field">
+        <view class="lb">微信号</view>
+        <input class="in" value="{{site.wechat}}" data-path="wechat" bindinput="onField" />
+        <view class="hint">客户点一下能复制</view>
+      </view>
+
+      <view class="field">
+        <view class="lb">城市</view>
+        <input class="in" value="{{site.city}}" data-path="city" bindinput="onField" />
+      </view>
+
+      <view class="field last">
+        <view class="lb">从业年数</view>
+        <input class="in" type="number" value="{{site.years}}" data-path="years" bindinput="onField" />
+      </view>
+    </view>
+
+    <view class="group">
+      <view class="group-hd"><view class="gh-t serif">自我介绍</view></view>
+      <view class="field last">
+        <textarea class="in ta tall" value="{{site.intro}}" data-path="intro" bindinput="onField" placeholder="关于页正文，讲你为什么拍婚礼" />
+      </view>
+    </view>
+
+    <view class="group">
+      <view class="group-hd"><view class="gh-t serif">拍什么 · 服务列表</view></view>
+      <view class="field last">
+        <view class="lb">一行一条，关于页「拍这些」展示</view>
+        <textarea class="in ta" value="{{site.servicesText}}" data-path="services" bindinput="onLines" placeholder="婚礼跟拍&#10;领证跟拍&#10;出阁 · 回门宴&#10;约拍" />
+      </view>
+    </view>
+
+    <view class="group">
+      <view class="group-hd"><view class="gh-t serif">用什么拍 · 设备</view></view>
+      <view class="field last">
+        <view class="lb">一行一条，关于页「用什么拍」展示</view>
+        <textarea class="in ta" value="{{site.equipmentText}}" data-path="equipment" bindinput="onLines" placeholder="Canon EOS R6&#10;Canon EOS RP" />
+      </view>
+    </view>
+
+    <view class="group">
+      <view class="group-hd"><view class="gh-t serif">怎么拍 · 流程三步</view></view>
+      <view class="field" wx:for="{{site.process}}" wx:key="t" wx:for-item="step" wx:for-index="si">
+        <view class="lb">第 {{si + 1}} 步 · 标题</view>
+        <input class="in" value="{{step.t}}" data-path="process[{{si}}].t" bindinput="onField" />
+        <view class="lb" style="margin-top: 20rpx;">第 {{si + 1}} 步 · 描述</view>
+        <textarea class="in ta" value="{{step.d}}" data-path="process[{{si}}].d" bindinput="onField" />
+      </view>
+    </view>
   </block>
 
   <view class="gap"></view>
 
-  <view class="bar">
-    <view class="btn solid block" bindtap="onSave">{{saving?'保存中…':'保存并同步'}}</view>
+  <view class="bar" wx:if="{{tab!=='works'}}">
+    <view class="btn solid block" bindtap="onSave">{{saving ? '保存中…' : '保存并同步'}}</view>
   </view>
 </view>

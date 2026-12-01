@@ -16,10 +16,19 @@
     <view class="wx-copy">复制</view>
   </view>
 
+  <!-- 直达客服 -->
+  <button class="talk" open-type="contact" session-from="booking">
+    <text class="talk-t">直接找我聊</text>
+    <text class="talk-s">微信里回得最快</text>
+  </button>
+
   <block wx:if="{{done}}">
     <view class="done card card-pad">
-      <view class="done-t serif">收到了</view>
-      <view class="sub">我会尽快联系你。如果着急，也可以直接加微信 {{profile.wechat}}。</view>
+      <view class="done-t serif">已记下</view>
+      <view class="sub">最后一步：把下面这段发给我，我马上能看到并回你档期。</view>
+      <view class="summary">{{summary}}</view>
+      <view class="btn solid block" bindtap="copySummary">复制这段话</view>
+      <button class="talk small" open-type="contact" session-from="booking">打开对话粘贴发送</button>
       <view class="btn ghost block" bindtap="resetForm">再约一场</view>
     </view>
   </block>

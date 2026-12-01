@@ -34,8 +34,7 @@
       <view class="btn solid block" bindtap="goContact">聊聊你的婚礼</view>
     </view>
 
-    <view class="mgr" bindtap="onTapVer">内容管理</view>
-    <view class="ver">WENZI WEDDING · v1.1</view>
+    <view class="ver">WZ WEDDING · v1.3</view>
   </view>
 
   <view class="safe-b"></view>

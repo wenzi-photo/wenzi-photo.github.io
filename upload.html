@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>WZ摄影 · 作品上传后台</title>
+<style>
+  :root{
+    --cream:#f7f2ea; --ink:#2c2622; --brown:#7a5a3f; --line:#ded3c4;
+    --card:#fffaf3; --gold:#c9a97a; --red:#a8664a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--cream);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px 120px;}
+  .serif{font-family:"Songti SC","STSong",serif;}
+
+  /* 门禁 */
+  .lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .lock-card{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:36px 28px;text-align:center;}
+  .lock-card .brand{font-size:24px;letter-spacing:.12em;}
+  .lock-card .sub{font-size:13px;color:var(--brown);letter-spacing:.25em;margin:8px 0 24px;}
+  .lock-card input{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:15px;font-family:inherit;background:#fff;}
+  .err{color:var(--red);font-size:13px;margin-top:10px;min-height:18px;}
+
+  /* 顶栏 */
+  .top{position:sticky;top:0;z-index:20;background:rgba(247,242,234,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:16px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .top .brand{font-size:18px;letter-spacing:.1em;}
+  .top .brand small{display:block;font-size:11px;color:var(--brown);letter-spacing:.2em;}
+
+  .btn{border:1px solid var(--brown);background:transparent;color:var(--brown);padding:9px 18px;font-size:13px;letter-spacing:.08em;cursor:pointer;font-family:inherit;border-radius:8px;}
+  .btn.solid{background:var(--brown);color:var(--cream);}
+  .btn.ghost{border-color:var(--line);color:#7d6a58;}
+  .btn.sm{padding:6px 12px;font-size:12px;}
+  .btn.danger{border-color:var(--red);color:var(--red);}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+
+  .tip{margin:18px 0;font-size:13px;color:#7d6a58;line-height:1.8;}
+  .progress{font-size:13px;color:var(--brown);min-height:20px;margin-bottom:10px;}
+
+  /* 场次卡片 */
+  .work{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden;}
+  .work-head{display:flex;align-items:center;gap:14px;padding:18px 20px;cursor:pointer;}
+  .work-cover{width:72px;height:72px;border-radius:8px;object-fit:cover;background:#ece1d2;flex:none;}
+  .work-cover.ph{display:flex;align-items:center;justify-content:center;font-size:12px;color:#b8a48e;}
+  .work-main{flex:1;min-width:0;}
+  .work-title{font-size:17px;letter-spacing:.05em;}
+  .work-meta{font-size:12px;color:#a8967f;margin-top:4px;}
+  .work-arrow{color:#a8967f;font-size:16px;flex:none;}
+  .work-body{padding:0 20px 20px;border-top:1px solid var(--line);}
+
+  .field{margin-top:16px;}
+  .field label{display:block;font-size:12px;color:#8a7a68;letter-spacing:.1em;margin-bottom:6px;}
+  .field input,.field select,.field textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink);}
+  .field textarea{min-height:64px;resize:vertical;}
+  .row{display:flex;gap:12px;}
+  .row .field{flex:1;}
+
+  /* 照片网格 */
+  .photos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;}
+  @media (max-width:640px){.photos{grid-template-columns:repeat(3,1fr);}}
+  .ph-item{position:relative;aspect-ratio:1/1;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#ece1d2;}
+  .ph-item img{width:100%;height:100%;object-fit:cover;display:block;}
+  .ph-item .set{position:absolute;left:0;right:0;bottom:0;background:rgba(44,38,34,.72);color:#f7f2ea;font-size:10px;text-align:center;padding:3px 0;cursor:pointer;}
+  .ph-item .del{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(44,38,34,.7);color:#f7f2ea;font-size:13px;line-height:22px;text-align:center;cursor:pointer;}
+  .ph-item.is-cover::after{content:"封面";position:absolute;top:4px;left:4px;background:var(--gold);color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;}
+
+  .upload-row{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap;}
+  .add{width:100%;margin-top:8px;padding:14px;}
+
+  .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:var(--ink);color:var(--cream);padding:10px 20px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .25s;z-index:50;pointer-events:none;}
+  .toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+  <!-- 门禁 -->
+  <div class="lock" id="lock">
+    <div class="lock-card">
+      <div class="brand serif">WZ摄影</div>
+      <div class="sub">作品上传后台</div>
+      <input id="pwd" type="password" placeholder="输入管理口令" autocomplete="off" />
+      <button class="btn solid" id="unlock" style="width:100%;margin-top:16px;">进入</button>
+      <div class="err" id="lockErr"></div>
+    </div>
+  </div>
+
+  <!-- 主界面 -->
+  <div class="wrap" id="app" style="display:none">
+    <header class="top">
+      <div class="brand serif">WZ摄影<small>作品上传后台</small></div>
+      <button class="btn solid" id="saveBtn">保存并同步</button>
+    </header>
+
+    <div class="tip">
+      图片按原图上传，不压缩。上传完每场后，记得点右上角「保存并同步」，小程序里才会更新；不点保存，刷新页面内容不会保留。
+    </div>
+    <div class="progress" id="progress"></div>
+
+    <div id="workList"></div>
+    <button class="btn ghost add" id="addWork">+ 新增一场作品</button>
+  </div>
+
+  <input type="file" id="fileInput" accept="image/*" multiple hidden />
+  <div class="toast" id="toast"></div>
+
+  <script src="./cloudbase.full.js"></script>
+  <script>
+  /* ======================== 配置 ======================== */
+  var CONFIG = {
+    env: "wenzi-photo-d5g7d8v4ld307c0af",
+    accessKey: "eyJhbGciOiJSUzI1NiIsImtpZCI6IjYzNTFhOGEwLTdkNzgtNDhkYy1hYTNkLWQ4NDE2MDVmMWM4ZCJ9.eyJpc3MiOiJodHRwczovL3dlbnppLXBob3RvLWQ1ZzdkOHY0bGQzMDdjMGFmLmFwLXNoYW5naGFpLnRjYi1hcGkudGVuY2VudGNsb3VkYXBpLmNvbSIsInN1YiI6ImFub24iLCJhdWQiOiJ3ZW56aS1waG90by1kNWc3ZDh2NGxkMzA3YzBhZiIsImV4cCI6NDA5OTczNTg2MSwiaWF0IjoxNzk2MDUyNjYxLCJub25jZSI6IkUtc2JpczNkUWMta0tOUnJ2Tl8yd2ciLCJhdF9oYXNoIjoiRS1zYmlzM2RRYy1rS05ScnZOXzJ3ZyIsIm5hbWUiOiJBbm9ueW1vdXMiLCJzY29wZSI6ImFub255bW91cyIsInByb2plY3RfaWQiOiJ3ZW56aS1waG90by1kNWc3ZDh2NGxkMzA3YzBhZiIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJyb2xlIjoiYW5vbiIsImlzX2Fub255bW91cyI6dHJ1ZSwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiYW5vbnltb3VzIiwicHJvdmlkZXJzIjpbImFub255bW91cyJdfSwidXNlcl9tZXRhZGF0YSI6eyJuYW1lIjoiQW5vbnltb3VzIn0sInVzZXJfdHlwZSI6IiIsImNsaWVudF90eXBlIjoiY2xpZW50X3VzZXIiLCJpc19zeXN0ZW1fYWRtaW4iOmZhbHNlfQ.m52T92uY1jmHGFkJTWbDX2LZbxb7SgS-gXV-HYhWB0HDdqwb5ciq77D8tm8LN3094q9c6W_WmRW5MpSzFttIwtwTNaawTYQRxZunpYOqatQJYfH6Mc0I_VSAijdy8R0uzqq2RV1c9p2N3B8-umoSyns_dqosb26ihZJiH4t0K_HWwmLlOlNHIOoPeKmn3iAVTC9_ihl_SbseYqhhh1MotRLCx_f09WUNuKG3ll_Omc4x9BBY1sW788-_D9I65YRykuHQZNmjit4yTpQV6TT1SDvN6jRRVU--7Bx36xf6DtMFGQ9tz_sVpNz1lx7JIR1ZTer2hCAvBRDhpFIbGFnvcA",
+    bucket: "photos",
+    pwd: "8888"
+  };
+
+  var CATS = ["婚礼跟拍", "领证跟拍", "出阁 · 回门宴", "约拍"];
+
+  var _app = null, _db = null, _storage = null, _ready = null;
+  var state = { site: null, pendingWork: null, openId: null };
+
+  async function getDB() {
+    if (_db) return _db;
+    if (_ready) return _ready;
+    _ready = (async function () {
+      if (typeof cloudbase === "undefined") throw new Error("SDK 未加载");
+      var opt = { env: CONFIG.env };
+      if (CONFIG.accessKey) opt.accessKey = CONFIG.accessKey;
+      _app = cloudbase.init(opt);
+      try {
+        var auth = _app.auth();
+        if (auth && auth.anonymousAuthProvider) await auth.anonymousAuthProvider().signIn();
+        else if (auth && auth.signInAnonymously) await auth.signInAnonymously();
+      } catch (e) { console.warn("匿名登录跳过：", e); }
+      _db = _app.database();
+      _storage = _app.storage.from(CONFIG.bucket);
+      return _db;
+    })();
+    return _ready;
+  }
+
+  function defaultSite() {
+    return { brand: "WZ摄影", brandEn: "WZ WEDDING", packages: [], works: [] };
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+  }
+
+  async function signUrls(ids) {
+    var out = {};
+    var list = (ids || []).filter(Boolean);
+    if (!list.length) return out;
+    try {
+      var res = await _storage.createSignedUrls(list, 86400 * 365 * 3);
+      (res.data || []).forEach(function (it) {
+        var key = it.path || it.fileID || it.id;
+        out[key] = it.fullSignedURL || it.signedUrl || it.publicUrl || "";
+      });
+    } catch (e) { console.warn("签名失败", e); }
+    return out;
+  }
+
+  /* ---------- 读取 / 保存 ---------- */
+  async function loadSite() {
+    var r = await _db.collection("photos")
+      .where({ event_id: "site-content" })
+      .orderBy("code", "desc").limit(1).get();
+    state.site = (r.data && r.data[0] && r.data[0].payload) || defaultSite();
+    if (!state.site.works) state.site.works = [];
+    if (!state.site.packages) state.site.packages = [];
+  }
+
+  async function saveSite() {
+    var btn = document.getElementById("saveBtn");
+    btn.disabled = true; btn.textContent = "保存中…";
+    try {
+      await _db.collection("photos").add({
+        event_id: "site-content",
+        code: "v" + Date.now(),
+        payload: state.site,
+        saved_at: Date.now()
+      });
+      toast("已保存并同步到小程序");
+    } catch (e) {
+      console.error(e); toast("保存失败，检查网络");
+    }
+    btn.disabled = false; btn.textContent = "保存并同步";
+  }
+
+  /* ---------- 渲染 ---------- */
+  function render() {
+    var box = document.getElementById("workList");
+    box.innerHTML = "";
+    state.site.works.forEach(function (w, i) { box.appendChild(workCard(w, i)); });
+  }
+
+  function workCard(w, i) {
+    var card = document.createElement("div");
+    card.className = "work";
+
+    var cats = CATS.map(function (c) {
+      return '<option value="' + esc(c) + '"' + (w.cat === c ? " selected" : "") + ">" + esc(c) + "</option>";
+    }).join("");
+
+    var photos = (w.photos || []).map(function (url, pi) {
+      var isCover = w.cover === url;
+      return '<div class="ph-item' + (isCover ? " is-cover" : "") + '">' +
+        '<img src="' + esc(url) + '" alt="" />' +
+        '<div class="set" data-i="' + i + '" data-pi="' + pi + '">设封面</div>' +
+        '<div class="del" data-i="' + i + '" data-pi="' + pi + '">×</div>' +
+      "</div>";
+    }).join("");
+
+    card.innerHTML =
+      '<div class="work-head" data-i="' + i + '">' +
+        (w.cover
+          ? '<img class="work-cover" src="' + esc(w.cover) + '" alt="" />'
+          : '<div class="work-cover ph">封面</div>') +
+        '<div class="work-main">' +
+          '<div class="work-title serif">' + esc(w.title || "未命名场次") + "</div>" +
+          '<div class="work-meta">' + esc(w.cat || "婚礼跟拍") + " · " + esc(w.date || "未填日期") + " · " + (w.photos || []).length + " 张</div>" +
+        "</div>" +
+        '<div class="work-arrow">›</div>' +
+      "</div>" +
+      '<div class="work-body" data-body="' + i + '">' +
+        '<div class="row">' +
+          '<div class="field"><label>场次标题</label><input data-i="' + i + '" data-k="title" value="' + esc(w.title) + '" /></div>' +
+          '<div class="field"><label>日期</label><input data-i="' + i + '" data-k="date" value="' + esc(w.date) + '" placeholder="2026.11.16" /></div>' +
+        "</div>" +
+        '<div class="row">' +
+          '<div class="field"><label>分类</label><select data-i="' + i + '" data-k="cat">' + cats + "</select></div>" +
+          '<div class="field"><label>地点</label><input data-i="' + i + '" data-k="place" value="' + esc(w.place) + '" /></div>' +
+        "</div>" +
+        '<div class="field"><label>英文副标题（可选）</label><input data-i="' + i + '" data-k="en" value="' + esc(w.en) + '" /></div>' +
+        '<div class="field"><label>一句话描述（可选）</label><textarea data-i="' + i + '" data-k="desc">' + esc(w.desc) + "</textarea></div>" +
+        '<div class="photos">' + photos + "</div>" +
+        '<div class="upload-row">' +
+          '<button class="btn sm" data-i="' + i + '" data-act="upload">上传照片（原图）</button>' +
+          '<button class="btn sm danger" data-i="' + i + '" data-act="del">删除这场</button>' +
+        "</div>" +
+      "</div>";
+
+    // 头部折叠
+    var body = card.querySelector('[data-body="' + i + '"]');
+    body.style.display = state.openId === w.id ? "block" : "none";
+    card.querySelector(".work-head").addEventListener("click", function () {
+      body.style.display = body.style.display === "none" ? "block" : "none";
+      state.openId = body.style.display === "block" ? w.id : null;
+    });
+
+    // 字段输入
+    card.querySelectorAll("[data-k]").forEach(function (el) {
+      el.addEventListener("input", function () {
+        var wi = Number(el.dataset.i), k = el.dataset.k;
+        state.site.works[wi][k] = el.value;
+      });
+      el.addEventListener("change", function () {
+        var wi = Number(el.dataset.i), k = el.dataset.k;
+        state.site.works[wi][k] = el.value;
+      });
+    });
+
+    // 按钮
+    card.querySelector('[data-act="upload"]').addEventListener("click", function () {
+      state.pendingWork = i;
+      document.getElementById("fileInput").click();
+    });
+    card.querySelector('[data-act="del"]').addEventListener("click", function () {
+      if (confirm("删除这场？里面的照片记录会一起去掉（云端文件不自动删）。")) {
+        state.site.works.splice(i, 1);
+        render();
+      }
+    });
+
+    // 照片：设封面 / 删除
+    card.querySelectorAll(".ph-item .set").forEach(function (el) {
+      el.addEventListener("click", function () {
+        var wi = Number(el.dataset.i), pi = Number(el.dataset.pi);
+        state.site.works[wi].cover = state.site.works[wi].photos[pi];
+        render();
+      });
+    });
+    card.querySelectorAll(".ph-item .del").forEach(function (el) {
+      el.addEventListener("click", function () {
+        var wi = Number(el.dataset.i), pi = Number(el.dataset.pi);
+        var w = state.site.works[wi];
+        if (w.cover === w.photos[pi]) w.cover = "";
+        w.photos.splice(pi, 1);
+        render();
+      });
+    });
+
+    return card;
+  }
+
+  /* ---------- 上传 ---------- */
+  var fileInput = document.getElementById("fileInput");
+  fileInput.addEventListener("change", function () {
+    if (fileInput.files && fileInput.files.length) handleFiles(fileInput.files);
+    fileInput.value = "";
+  });
+
+  function extOf(type, name) {
+    if (type === "image/png") return "png";
+    if (type === "image/webp") return "webp";
+    if (type === "image/heic" || type === "image/heif") return "heic";
+    var m = /\.([a-z0-9]+)$/i.exec(name || "");
+    return m ? m[1].toLowerCase() : "jpg";
+  }
+
+  async function handleFiles(files) {
+    if (state.pendingWork == null) return;
+    var w = state.site.works[state.pendingWork];
+    var imgs = Array.prototype.filter.call(files, function (f) {
+      return /\.(jpe?g|png|heic|heif|webp)$/i.test(f.name) || /^image\//.test(f.type);
+    });
+    if (!imgs.length) { toast("没有可识别的图片"); return; }
+
+    var prog = document.getElementById("progress");
+    var done = 0, fail = 0;
+    prog.textContent = "准备上传 0/" + imgs.length;
+
+    for (var i = 0; i < imgs.length; i++) {
+      var f = imgs[i];
+      try {
+        var ext = extOf(f.type, f.name);
+        var cloudPath = "site/works/" + w.id + "/" + Date.now() + "_" + i + "." + ext;
+        var up = await _storage.upload(cloudPath, f, { contentType: f.type || "image/jpeg", upsert: true });
+        var fileID = (up && (up.fileID || (up.data && (up.data.fileID || up.data.path || up.data.id)))) || cloudPath;
+        var map = await signUrls([fileID]);
+        var url = map[fileID] || Object.values(map)[0] || fileID;
+        w.photos.push(url);
+        if (!w.cover) w.cover = url;
+        done++;
+      } catch (err) {
+        console.error(err); fail++;
+      }
+      prog.textContent = "上传中 " + done + "/" + imgs.length + (fail ? "，失败 " + fail : "");
+    }
+    render();
+    prog.textContent = "完成：成功 " + done + " 张" + (fail ? "，失败 " + fail : "") + "。记得点右上角保存并同步。";
+  }
+
+  /* ---------- 事件 ---------- */
+  document.getElementById("addWork").addEventListener("click", function () {
+    state.site.works.push({
+      id: "w" + Date.now(), title: "", en: "", cat: "婚礼跟拍",
+      date: "", place: "", desc: "", cover: "", photos: []
+    });
+    render();
+  });
+
+  document.getElementById("saveBtn").addEventListener("click", saveSite);
+
+  document.getElementById("unlock").addEventListener("click", async function () {
+    var v = document.getElementById("pwd").value.trim();
+    if (v !== CONFIG.pwd) { document.getElementById("lockErr").textContent = "口令不对"; return; }
+    try {
+      await getDB();
+      await loadSite();
+      document.getElementById("lock").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      render();
+    } catch (e) {
+      console.error(e);
+      document.getElementById("lockErr").textContent = "连接云端失败，稍后再试";
+    }
+  });
+  document.getElementById("pwd").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") document.getElementById("unlock").click();
+  });
+  </script>
+</body>
+</html>

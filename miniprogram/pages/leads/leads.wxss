@@ -1,0 +1,44 @@
+page { background: #f7f2ea; }
+.page { padding: 0 40rpx; box-sizing: border-box; }
+
+.hd { padding: 30rpx 0 34rpx; }
+.kicker { font-size: 19rpx; letter-spacing: 6rpx; color: #b09a80; text-transform: uppercase; }
+.h1 { font-size: 44rpx; color: #3d3229; margin-top: 12rpx; letter-spacing: 2rpx; }
+.sub { font-size: 21rpx; color: #a8967f; line-height: 1.9; margin-top: 14rpx; }
+
+.empty {
+  text-align: center; font-size: 23rpx; color: #b3a493;
+  padding: 120rpx 40rpx; line-height: 2; white-space: pre-line;
+}
+
+.card {
+  background: #fffdfa; border: 1rpx solid #ebe0d0; border-radius: 6rpx;
+  padding: 30rpx 28rpx; margin-bottom: 22rpx;
+}
+.c-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22rpx; }
+.c-name { font-size: 32rpx; color: #3d3229; letter-spacing: 2rpx; }
+.tag {
+  font-size: 19rpx; color: #a8967f; border: 1rpx solid #ded1bd;
+  padding: 4rpx 14rpx; border-radius: 4rpx; letter-spacing: 2rpx;
+}
+.tag.ok { color: #8a9a7b; border-color: #c8d2bd; }
+
+.c-row { display: flex; align-items: baseline; padding: 10rpx 0; }
+.c-k { width: 140rpx; font-size: 21rpx; color: #a8967f; letter-spacing: 2rpx; }
+.c-v { flex: 1; font-size: 25rpx; color: #4a4038; word-break: break-all; }
+.c-v.link { color: #7a5a3f; text-decoration: underline; }
+.c-v.dim { color: #c4b19a; }
+
+.c-msg {
+  margin-top: 16rpx; padding: 20rpx 20rpx; background: #f7f2ea;
+  border-left: 3rpx solid #d9c9b3; font-size: 23rpx; color: #4a4038; line-height: 1.9;
+}
+
+.c-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 22rpx; padding-top: 20rpx; border-top: 1rpx solid #f4ece1;
+}
+.c-time { font-size: 19rpx; color: #b3a493; letter-spacing: 1rpx; }
+.c-act { font-size: 21rpx; color: #7a5a3f; letter-spacing: 2rpx; }
+
+.safe { height: 80rpx; }

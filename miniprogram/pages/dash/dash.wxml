@@ -1,0 +1,68 @@
+<view class="page">
+  <view class="bar" style="padding-top:{{statusH}}px">
+    <view class="back" bindtap="goHome">‹</view>
+    <view class="bar-t">后台</view>
+    <view class="sp"></view>
+  </view>
+
+  <view class="hd">
+    <view class="kicker">Studio Admin</view>
+    <view class="name serif">{{profile.brand || 'WZ摄影'}}</view>
+    <view class="en">{{profile.brand_en || 'WZ · WEDDING'}} · v1.2</view>
+  </view>
+
+  <view class="stats">
+    <view class="stat">
+      <view class="n serif">{{newCount}}</view>
+      <view class="l">新预约</view>
+    </view>
+    <view class="stat mid">
+      <view class="n serif">{{totalLeads}}</view>
+      <view class="l">全部预约</view>
+    </view>
+    <view class="stat">
+      <view class="n serif">{{workCount}}</view>
+      <view class="l">作品场次</view>
+    </view>
+  </view>
+
+  <view class="menu">
+    <view class="row" bindtap="goLeads">
+      <view class="rl">
+        <view class="rt serif">预约与线索</view>
+        <view class="rs">客户填的婚期和联系方式</view>
+      </view>
+      <view class="ra {{newCount ? 'hot' : ''}}">{{newCount ? newCount + ' 条新' : '›'}}</view>
+    </view>
+
+    <view class="row" bindtap="goWorks">
+      <view class="rl">
+        <view class="rt serif">作品管理</view>
+        <view class="rs">增删场次、换封面、调顺序</view>
+      </view>
+      <view class="ra">›</view>
+    </view>
+
+    <view class="row" bindtap="goPackages">
+      <view class="rl">
+        <view class="rt serif">套餐与价格</view>
+        <view class="rs">档位、包含项、加片单价、条款</view>
+      </view>
+      <view class="ra">›</view>
+    </view>
+
+    <view class="row" bindtap="goProfile">
+      <view class="rl">
+        <view class="rt serif">品牌简介</view>
+        <view class="rs">名字、微信号、门店文案</view>
+      </view>
+      <view class="ra">›</view>
+    </view>
+  </view>
+
+  <view class="tip">客户看不到这一页。改完内容，客户重新进入小程序即可看到最新。</view>
+
+  <view class="logout" bindtap="logout">退出管理</view>
+
+  <view class="safe"></view>
+</view>
