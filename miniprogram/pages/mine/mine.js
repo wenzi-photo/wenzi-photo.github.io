@@ -7,14 +7,20 @@ Page({
   data: {
     profile: {},
     isAdmin: false,
-    leadCount: 0
+    leadCount: 0,
+    swipeX: 0,
+    swipeTransition: 'none'
   },
 
   onTouchStart: nav.onTouchStart,
+  onTouchMove: nav.onTouchMove,
   onTouchEnd: nav.onTouchEnd,
   noop: nav.noop,
 
   async onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 4 });
+    }
     const isAdmin = await auth.checkAdmin();
     this.setData({ isAdmin });
     this.load(isAdmin);

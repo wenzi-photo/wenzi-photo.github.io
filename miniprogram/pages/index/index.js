@@ -13,10 +13,13 @@ Page({
     isAdmin: false,
     heroImg: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg',
     slides: ['https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg'],
+    swipeX: 0,
+    swipeTransition: 'none',
     year: new Date().getFullYear()
   },
 
   onTouchStart: nav.onTouchStart,
+  onTouchMove: nav.onTouchMove,
   onTouchEnd: nav.onTouchEnd,
   noop: nav.noop,
 
@@ -25,6 +28,9 @@ Page({
   },
 
   async onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 0 });
+    }
     this.setData({ isAdmin: await auth.checkAdmin() });
     // 从别处返回时，若套餐被改过，轻量刷新
     if (this._loadedOnce) this.loadFeatured();

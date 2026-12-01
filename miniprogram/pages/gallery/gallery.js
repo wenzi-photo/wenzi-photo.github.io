@@ -15,10 +15,13 @@ Page({
     showCats: false,
     activeCat: '全部',
     all: [],
-    list: []
+    list: [],
+    swipeX: 0,
+    swipeTransition: 'none'
   },
 
   onTouchStart: nav.onTouchStart,
+  onTouchMove: nav.onTouchMove,
   onTouchEnd: nav.onTouchEnd,
   noop: nav.noop,
 
@@ -27,6 +30,9 @@ Page({
   },
 
   onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 1 });
+    }
     const cat = app.globalData.galleryCategory;
     if (cat) {
       app.globalData.galleryCategory = '';

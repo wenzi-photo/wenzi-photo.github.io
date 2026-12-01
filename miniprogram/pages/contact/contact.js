@@ -15,10 +15,13 @@ Page({
       message: ''
     },
     submitting: false,
-    done: false
+    done: false,
+    swipeX: 0,
+    swipeTransition: 'none'
   },
 
   onTouchStart: nav.onTouchStart,
+  onTouchMove: nav.onTouchMove,
   onTouchEnd: nav.onTouchEnd,
   noop: nav.noop,
 
@@ -27,6 +30,9 @@ Page({
   },
 
   onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 3 });
+    }
     const want = app.globalData.bookingPackage;
     if (want && this.data.pkgNames.length) {
       app.globalData.bookingPackage = '';

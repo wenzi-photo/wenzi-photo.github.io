@@ -65,4 +65,4 @@ page { background: #f7f2ea; }
   text-align: center; font-size: 19rpx; color: #c9b9a4;
   letter-spacing: 3rpx; margin-top: 60rpx;
 }
-.safe { height: 60rpx; }
+.safe { height: calc(130rpx + env(safe-area-inset-bottom)); }

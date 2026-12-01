@@ -1,5 +1,6 @@
 /* pages/contact/contact.wxss */
-.page { min-height: 100vh; background: #f7f2ea; padding-bottom: 60rpx; }
+.page { min-height: 100vh; background: #f7f2ea; padding-bottom: 130rpx; }
+.safe-b { height: calc(130rpx + env(safe-area-inset-bottom)); }
 
 .head { padding: 80rpx 40rpx 30rpx; }
 .head .sub { margin-top: 18rpx; }

@@ -58,4 +58,4 @@
 .ext-sub { font-size: 23rpx; color: #7d6a58; line-height: 1.6; margin-top: 8rpx; }
 .ext-arrow { flex-shrink: 0; width: 34rpx; height: 34rpx; padding: 0 10rpx; }
 
-.tail { height: 40rpx; }
+.tail, .safe-b { height: calc(130rpx + env(safe-area-inset-bottom)); }

@@ -1,5 +1,5 @@
 <!-- pages/pricing/pricing.wxml -->
-<view class="page" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+<view class="page" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd" style="transform: translateX({{swipeX}}px); transition: {{swipeTransition}};">
 
   <view class="head">
     <view class="en">WEDDING · PHOTOGRAPHY</view>

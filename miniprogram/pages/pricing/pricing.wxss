@@ -47,3 +47,5 @@
 .cta { padding: 40rpx 40rpx 20rpx; }
 
 .price-row { display: flex; align-items: baseline; justify-content: center; }
+
+.safe-b { height: calc(130rpx + env(safe-area-inset-bottom)); }

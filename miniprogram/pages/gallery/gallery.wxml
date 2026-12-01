@@ -1,5 +1,5 @@
 <!-- pages/gallery/gallery.wxml -->
-<view class="page" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+<view class="page" bindtouchstart="onTouchStart" bindtouchmove="onTouchMove" bindtouchend="onTouchEnd" style="transform: translateX({{swipeX}}px); transition: {{swipeTransition}};">
 
   <view class="head">
     <view class="kicker">Portfolio</view>
@@ -7,7 +7,7 @@
     <view class="sub">每一场都不一样，这里放的是我拍过的一些瞬间。</view>
   </view>
 
-  <scroll-view wx:if="{{showCats}}" class="cats" scroll-x enable-flex show-scrollbar="{{false}}" catchtouchend="noop">
+  <scroll-view wx:if="{{showCats}}" class="cats" scroll-x enable-flex show-scrollbar="{{false}}" catchtouchmove="noop" catchtouchend="noop">
     <view class="cat-row">
       <view
         class="cat {{activeCat===item?'on':''}}"
