@@ -2,44 +2,63 @@
   <view class="hd">
     <view class="kicker">Leads</view>
     <view class="h1 serif">预约</view>
-    <view class="sub">客户在小程序里提交的咨询，按时间倒序。点联系方式可复制。</view>
+    <view class="sub">客户在小程序里提交的咨询，按时间倒序。左滑条目可标已读 / 未读、删除。点联系方式可复制。</view>
   </view>
 
   <view wx:if="{{loading}}" class="empty">读档中…</view>
   <view wx:elif="{{err}}" class="empty">{{err}}</view>
   <view wx:elif="{{!list.length}}" class="empty">
     还没有客户提交。
-客户走微信客服或直接加你，都不会出现在这里。
+    客户走微信客服或直接加你，都不会出现在这里。
   </view>
 
-  <view class="card" wx:for="{{list}}" wx:key="_code">
-    <view class="c-top">
-      <view class="c-name serif">{{item.name || '未留名'}}</view>
-      <view class="tag {{item.done ? 'ok' : ''}}">{{item.statusText}}</view>
+  <view class="cell" wx:for="{{list}}" wx:key="_code">
+    <!-- 右侧操作区：标已读/未读、删除 -->
+    <view class="cell-actions">
+      <view class="act act-read" data-code="{{item._code}}" bindtap="toggleRead">
+        {{item.unread ? '标已读' : '标未读'}}
+      </view>
+      <view class="act act-del" data-code="{{item._code}}" bindtap="onDelete">删除</view>
     </view>
 
-    <view class="c-row" data-v="{{item.contact}}" bindtap="copyContact">
-      <text class="c-k">微信/手机</text>
-      <text class="c-v {{item.contact ? 'link' : 'dim'}}">{{item.contact || '未填'}}</text>
-    </view>
+    <!-- 可拖动的卡片主体 -->
+    <view
+      class="cell-main {{item.open ? 'open' : ''}}"
+      data-code="{{item._code}}"
+      bindtouchstart="onTouchStart"
+      bindtouchmove="onTouchMove"
+      bindtouchend="onTouchEnd"
+      bindtap="onCellTap"
+    >
+      <view class="card">
+        <view class="c-top">
+          <view class="c-name serif">
+            <view class="dot {{item.unread ? 'on' : ''}}"></view>
+            {{item.name || '未留名'}}
+          </view>
+          <view class="tag {{item.done ? 'ok' : ''}}">{{item.statusText}}</view>
+        </view>
 
-    <view class="c-row">
-      <text class="c-k">婚期</text>
-      <text class="c-v">{{item.date || '未定'}}</text>
-    </view>
+        <view class="c-row" data-v="{{item.contact}}" bindtap="copyContact">
+          <text class="c-k">微信/手机</text>
+          <text class="c-v {{item.contact ? 'link' : 'dim'}}">{{item.contact || '未填'}}</text>
+        </view>
 
-    <view class="c-row" wx:if="{{item.pkg}}">
-      <text class="c-k">意向</text>
-      <text class="c-v">{{item.pkg}}</text>
-    </view>
+        <view class="c-row">
+          <text class="c-k">婚期</text>
+          <text class="c-v">{{item.date || '未定'}}</text>
+        </view>
 
-    <view class="c-msg" wx:if="{{item.message}}">{{item.message}}</view>
+        <view class="c-row" wx:if="{{item.pkg}}">
+          <text class="c-k">意向</text>
+          <text class="c-v">{{item.pkg}}</text>
+        </view>
 
-    <view class="c-foot">
-      <text class="c-time">{{item.timeText}}</text>
-      <view class="c-acts">
-        <text class="c-act" data-code="{{item._code}}" bindtap="toggle">{{item.done ? '标记待联系' : '标记已联系'}}</text>
-        <text class="c-del" data-code="{{item._code}}" bindtap="onDelete">删除</text>
+        <view class="c-msg" wx:if="{{item.message}}">{{item.message}}</view>
+
+        <view class="c-foot">
+          <text class="c-time">{{item.timeText}}</text>
+        </view>
       </view>
     </view>
   </view>

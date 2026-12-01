@@ -451,7 +451,7 @@ async function listLeads() {
     try {
       o = JSON.parse(codec.decode(d.payload)) || {};
     } catch (e) {}
-    o._id = d._id || '';
+    o._id = d._id || d.id || '';
     o._code = d.code || '';
     o._at = d.saved_at || 0;
     return o;
@@ -461,22 +461,45 @@ async function listLeads() {
 
 // 删除一条预约线索（按 code 定位 photos 记录并移除；leads 集合尽力同步）
 async function deleteLead(code) {
-  if (!code) return;
+  if (!code) throw new Error('缺少记录编号');
   const db = await cloud.getDB();
   const r = await db.collection('photos')
     .where({ event_id: 'site-leads' })
-    .limit(50)
+    .limit(100)
     .get();
-  const target = (r.data || []).find(d => d.code === code);
-  if (!target) return;
-  await db.collection('photos').doc(target._id).remove();
+  const rows = r.data || [];
+  const target = rows.find(d => (d.code || '') === code);
+  if (!target) throw new Error('记录不存在或已被删除');
+  const docId = target._id || target.id;
+
+  let removed = false;
+  let lastErr = null;
+  // 方式一：按主键删除
+  if (docId) {
+    try {
+      await db.collection('photos').doc(docId).remove();
+      removed = true;
+    } catch (e) { lastErr = e; }
+  }
+  // 方式二：按条件批量删除兜底
+  if (!removed) {
+    try {
+      await db.collection('photos').where({ event_id: 'site-leads', code }).remove();
+      removed = true;
+    } catch (e) { lastErr = e; }
+  }
+  if (!removed) {
+    throw new Error((lastErr && (lastErr.message || lastErr.code)) || '删除被权限拒绝');
+  }
+
+  // 同步清理 leads 集合（尽力，不阻塞主流程）
   try {
     const doc = JSON.parse(codec.decode(target.payload) || '{}');
     const lr = await db.collection('leads')
       .where({ created_at: doc.created_at, contact: doc.contact })
       .get();
     (lr.data || []).forEach(x => {
-      try { db.collection('leads').doc(x._id).remove(); } catch (e) {}
+      try { db.collection('leads').doc(x._id || x.id).remove(); } catch (e) {}
     });
   } catch (e) {}
 }
