@@ -26,9 +26,6 @@
 
     <!-- 主视觉 -->
     <view class="hero-inner">
-      <view class="monogram serif">WZ</view>
-      <view class="monogram-line"></view>
-      <view class="brand serif">{{profile.brand || 'WZ摄影'}}</view>
       <view class="brand-en-sub">WENZI WEDDING</view>
       <view class="slogan serif">{{profile.slogan || '把这一天，拍成能看一辈子的样子'}}</view>
       <view class="meta">
