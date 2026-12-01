@@ -18,7 +18,7 @@
     <view class="row" bindtap="goBooking" hover-class="row-hover">
       <image class="ri-ic" src="/images/tab-booking.png" mode="aspectFit" />
       <view class="ri">
-        <view class="rt serif">预约档期</view>
+        <view class="rt serif">档期咨询</view>
         <view class="rs">填婚期和联系方式，摄影师回你档期</view>
       </view>
       <image class="ra ra-img" src="/images/ic-arrow.png" mode="aspectFit" />
@@ -27,7 +27,7 @@
     <view class="row" bindtap="goWorks" hover-class="row-hover">
       <image class="ri-ic" src="/images/tab-works.png" mode="aspectFit" />
       <view class="ri">
-        <view class="rt serif">关于作品</view>
+        <view class="rt serif">作品集</view>
         <view class="rs">婚礼现场与成片作品集</view>
       </view>
       <image class="ra ra-img" src="/images/ic-arrow.png" mode="aspectFit" />
@@ -45,7 +45,7 @@
     <view class="row" bindtap="copyWechat" hover-class="row-hover">
       <image class="ri-ic" src="/images/ic-wechat.png" mode="aspectFit" />
       <view class="ri">
-        <view class="rt serif">联系我</view>
+        <view class="rt serif">联系</view>
         <view class="rs">点击复制微信号，档期咨询更快</view>
       </view>
       <view class="ra">添加</view>
