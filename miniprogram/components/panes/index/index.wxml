@@ -1,5 +1,5 @@
 <view class="home">
-  <scroll-view scroll-y class="home-scroll" enhanced show-scrollbar="{{false}}" scroll-top="{{scrollTop}}" scroll-with-animation="{{false}}" bindscroll="onScroll" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+  <scroll-view scroll-y class="home-scroll" enhanced show-scrollbar="{{false}}" scroll-top="{{scrollTop}}" scroll-with-animation="{{animating}}" bindscroll="onScroll" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
 
     <!-- 半屏轮播：图内左右滑换轮播；顶部不触发外层切页，下滑进入介绍 -->
     <view class="hero {{animating ? 'snapping' : ''}}" style="--p:{{heroP}}">
