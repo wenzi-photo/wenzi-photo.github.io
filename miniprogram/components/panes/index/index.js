@@ -64,29 +64,37 @@ Component({
       }
     },
 
-    onTouchStart() { this._dragging = true; },
+    onTouchStart() {
+      this._dragging = true;
+      this._startTop = this._lastTop || 0;
+      this._startTime = Date.now();
+    },
 
-    // 手势结束：越过阈值就收起并停在个人介绍顶部（解锁进桌面），否则回弹到轮播
+    // 手势结束：轻划或快速甩动即吸附收起 / 回弹全屏，不用划很长；到位后停在介绍顶部
     onTouchEnd() {
       this._dragging = false;
       if (this._snapping || !this.data.heroH) return;
       const top = this._lastTop || 0;
-      const TH = this.data.heroH * 0.35;
+      const TH = this.data.heroH * 0.18;
+      const dt = Date.now() - (this._startTime || Date.now());
+      const dy = top - (this._startTop || 0);
+      const v = dt > 0 ? dy / dt : 0; // px/ms，上滑为正
 
-      // 已在介绍页：只有继续下拉回到顶部附近才展开，正文浏览时不干预位置
+      // 已在介绍页：回落到顶部附近，或在交界区快速下拉，才恢复全屏；正文深处不干预
       if (this.data.collapsed) {
-        if (top < TH) {
+        const nearTop = top < this.data.heroH * 0.5;
+        if (top < TH || (nearTop && v < -0.25)) {
           this._snapping = true;
           this.setData({ animating: true, scrollTop: 0, heroP: 0, collapsed: false });
           this.reportLock(true);
-          setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 360);
+          setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 300);
         }
         return;
       }
 
       this._snapping = true;
       this.setData({ animating: true });
-      if (top > TH) {
+      if (top > TH || v > 0.25) {
         // 收起：hero 完全让出，介绍区贴到视口顶部
         this.setData({ scrollTop: this.data.heroH, heroP: 1, collapsed: true });
         this.reportLock(false);
@@ -95,7 +103,7 @@ Component({
         this.setData({ scrollTop: 0, heroP: 0, collapsed: false });
         this.reportLock(true);
       }
-      setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 360);
+      setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 300);
     },
 
     reportLock(locked) {
