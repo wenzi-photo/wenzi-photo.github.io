@@ -1,7 +1,14 @@
 {
   "description": "蚊子婚礼跟拍选片小程序",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      { "type": "folder", "value": "node_modules" },
+      { "type": "folder", "value": "tests" },
+      { "type": "file", "value": "**/*.map" },
+      { "type": "file", "value": "**/*.ts" },
+      { "type": "file", "value": "qr.png" },
+      { "type": "file", "value": "package-lock.json" }
+    ],
     "include": []
   },
   "setting": {
