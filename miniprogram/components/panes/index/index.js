@@ -75,7 +75,7 @@ Component({
       this._dragging = false;
       if (this._snapping || !this.data.heroH) return;
       const top = this._lastTop || 0;
-      const TH = this.data.heroH * 0.18;
+      const TH = this.data.heroH * 0.12;
       const dt = Date.now() - (this._startTime || Date.now());
       const dy = top - (this._startTop || 0);
       const v = dt > 0 ? dy / dt : 0; // px/ms，上滑为正
@@ -83,18 +83,18 @@ Component({
       // 已在介绍页：回落到顶部附近，或在交界区快速下拉，才恢复全屏；正文深处不干预
       if (this.data.collapsed) {
         const nearTop = top < this.data.heroH * 0.5;
-        if (top < TH || (nearTop && v < -0.25)) {
+        if (top < TH || (nearTop && v < -0.18)) {
           this._snapping = true;
           this.setData({ animating: true, scrollTop: 0, heroP: 0, collapsed: false });
           this.reportLock(true);
-          setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 300);
+          setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 150);
         }
         return;
       }
 
       this._snapping = true;
       this.setData({ animating: true });
-      if (top > TH || v > 0.25) {
+      if (top > TH || v > 0.18) {
         // 收起：hero 完全让出，介绍区贴到视口顶部
         this.setData({ scrollTop: this.data.heroH, heroP: 1, collapsed: true });
         this.reportLock(false);
@@ -103,7 +103,7 @@ Component({
         this.setData({ scrollTop: 0, heroP: 0, collapsed: false });
         this.reportLock(true);
       }
-      setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 300);
+      setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 150);
     },
 
     reportLock(locked) {
