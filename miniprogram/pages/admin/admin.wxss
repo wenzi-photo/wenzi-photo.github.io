@@ -197,9 +197,10 @@ page { background: #f7f2ea; }
 .cur-empty { font-size: 22rpx; color: #a8967f; padding: 18rpx 4rpx; }
 
 .picker-label { font-size: 22rpx; color: #a8967f; margin-bottom: 16rpx; letter-spacing: 1rpx; }
-.picker-grid { display: flex; flex-wrap: wrap; flex: 1; }
+.picker-grid { height: 38vh; }
+.grid { display: flex; flex-wrap: wrap; }
 .gcell {
-  position: relative; width: 31.5%; height: 258rpx;
+  position: relative; width: calc((100% - 28rpx) / 3); height: 258rpx;
   margin: 0 14rpx 14rpx 0; border-radius: 6rpx; overflow: hidden;
   background: #ece1d2;
 }
