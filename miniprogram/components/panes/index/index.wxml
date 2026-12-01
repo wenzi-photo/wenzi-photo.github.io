@@ -1,102 +1,97 @@
-<scroll-view scroll-y class="home" enhanced show-scrollbar="{{false}}" bindscroll="onScroll">
+<view class="home">
+  <scroll-view scroll-y class="home-scroll" enhanced show-scrollbar="{{false}}" bindscroll="onScroll">
 
-  <!-- 半屏轮播：图内左右滑换轮播；顶部不触发外层切页，下滑进入介绍 -->
-  <view class="hero">
-    <swiper
-      class="hero-swiper"
-      circular
-      autoplay="{{slides.length > 1}}"
-      interval="1500"
-      duration="600"
-      indicator-dots="{{slides.length > 1}}"
-      indicator-color="rgba(255,250,243,.35)"
-      indicator-active-color="rgba(255,250,243,.9)"
-    >
-      <swiper-item wx:for="{{slides}}" wx:key="*this">
-        <image class="hero-bg" src="{{item}}" mode="aspectFill" />
-      </swiper-item>
-    </swiper>
-    <view class="hero-shade"></view>
-    <view class="hero-fade"></view>
+    <!-- 半屏轮播：图内左右滑换轮播；顶部不触发外层切页，下滑进入介绍 -->
+    <view class="hero">
+      <swiper
+        class="hero-swiper"
+        circular
+        autoplay="{{slides.length > 1}}"
+        interval="1500"
+        duration="600"
+        indicator-dots="{{slides.length > 1}}"
+        indicator-color="rgba(255,250,243,.35)"
+        indicator-active-color="rgba(255,250,243,.9)"
+      >
+        <swiper-item wx:for="{{slides}}" wx:key="*this">
+          <image class="hero-bg" src="{{item}}" mode="aspectFill" />
+        </swiper-item>
+      </swiper>
+      <view class="hero-shade"></view>
+      <view class="hero-fade"></view>
 
-    <!-- 顶部英文 -->
-    <view class="hero-top">
-      <text class="en-top">{{profile.brandLine || 'WENZI · WEDDING PHOTOGRAPHY'}}</text>
-    </view>
+      <!-- 顶部英文 -->
+      <view class="hero-top">
+        <text class="en-top">{{profile.brandLine || 'WENZI · WEDDING PHOTOGRAPHY'}}</text>
+      </view>
 
-    <!-- 主视觉 -->
-    <view class="hero-inner">
-      <view class="brand-cn serif">{{profile.brand || '文子婚礼摄影'}}</view>
-      <view class="brand-en-sub">{{profile.brand_en || 'WENZI WEDDING'}}</view>
-      <view class="slogan serif">{{profile.slogan || '把这一天，拍成能看一辈子的样子'}}</view>
-      <view class="meta">
-        <text>{{profile.city || '广东 · 高州'}}</text>
-        <text class="dot">·</text>
-        <text>{{profile.years || 8}} 年</text>
-        <text class="dot">·</text>
-        <text>单人跟拍</text>
+      <!-- 主视觉 -->
+      <view class="hero-inner">
+        <view class="brand-cn serif">{{profile.brand || '文子婚礼摄影'}}</view>
+        <view class="brand-en-sub">{{profile.brand_en || 'WENZI WEDDING'}}</view>
+        <view class="slogan serif">{{profile.slogan || '把这一天，拍成能看一辈子的样子'}}</view>
+        <view class="meta">
+          <text>{{profile.city || '广东 · 高州'}}</text>
+          <text class="dot">·</text>
+          <text>{{profile.years || 8}} 年</text>
+          <text class="dot">·</text>
+          <text>单人跟拍</text>
+        </view>
+      </view>
+
+      <!-- 左侧轮播引导 -->
+      <view class="side-hint hint-left">
+        <view class="chev chev-left"></view>
+      </view>
+
+      <!-- 下滑引导 -->
+      <view class="down-hint">
+        <view class="down-chevrons">
+          <view class="dchev"></view>
+          <view class="dchev dchev-2"></view>
+        </view>
+        <text class="down-txt">下滑</text>
       </view>
     </view>
 
-    <!-- 左右轮播引导 -->
-    <view class="side-hint hint-left">
-      <view class="chev chev-left"></view>
-    </view>
-    <view class="side-hint hint-right">
-      <view class="chevrons">
-        <view class="chev"></view>
-        <view class="chev chev-2"></view>
-        <view class="chev chev-3"></view>
+    <!-- 下半屏：个人介绍 / 服务 / 流程 / 设备 -->
+    <view class="home-body">
+      <view class="block">
+        <view class="b-title serif">个人介绍</view>
+        <view class="intro serif">{{profile.intro}}</view>
       </view>
-    </view>
 
-    <!-- 下滑引导 -->
-    <view class="down-hint">
-      <view class="down-chevrons">
-        <view class="dchev"></view>
-        <view class="dchev dchev-2"></view>
+      <view class="block">
+        <view class="b-title serif">拍什么</view>
+        <view class="tags">
+          <view class="tag" wx:for="{{profile.services}}" wx:key="*this">{{item}}</view>
+        </view>
       </view>
-      <text class="down-txt">下滑</text>
+
+      <view class="block">
+        <view class="b-title serif">怎么拍</view>
+        <view class="step" wx:for="{{profile.process}}" wx:key="t">
+          <view class="step-t serif">{{item.t}}</view>
+          <view class="step-d">{{item.d}}</view>
+        </view>
+      </view>
+
+      <view class="block">
+        <view class="b-title serif">用什么拍</view>
+        <view class="eq" wx:for="{{profile.equipment}}" wx:key="*this">{{item}}</view>
+      </view>
+
+      <view class="home-safe"></view>
     </view>
+  </scroll-view>
+
+  <!-- 右侧常驻引导：切到作品页（固定右中，同作品页滑动样式） -->
+  <view class="swipe-hint" bindtap="goWorks">
+    <view class="chevrons">
+      <view class="chev"></view>
+      <view class="chev chev-2"></view>
+      <view class="chev chev-3"></view>
+    </view>
+    <text class="swipe-txt">作品</text>
   </view>
-
-  <!-- 下半屏：个人介绍 / 服务 / 流程 / 设备 -->
-  <view class="home-body">
-    <view class="block">
-      <view class="b-title serif">个人介绍</view>
-      <view class="intro serif">{{profile.intro}}</view>
-    </view>
-
-    <view class="block">
-      <view class="b-title serif">拍什么</view>
-      <view class="tags">
-        <view class="tag" wx:for="{{profile.services}}" wx:key="*this">{{item}}</view>
-      </view>
-    </view>
-
-    <view class="block">
-      <view class="b-title serif">怎么拍</view>
-      <view class="step" wx:for="{{profile.process}}" wx:key="t">
-        <view class="step-t serif">{{item.t}}</view>
-        <view class="step-d">{{item.d}}</view>
-      </view>
-    </view>
-
-    <view class="block">
-      <view class="b-title serif">用什么拍</view>
-      <view class="eq" wx:for="{{profile.equipment}}" wx:key="*this">{{item}}</view>
-    </view>
-
-    <!-- 介绍区右滑引导：切到作品页 -->
-    <view class="next-hint" bindtap="goWorks">
-      <text class="next-txt">右滑查看作品</text>
-      <view class="next-chevrons">
-        <view class="nchev"></view>
-        <view class="nchev nchev-2"></view>
-      </view>
-    </view>
-
-    <view class="home-safe"></view>
-  </view>
-
-</scroll-view>
+</view>
