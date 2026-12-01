@@ -6,8 +6,11 @@ Page({
     work: { id: '', title: '', en: '', cat: '出阁', date: '', place: '', cover: '', photos: [] },
     cats: ['出阁', '喜宴', '婚礼', '婚纱', '纪实', '人像'],
     saving: false,
-    uploading: false
+    uploading: false,
+    showCoverPicker: false
   },
+
+  noop() {},
 
   onLoad() {
     const ctx = wx.getStorageSync('edit_ctx') || {};
@@ -48,17 +51,23 @@ Page({
       itemList: ['从已有照片里选封面', '上传新照片'],
       success: (r) => {
         if (r.tapIndex === 0) {
-          wx.showActionSheet({
-            itemList: photos.map((u, i) => '第 ' + (i + 1) + ' 张'),
-            success: (rr) => {
-              if (photos[rr.tapIndex]) this.setCover(photos[rr.tapIndex]);
-            }
-          });
+          this.setData({ showCoverPicker: true });
         } else {
           this.onAdd();
         }
       }
     });
+  },
+
+  closeCoverPicker() {
+    this.setData({ showCoverPicker: false });
+  },
+
+  onPickCover(e) {
+    const url = e.currentTarget.dataset.url;
+    if (!url) return;
+    this.setCover(url);
+    this.setData({ showCoverPicker: false });
   },
 
   onPickPhoto(e) {
