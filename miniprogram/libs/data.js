@@ -3,8 +3,20 @@
 const cloud = require('./cloud');
 const codec = require('./codec');
 
-// PG 云存储桶名（仅用于上传时 cloudPath 首段）
+// 云环境与底层桶标识（PG 模式 fileID 第二段为底层 COS 桶 ID，不是桶名）
+const ENV_ID = 'wenzi-photo-d5g7d8v4ld307c0af';
+const COS_BUCKET_ID = '7765-wenzi-photo-d5g7d8v4ld307c0af-1307328963';
+// PG 云存储桶名（上传 cloudPath 首段、fileID 路径段均用它）
 const BUCKET = 'photos';
+
+// 桶内对象 key（可带或不带 photos/ 前缀）→ 标准 cloud:// fileID
+// 结构：cloud://<env>.<底层COS桶ID>/<桶名>/<对象路径>
+function toCloudFileID(key) {
+  if (!key) return '';
+  if (/^cloud:\/\//.test(key) || /^https?:\/\//.test(key)) return key;
+  const k = String(key).replace(/^photos\//, '').replace(/^\/+/, '');
+  return 'cloud://' + ENV_ID + '.' + COS_BUCKET_ID + '/' + BUCKET + '/' + k;
+}
 
 // 图片地址归一：
 // - http(s) 直链、cloud:// fileID 原样返回（fileID 由 uploadFile 返回，前端不手拼）；
@@ -518,6 +530,7 @@ module.exports = {
   saveSite,
   setAdmins,
   uploadCover,
+  toCloudFileID,
   getProfile,
   getPackages,
   getWorks,

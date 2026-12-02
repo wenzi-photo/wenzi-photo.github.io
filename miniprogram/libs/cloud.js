@@ -14,8 +14,10 @@ async function getDB() {
   return ready();
 }
 
+// 原生 wx.cloud 不暴露 storage() 子模块；上传/下载/换链直接调用
+// wx.cloud.uploadFile / downloadFile / getTempFileURL。保留占位以兼容旧引用。
 async function getStorage() {
-  return wx.cloud.storage();
+  return null;
 }
 
 // 兼容旧调用：原生通道下图片以 fileID 直接填 <image src>，无需批量换签名链接。
