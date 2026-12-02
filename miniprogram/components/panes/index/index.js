@@ -82,63 +82,76 @@ Component({
       });
     },
 
-    onScroll(e) {
-      const top = (e.detail && e.detail.scrollTop) || 0;
-      this._lastTop = top;
-      const range = Math.max(1, (this.data.heroHeight || 0) - this.data.miniH);
-      const p = this.data.heroHeight ? Math.min(1, Math.max(0, top / range)) : 0;
+    // 按进度 0~1 刷新横幅高度与锁定状态
+    _applyP(p) {
       const boxH = this.data.heroHeight
         ? Math.round(this.data.heroHeight * (1 - p) + this.data.miniH * p)
         : 0;
+      this._p = p;
+      this._boxH = boxH;
       this.reportLock(p < 0.98);
-      if (Math.abs(p - (this._p || 0)) > 0.01 || boxH !== this._boxH) {
-        this._p = p;
-        this._boxH = boxH;
-        this.setData({ heroP: p, heroBoxH: boxH });
-      }
+      this.setData({ heroP: p, heroBoxH: boxH });
     },
 
-    onTouchStart() {
+    // —— 横幅层手势：首屏触摸落在固定横幅上，跟随手指原位收缩 ——
+    onHeroStart(e) {
       this._dragging = true;
-      this._startTop = this._lastTop || 0;
+      const t = (e.touches && e.touches[0]) || {};
+      this._startY = t.clientY || 0;
+      this._startP = this._p || 0;
       this._startTime = Date.now();
     },
 
-    // 手势结束：轻划或快速甩动即吸附收起 / 回弹全屏；到位后横幅停在小预览高度，介绍区可继续滚动
-    onTouchEnd() {
+    onHeroMove(e) {
+      if (!this._dragging || this._snapping || !this.data.heroHeight) return;
+      const t = (e.touches && e.touches[0]) || {};
+      const Y = t.clientY || this._startY;
+      const range = Math.max(1, this.data.heroHeight - this.data.miniH);
+      const dy = this._startY - Y; // 上滑为正
+      const p = Math.min(1, Math.max(0, this._startP + dy / range));
+      this._applyP(p);
+    },
+
+    onHeroEnd() {
       this._dragging = false;
       if (this._snapping || !this.data.heroHeight) return;
-      const top = this._lastTop || 0;
-      const range = Math.max(1, this.data.heroHeight - this.data.miniH);
-      const TH = range * 0.18;
+      const p = this._p || 0;
       const dt = Date.now() - (this._startTime || Date.now());
-      const dy = top - (this._startTop || 0);
-      const v = dt > 0 ? dy / dt : 0; // px/ms，上滑为正
-
-      // 已在介绍态：回落到顶部附近，或在交界区快速下拉，才恢复全屏
-      if (this.data.collapsed) {
-        const nearTop = top < range * 0.5;
-        if (top < TH || (nearTop && v < -0.25)) {
-          this._snapping = true;
-          this.setData({ animating: true, scrollTop: 0, heroP: 0, collapsed: false, heroBoxH: this.data.heroHeight });
-          this.reportLock(true);
-          setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 300);
-        }
-        return;
-      }
-
+      const v = dt > 0 ? p / (dt / 1000) : 0; // 粗略上滑速度 1/s
       this._snapping = true;
       this.setData({ animating: true });
-      if (top > TH || v > 0.25) {
-        // 收起：横幅缩到小预览高度，介绍区顶上
-        this.setData({ scrollTop: range, heroP: 1, collapsed: true, heroBoxH: this.data.miniH });
-        this.reportLock(false);
+
+      if (this.data.collapsed) {
+        // 已在介绍态：下拉过半则还原，否则保持收起
+        if (p < 0.5) this._expand(); else this._collapse();
+      } else if (p > 0.4 || v > 0.3) {
+        this._collapse();
       } else {
-        // 回弹：回到全屏轮播
-        this.setData({ scrollTop: 0, heroP: 0, collapsed: false, heroBoxH: this.data.heroHeight });
-        this.reportLock(true);
+        this._expand();
       }
       setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 300);
+    },
+
+    _collapse() {
+      this.setData({
+        scrollTop: Math.max(1, this.data.heroHeight - this.data.miniH),
+        heroP: 1, collapsed: true, heroBoxH: this.data.miniH
+      });
+      this.reportLock(false);
+    },
+
+    _expand() {
+      this.setData({
+        scrollTop: 0, heroP: 0, collapsed: false, heroBoxH: this.data.heroHeight
+      });
+      this.reportLock(true);
+    },
+
+    // 介绍区滚动：收起态下保持外层横滑解锁
+    onScroll(e) {
+      const top = (e.detail && e.detail.scrollTop) || 0;
+      this._lastTop = top;
+      if (this.data.collapsed) this.reportLock(false);
     },
 
     reportLock(locked) {
@@ -159,8 +172,8 @@ Component({
     expandHero() {
       if (this._snapping || !this.data.collapsed) return;
       this._snapping = true;
-      this.setData({ animating: true, scrollTop: 0, heroP: 0, collapsed: false, heroBoxH: this.data.heroHeight });
-      this.reportLock(true);
+      this.setData({ animating: true });
+      this._expand();
       setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 300);
     },
 

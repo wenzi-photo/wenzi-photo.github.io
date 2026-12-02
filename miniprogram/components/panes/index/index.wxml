@@ -3,6 +3,9 @@
   <view
     class="hero {{animating ? 'snapping' : ''}} {{collapsed ? 'is-mini' : ''}}"
     style="--p:{{heroP}}; {{heroBoxH ? 'height:' + heroBoxH + 'px;' : ''}}"
+    bindtouchstart="onHeroStart"
+    bindtouchmove="onHeroMove"
+    bindtouchend="onHeroEnd"
     bindtap="expandHero"
   >
     <view class="hero-card">
@@ -78,8 +81,6 @@
     scroll-top="{{scrollTop}}"
     scroll-with-animation="{{animating}}"
     bindscroll="onScroll"
-    bindtouchstart="onTouchStart"
-    bindtouchend="onTouchEnd"
     style="{{heroBoxH ? 'padding-top:' + heroBoxH + 'px;' : ''}}"
   >
     <view class="home-body {{collapsed ? 'mini' : ''}}">
