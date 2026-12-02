@@ -235,13 +235,13 @@
 
 /* 吸附收起/展开时：横幅高度、介绍区避让高度平滑过渡；拖动跟手时不启用过渡 */
 .hero.snapping {
-  transition: height .3s cubic-bezier(.22,.61,.36,1),
-              padding .3s ease,
+  transition: height .32s cubic-bezier(.25,.8,.3,1),
+              padding .32s ease,
               opacity .28s ease,
               transform .28s ease;
 }
 .home-scroll.snapping {
-  transition: padding-top .3s cubic-bezier(.22,.61,.36,1);
+  transition: padding-top .32s cubic-bezier(.25,.8,.3,1);
 }
 .hero.snapping .hero-inner,
 .hero.snapping .hero-top,
