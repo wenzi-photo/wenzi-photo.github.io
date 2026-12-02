@@ -1,10 +1,9 @@
-// libs/auth.js —— 管理员身份校验（openid 白名单 + 口令兜底）
+// libs/auth.js —— 管理员身份校验（openid 白名单）
 // 小程序拿不到微信号本身，只能拿到 openid；白名单存在站点配置 admins 数组里。
-// 取号走 js-sdk callFunction（见 libs/login.js）；取不到时回退旧口令门禁，避免锁死后台。
+// 取号走 js-sdk callFunction（见 libs/login.js）；仅白名单内的管理者 / 开发者可进入后台。
 const data = require('./data');
 const login = require('./login');
 
-const PWD = '8888';
 const ADMIN_KEY = 'admin_ok';
 
 // 取当前微信 openid（云函数换取，结果缓存到本地）
@@ -36,31 +35,25 @@ async function getAdmins() {
   }
 }
 
-// 是否管理员：白名单命中放行；取不到 openid 时回退口令门禁
+// 是否管理员：仅 openid 命中白名单（管理者 / 开发者）放行；其余一律不进入后台
 async function checkAdmin() {
   const openid = await getOpenid();
-  if (openid) {
-    const admins = await getAdmins();
-    if (admins.indexOf(openid) >= 0) {
-      markAdmin();
-      return true;
-    }
-    return false;
+  if (!openid) return false;
+  const admins = await getAdmins();
+  if (admins.indexOf(openid) >= 0) {
+    markAdmin();
+    return true;
   }
-  return wx.getStorageSync(ADMIN_KEY) === PWD;
+  return false;
 }
 
 // 标记本机已通过管理员校验（兼容旧页面的同步判断）
 function markAdmin() {
-  wx.setStorageSync(ADMIN_KEY, PWD);
+  wx.setStorageSync(ADMIN_KEY, '1');
 }
 
 function clearAdmin() {
   wx.removeStorageSync(ADMIN_KEY);
 }
 
-function checkPwd(pwd) {
-  return String(pwd || '').trim() === PWD;
-}
-
-module.exports = { PWD, isOpenid, getOpenid, getOpenidDbg, getAdmins, sanitizeAdmins, checkAdmin, markAdmin, clearAdmin, checkPwd };
+module.exports = { isOpenid, getOpenid, getOpenidDbg, getAdmins, sanitizeAdmins, checkAdmin, markAdmin, clearAdmin };

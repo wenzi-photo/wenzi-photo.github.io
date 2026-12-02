@@ -48,26 +48,22 @@ Page({
       this.boot();
       return;
     }
-    this.askPwd();
+    this.deny();
   },
 
-  // 口令兜底通道：白名单命中直接进；首个超管自动登记；其余展示编号拒绝
-  askPwd() {
+  // 非白名单（非管理者 / 开发者）：不提供口令入口，提示后退回上一页
+  deny() {
     wx.showModal({
-      title: '管理入口',
-      editable: true,
-      placeholderText: '输入口令',
-      success: (r) => {
-        if (r.confirm && auth.checkPwd(r.content)) {
-          // 口令为超管兜底：校验通过即进入后台；进后台后可点“把当前微信加为管理员”写回白名单。
-          auth.markAdmin();
-          this.boot();
-          return;
-        }
-        wx.showToast({ title: '口令不对', icon: 'none' });
-        setTimeout(() => wx.navigateBack(), 700);
+      title: '无权限',
+      content: '该入口仅管理员可用。',
+      showCancel: false,
+      confirmText: '返回',
+      success: () => {
+        wx.navigateBack({
+          fail: () => wx.reLaunch({ url: '/pages/main/main' })
+        });
       },
-      fail: () => wx.navigateBack()
+      fail: () => wx.reLaunch({ url: '/pages/main/main' })
     });
   },
 

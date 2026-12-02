@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 node_modules/
 _npm_backup/
+# 含小程序 AppSecret 的本地环境配置，不进仓库
+**/cloudbaserc.json

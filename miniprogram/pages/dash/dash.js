@@ -49,10 +49,10 @@ Page({
   goWorks() { wx.navigateTo({ url: '/pages/admin/admin?tab=works' }); },
   goPackages() { wx.navigateTo({ url: '/pages/admin/admin?tab=pricing' }); },
   goProfile() { wx.navigateTo({ url: '/pages/admin/admin?tab=brand' }); },
-  goHome() { wx.switchTab({ url: '/pages/index/index' }); },
+  goHome() { wx.switchTab({ url: '/pages/main/main' }); },
   logout() {
     auth.clearAdmin();
     wx.showToast({ title: '\u5df2\u9000\u51fa\u7ba1\u7406', icon: 'none' });
-    setTimeout(() => wx.switchTab({ url: '/pages/index/index' }), 700);
+    setTimeout(() => wx.switchTab({ url: '/pages/main/main' }), 700);
   }
 });

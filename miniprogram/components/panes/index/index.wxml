@@ -23,7 +23,6 @@
       <!-- 顶部英文 -->
       <view class="hero-top">
         <text class="en-top">{{profile.brandLine || 'WENZI · WEDDING PHOTOGRAPHY'}}</text>
-        <text class="ver-tag">v12023</text>
       </view>
 
       <!-- 主视觉 -->

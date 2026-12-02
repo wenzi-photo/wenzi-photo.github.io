@@ -69,18 +69,34 @@ button.c-card {
 .done-t { font-size: 40rpx; color: #7a5a3f; margin-bottom: 18rpx; }
 .done .btn { margin-top: 36rpx; }
 
-/* 客服入口 */
-.talk {
-  display: block; width: auto; margin: 22rpx 40rpx 0;
-  background: #fffdfa; border: 1rpx solid #d9c9b3; border-radius: 8rpx;
-  padding: 26rpx 0; line-height: 1.4; text-align: center;
+/* 提交成功后的操作按钮 */
+.act {
+  display: flex; align-items: center; gap: 22rpx;
+  margin-top: 22rpx; padding: 26rpx 26rpx;
+  border-radius: 14rpx; border: 1rpx solid transparent;
+  line-height: 1.35; box-sizing: border-box;
 }
-.talk::after { border: none; }
-.talk-t { display: block; font-size: 28rpx; color: #5c4630; letter-spacing: 3rpx; }
-.talk-s { display: block; font-size: 20rpx; color: #a8967f; letter-spacing: 2rpx; margin-top: 6rpx; }
-.talk.small { margin: 20rpx 0 0; padding: 20rpx 0; background: #f7f2ea; }
-.talk.small .talk-t,
-.talk.small text:first-child { font-size: 25rpx; }
+.act::after { border: none; }
+button.act { margin: 22rpx 0 0; font-family: inherit; line-height: 1.35; }
+.act-ic { width: 48rpx; height: 48rpx; flex: none; }
+.act-tx { flex: 1; min-width: 0; }
+.act-t { font-size: 27rpx; letter-spacing: 2rpx; }
+.act-s { font-size: 20rpx; letter-spacing: 1rpx; margin-top: 6rpx; }
+
+.act-primary { background: #E8F7EF; border-color: #B7E8CC; }
+.act-primary .act-ic { width: 52rpx; height: 52rpx; }
+.act-primary .act-t { color: #1f8a4d; }
+.act-primary .act-s { color: #5aa87e; }
+
+.act-ghost { background: #fffaf3; border-color: #e4d9ca; }
+.act-ghost .act-t { color: #3d3229; }
+.act-ghost .act-s { color: #a8967f; }
+
+.act-hover { opacity: .85; }
+.act-reset {
+  text-align: center; margin-top: 28rpx;
+  font-size: 23rpx; color: #a8967f; letter-spacing: 2rpx; padding: 10rpx 0;
+}
 
 .summary {
   margin: 24rpx 0 26rpx; padding: 22rpx 22rpx;

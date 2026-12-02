@@ -48,7 +48,6 @@
   font-size: 18rpx; letter-spacing: 8rpx;
   color: rgba(255,250,243,.72); text-transform: uppercase;
 }
-.ver-tag { display:block; margin-top:10rpx; font-size:16rpx; letter-spacing:2rpx; color:rgba(255,250,243,.5); }
 
 
 /* 主视觉 */

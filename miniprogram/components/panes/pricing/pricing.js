@@ -100,7 +100,7 @@ Component({
     },
 
     goBook() {
-      this.triggerEvent('switch-pane', { index: 3 });
+      this.triggerEvent('switch-pane', { index: 2 });
     }
   }
 });
