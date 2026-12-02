@@ -13,6 +13,7 @@
         indicator-dots="{{slides.length > 1}}"
         indicator-color="rgba(255,250,243,.35)"
         indicator-active-color="rgba(255,250,243,.9)"
+        bindchange="onSwiperChange"
       >
         <swiper-item wx:for="{{slides}}" wx:key="*this">
           <image class="hero-bg" src="{{item}}" mode="aspectFill" />
@@ -61,7 +62,7 @@
     </view>
 
     <!-- 下半屏：个人介绍 / 服务 / 流程 / 设备（背景图 + 恒定淡化遮罩） -->
-    <view class="home-body">
+    <view class="home-body {{collapsed ? 'mini' : ''}}">
       <image class="body-bg" src="{{bodyBg}}" mode="aspectFill" />
       <view class="body-mask"></view>
       <view class="body-top-fade"></view>
@@ -95,6 +96,17 @@
       </view>
     </view>
   </scroll-view>
+
+  <!-- 收起态顶部小预览条：大图缩成的缩略，点按还原 -->
+  <view class="mini-preview {{collapsed ? 'show' : ''}}" bindtap="expandHero">
+    <image class="mini-img" src="{{slides[current] || slides[0]}}" mode="aspectFill" />
+    <view class="mini-mask"></view>
+    <view class="mini-tx">
+      <view class="mini-cn serif">{{profile.brand || '文子婚礼摄影'}}</view>
+      <view class="mini-en">{{profile.brand_en || 'WENZI WEDDING'}}</view>
+    </view>
+    <view class="mini-chev"></view>
+  </view>
 
   <!-- 右侧常驻引导：切到作品页（固定右中，同作品页滑动样式） -->
   <view class="swipe-hint {{collapsed ? 'show' : ''}}" bindtap="goWorks">

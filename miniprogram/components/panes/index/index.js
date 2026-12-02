@@ -13,7 +13,8 @@ Component({
     collapsed: false,
     bodyBg: '/images/bg-lawn.jpg',
     tabBarH: 0,
-    heroHeight: 0
+    heroHeight: 0,
+    current: 0
   },
 
   lifetimes: {
@@ -145,6 +146,20 @@ Component({
     switchPane(index) {
       this.triggerEvent('switch-pane', { index });
     },
+
+    onSwiperChange(e) {
+      this.setData({ current: (e.detail && e.detail.current) || 0 });
+    },
+
+    // 点按小预览条：还原成全屏大图
+    expandHero() {
+      if (this._snapping || !this.data.collapsed) return;
+      this._snapping = true;
+      this.setData({ animating: true, scrollTop: 0, heroP: 0, collapsed: false });
+      this.reportLock(true);
+      setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 300);
+    },
+
     goWorks() { this.switchPane(1); },
     goContact() { this.switchPane(2); },
     goAbout() { wx.navigateTo({ url: '/pages/about/about' }); }
