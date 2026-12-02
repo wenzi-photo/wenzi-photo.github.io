@@ -3,16 +3,18 @@
 const cloud = require('./cloud');
 const codec = require('./codec');
 
-// PG 云存储桶名（cloudPath 首段必须为桶名）
+// PG 云存储桶名（仅用于上传时 cloudPath 首段）
 const BUCKET = 'photos';
 
-// 云存储相对路径 → fileID；http / cloud:// 原样返回；本地临时路径置空
+// 图片地址归一：
+// - http(s) 直链、cloud:// fileID 原样返回（fileID 由 uploadFile 返回，前端不手拼）；
+// - 代码包内本地路径（/images/...）原样返回；
+// - 历史裸相对路径 / 本地临时路径：原生通道无法据此定位对象，置空，避免被 image 当成页面相对路径加载报错。
 function toFileID(p) {
   if (!p) return '';
   if (/^https?:\/\//.test(p) || /^cloud:\/\//.test(p)) return p;
-  if (/^wxfile:|^http:\/\/tmp\//.test(p)) return '';
-  const env = (typeof getApp === 'function' && getApp().globalData && getApp().globalData.env) || '';
-  return env ? ('cloud://' + env + '.' + BUCKET + '/' + String(p).replace(/^\//, '')) : p;
+  if (/^\//.test(p)) return p;
+  return '';
 }
 
 const DEFAULT_PROFILE = {
@@ -412,7 +414,7 @@ async function getWork(workId) {
   }
 }
 
-// 图片地址归一：http 直达、cloud:// fileID 直读、云存储相对路径拼成 fileID；本地临时路径置空
+// 图片地址归一：http 直达、cloud:// fileID 直读、本地包路径原样；历史裸相对路径置空
 async function signPhotos(paths) {
   return (paths || []).filter(Boolean).map(toFileID);
 }

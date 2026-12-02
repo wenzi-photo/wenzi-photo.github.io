@@ -54,7 +54,6 @@
     ]
   },
   "style": "v2",
-  "navigateToMiniProgramAppIdList": ["wxc146ea0b70c7793d"],
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"
 }

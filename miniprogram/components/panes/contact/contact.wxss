@@ -79,7 +79,7 @@ button.c-card {
   line-height: 1.35; box-sizing: border-box;
 }
 .act::after { border: none; }
-button.act { margin: 14rpx 0 0; font-family: inherit; line-height: 1.35; }
+.act { margin: 14rpx 0 0; font-family: inherit; line-height: 1.35; }
 .act-ic { width: 40rpx; height: 40rpx; flex: none; }
 .act-tx { flex: 1; min-width: 0; }
 .act-t { font-size: 26rpx; letter-spacing: 2rpx; }
