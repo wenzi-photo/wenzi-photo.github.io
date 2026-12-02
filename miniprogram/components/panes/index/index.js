@@ -135,8 +135,7 @@ Component({
 
     _collapse() {
       this.setData({
-        scrollTop: Math.max(1, this.data.heroHeight - this.data.miniH),
-        heroP: 1, collapsed: true, heroBoxH: this.data.miniH
+        scrollTop: 0, heroP: 1, collapsed: true, heroBoxH: this.data.miniH
       });
       this.reportLock(false);
     },
@@ -155,33 +154,32 @@ Component({
       if (this.data.collapsed) this.reportLock(false);
     },
 
-    // —— 介绍区顶部下拉：收起态在内容顶部继续下拉，把横幅拉回全屏 ——
+    // —— 介绍区顶部下拉：收起态在内容顶部继续下拉，达到阈值还原成全屏 ——
+    // 拖动过程不实时改横幅高度，避免滚动区反复重排造成乱跳
     onBodyStart(e) {
       if (!this.data.collapsed) return;
       const t = (e.touches && e.touches[0]) || {};
       this._bodyStartY = t.clientY || 0;
       this._bodyTop = (this._lastTop || 0) <= 0;
+      this._bodyDy = 0;
       this._bodyDragging = true;
     },
 
     onBodyMove(e) {
-      if (!this.data.collapsed || !this._bodyDragging || !this._bodyTop || this._snapping) return;
+      if (!this.data.collapsed || !this._bodyDragging || !this._bodyTop) return;
       const t = (e.touches && e.touches[0]) || {};
       const Y = t.clientY || this._bodyStartY;
-      const range = Math.max(1, this.data.heroHeight - this.data.miniH);
-      const dy = Y - this._bodyStartY; // 下拉为正
-      const p = Math.min(1, Math.max(0, 1 - dy / range));
-      this._applyP(p);
+      this._bodyDy = Y - this._bodyStartY; // 下拉为正
+      if (this._bodyDy > 110) {
+        this._bodyDragging = false;
+        this._expand();
+      }
     },
 
     onBodyEnd() {
       if (!this.data.collapsed || !this._bodyDragging) return;
       this._bodyDragging = false;
-      const p = this._p || 0;
-      this._snapping = true;
-      this.setData({ animating: true });
-      if (p < 0.5) this._expand(); else this._collapse();
-      setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 300);
+      if (this._bodyTop && (this._bodyDy || 0) > 80) this._expand();
     },
 
     reportLock(locked) {
