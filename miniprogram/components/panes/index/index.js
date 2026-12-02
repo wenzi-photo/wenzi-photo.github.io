@@ -72,8 +72,9 @@ Component({
 
     _applyTabBarH(h) {
       const winH = this._winH, winW = this._winW || 375;
-      const miniH = Math.round(150 * winW / 750);
       const heroHeight = winH && h ? winH - h : 0;
+      // 收起态小图高度 ≈ 可用屏高的 1/3
+      const miniH = heroHeight ? Math.round(heroHeight / 3) : Math.round(150 * winW / 750);
       this.setData({
         tabBarH: h,
         miniH,
