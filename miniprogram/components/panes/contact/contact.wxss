@@ -18,7 +18,7 @@
   background: #E8F7EF; border: 1rpx solid #B7E8CC;
 }
 .c-card::after { border: none; }
-button.c-card {
+.c-card {
   margin: 0; font-family: inherit; line-height: 1.4;
   background: #E8F7EF; border: 1rpx solid #B7E8CC; color: inherit;
 }
