@@ -30,7 +30,7 @@
 }
 .hero-swiper {
   position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1;
-  transform: translateY(calc(var(--p, 0) * -28rpx));
+  transform: translateY(calc(var(--p, 0) * -48rpx));
 }
 .hero-bg { width: 100%; height: 100%; }
 
