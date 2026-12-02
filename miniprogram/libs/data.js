@@ -106,7 +106,7 @@ async function getSite(force) {
   if (!force && cache.site && fresh()) return cache.site;
   try {
     const db = await cloud.getDB();
-    const q = await db.collection('photos').where({ event_id: 'site-content' }).get();
+    const q = await db.collection('photos').where({ event_id: 'site-content' }).limit(100).get();
     const list = (q.data || []).filter((x) => x && x.payload);
     if (list.length) {
       list.sort((a, b) => String(b.code || '').localeCompare(String(a.code || '')));
