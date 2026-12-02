@@ -7,8 +7,6 @@
     "pages/pricing/pricing",
     "pages/contact/contact",
     "pages/about/about",
-    "pages/select/select",
-    "pages/viewer/viewer",
     "pages/admin/admin",
     "pages/dash/dash",
     "pages/leads/leads",

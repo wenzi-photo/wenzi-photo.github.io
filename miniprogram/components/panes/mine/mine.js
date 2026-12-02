@@ -55,7 +55,6 @@ Component({
     // 「关于作品」：切到作品集栏
     goWorks() { this.switchPane(1); },
 
-    goSelect() { wx.navigateTo({ url: '/pages/select/select' }); },
     goAbout() { wx.navigateTo({ url: '/pages/about/about' }); },
     goLeads() { wx.navigateTo({ url: '/pages/leads/leads' }); },
     goAdmin() { wx.navigateTo({ url: '/pages/admin/admin?tab=brand' }); },
