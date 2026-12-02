@@ -3,6 +3,7 @@
 
     <!-- 半屏轮播：图内左右滑换轮播；顶部不触发外层切页，下滑进入介绍 -->
     <view class="hero {{animating ? 'snapping' : ''}}" style="--p:{{heroP}}; {{heroHeight ? 'height:' + heroHeight + 'px;' : ''}}">
+      <view class="hero-card">
       <swiper
         class="hero-swiper"
         circular
@@ -55,6 +56,7 @@
           <view class="dchev"></view>
           <view class="dchev dchev-2"></view>
         </view>
+      </view>
       </view>
     </view>
 
