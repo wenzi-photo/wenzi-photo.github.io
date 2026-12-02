@@ -12,7 +12,7 @@ Page({
     return {
       title: '婚礼跟拍 ¥2180 · 单机全程跟拍',
       path: '/pages/pricing/pricing',
-      imageUrl: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg'
+      imageUrl: '/images/share.jpg'
     };
   }
 });

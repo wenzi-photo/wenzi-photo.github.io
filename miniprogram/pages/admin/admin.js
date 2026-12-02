@@ -77,20 +77,23 @@ Page({
       ['contactTitle', 'contactSub', 'contactOnlineT', 'contactWxT', 'notice'].forEach((k) => {
         if (site[k] === undefined || site[k] === null) site[k] = data.DEFAULT_PROFILE[k];
       });
-      site.heroSlides = Array.isArray(site.heroSlides) ? site.heroSlides : [];
-      // 后台轮播网格同样补签，避免历史对象路径在后台裂图
-      if (site.heroSlides.length) {
-        try {
-          const signed = await data.signPhotos(site.heroSlides, 86400 * 365 * 3);
-          site.heroSlides = signed.filter(Boolean);
-        } catch (e) {
-          site.heroSlides = [];
-        }
-      }
+      // 历史图片引用统一归一成标准 fileID（私有通道），后台预览与后续保存均不落旧直链
+      site.hero = data.normalizeImage(site.hero);
+      site.avatar = data.normalizeImage(site.avatar);
+      site.bodyBg = data.normalizeImage(site.bodyBg);
+      site.entryPricingImg = data.normalizeImage(site.entryPricingImg);
+      site.entryWorksImg = data.normalizeImage(site.entryWorksImg);
+      site.heroSlides = (Array.isArray(site.heroSlides) ? site.heroSlides : []).map(data.normalizeImage).filter(Boolean);
       site.packages = (site.packages || []).map((p, i) => Object.assign({}, p, {
         _key: p._key || ('p_' + Date.now() + '_' + i),
         includesText: (p.includes || []).join(String.fromCharCode(10)),
-        giftsText: (p.gifts || []).join(String.fromCharCode(10))
+        giftsText: (p.gifts || []).join(String.fromCharCode(10)),
+        cover: data.normalizeImage(p.cover),
+        poster: data.normalizeImage(p.poster)
+      }));
+      site.works = (Array.isArray(site.works) ? site.works : []).map((w) => Object.assign({}, w, {
+        cover: data.normalizeImage(w.cover),
+        photos: (Array.isArray(w.photos) ? w.photos : []).map(data.normalizeImage).filter(Boolean)
       }));
       site.servicesText = (site.services || []).join(String.fromCharCode(10));
       site.equipmentText = (site.equipment || []).join(String.fromCharCode(10));
@@ -100,37 +103,6 @@ Page({
           { t: '拍摄', d: '当天从早妆跟到散场，不干预流程，只在对的位置等。' },
           { t: '交付', d: '7 个工作日内出预览，确认后 15 天内交付精修原图。' }
         ];
-      }
-      if (site.avatar && !/^https?:\/\//.test(site.avatar)) {
-        const sa = await data.signPhotos([site.avatar], 86400 * 365 * 3);
-        site.avatar = (sa && sa[0]) || '';
-      }
-      if (site.bodyBg && !/^https?:\/\//.test(site.bodyBg)) {
-        const sb = await data.signPhotos([site.bodyBg], 86400 * 365 * 3);
-        site.bodyBg = (sb && sb[0]) || '';
-      }
-      // 套餐封面 / 整页海报图同样补签，避免后台预览裂图
-      if (Array.isArray(site.packages) && site.packages.length) {
-        const refs = [];
-        site.packages.forEach((pk) => {
-          if (pk.cover) refs.push(pk.cover);
-          if (pk.poster) refs.push(pk.poster);
-        });
-        if (refs.length) {
-          const signed = await data.signPhotos(refs, 86400 * 365 * 3);
-          const remap = {};
-          refs.forEach((r, i) => { remap[r] = signed[i] || r; });
-          site.packages = site.packages.map((pk) => Object.assign({}, pk, {
-            cover: remap[pk.cover] || pk.cover,
-            poster: remap[pk.poster] || pk.poster
-          }));
-        }
-      }
-      // 作品页两张入口卡片缩略图补签
-      const entryRefs = ['entryPricingImg', 'entryWorksImg'].filter((k) => site[k] && !/^https?:\/\//.test(site[k]));
-      if (entryRefs.length) {
-        const signed = await data.signPhotos(entryRefs.map((k) => site[k]), 86400 * 365 * 3);
-        entryRefs.forEach((k, i) => { site[k] = signed[i] || site[k]; });
       }
       const openid = await auth.getOpenid();
       const admins = await auth.getAdmins();

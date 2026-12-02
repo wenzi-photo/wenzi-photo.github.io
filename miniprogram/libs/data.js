@@ -18,15 +18,32 @@ function toCloudFileID(key) {
   return 'cloud://' + ENV_ID + '.' + COS_BUCKET_ID + '/' + BUCKET + '/' + k;
 }
 
-// 图片地址归一：
-// - http(s) 直链、cloud:// fileID 原样返回（fileID 由 uploadFile 返回，前端不手拼）；
-// - 代码包内本地路径（/images/...）原样返回；
-// - 历史裸相对路径 / 本地临时路径：原生通道无法据此定位对象，置空，避免被 image 当成页面相对路径加载报错。
+// 图片地址归一：http 直达、cloud:// fileID 直读、本地包路径原样；历史裸相对路径置空
 function toFileID(p) {
   if (!p) return '';
   if (/^https?:\/\//.test(p) || /^cloud:\/\//.test(p)) return p;
   if (/^\//.test(p)) return p;
   return '';
+}
+
+// 历史图片引用 → 标准 cloud:// fileID（私有通道，无需 downloadFile 白名单）
+// 兼容：网关签名链接、旧静态托管直链、裸对象 key；已是 fileID / 包内图原样；本地临时图置空。
+function normalizeImage(ref) {
+  if (!ref) return '';
+  if (/^cloud:\/\//.test(ref)) return ref;
+  if (/^wxfile:|^http:\/\/tmp\//.test(ref)) return '';
+  if (/^\/images\//.test(ref)) return ref; // 代码包内图
+  let m;
+  // 网关签名：/v1/storages/object/sign/photos/<key...>
+  if ((m = ref.match(/\/object\/sign\/photos\/([^?#]+)/))) {
+    return toCloudFileID(decodeURIComponent(m[1]));
+  }
+  // 旧静态托管：.../work_photos/<name>
+  if ((m = ref.match(/\/work_photos\/([^?#]+)/))) {
+    return toCloudFileID('work_photos/' + decodeURIComponent(m[1]));
+  }
+  if (/^https?:\/\//.test(ref)) return ''; // 其余旧直链私有通道读不到，置空避免裂图
+  return toCloudFileID(ref);
 }
 
 const DEFAULT_PROFILE = {
@@ -49,7 +66,7 @@ const DEFAULT_PROFILE = {
   ],
   wechat: 'AlangWenzi',
   phone: '',
-  hero: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg',
+  hero: '/images/share.jpg',
   qr: '/images/wx-qr.jpg',
   notice: '档期有限，建议提前 1–2 个月预定。',
   contactTitle: '聊聊你的婚礼',
@@ -59,12 +76,8 @@ const DEFAULT_PROFILE = {
   heroSlides: []
 };
 
-// 首页兜底轮播图（后台未配置首页图时使用，均为静态托管公读直链）
-const SLIDE_CDN = 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/';
-const DEFAULT_SLIDES = [
-  SLIDE_CDN + 'C02.jpg', SLIDE_CDN + 'C03.jpg', SLIDE_CDN + 'D01.jpg',
-  SLIDE_CDN + 'D02.jpg', SLIDE_CDN + 'D06.jpg'
-];
+// 首页兜底轮播图（后台未配置首页图时使用，对象已迁入 PG 桶，走私有 fileID 通道）
+const DEFAULT_SLIDES = ['C02', 'C03', 'D01', 'D02', 'D06'].map((n) => toCloudFileID('work_photos/' + n + '.jpg'));
 
 const DEFAULT_PACKAGES = [
   {
@@ -123,18 +136,18 @@ function toProfile(site) {
     process: site.process || DEFAULT_PROFILE.process,
     wechat: site.wechat || DEFAULT_PROFILE.wechat,
     phone: site.phone || '',
-    hero: site.hero || DEFAULT_PROFILE.hero,
+    hero: normalizeImage(site.hero) || DEFAULT_PROFILE.hero,
     qr: site.qr || DEFAULT_PROFILE.qr,
     notice: site.notice || DEFAULT_PROFILE.notice,
     contactTitle: site.contactTitle || DEFAULT_PROFILE.contactTitle,
     contactSub: site.contactSub || DEFAULT_PROFILE.contactSub,
     contactOnlineT: site.contactOnlineT || DEFAULT_PROFILE.contactOnlineT,
     contactWxT: site.contactWxT || DEFAULT_PROFILE.contactWxT,
-    avatar: (site.avatar && !/^wxfile:|^http:\/\/tmp\//.test(site.avatar)) ? site.avatar : '',
-    bodyBg: (site.bodyBg && !/^wxfile:|^http:\/\/tmp\//.test(site.bodyBg)) ? site.bodyBg : '',
-    heroSlides: Array.isArray(site.heroSlides) ? site.heroSlides : [],
-    entryPricingImg: (site.entryPricingImg && !/^wxfile:|^http:\/\//.test(site.entryPricingImg)) ? site.entryPricingImg : '',
-    entryWorksImg: (site.entryWorksImg && !/^wxfile:|^http:\/\//.test(site.entryWorksImg)) ? site.entryWorksImg : ''
+    avatar: normalizeImage(site.avatar),
+    bodyBg: normalizeImage(site.bodyBg),
+    heroSlides: (Array.isArray(site.heroSlides) ? site.heroSlides : []).map(normalizeImage).filter(Boolean),
+    entryPricingImg: normalizeImage(site.entryPricingImg),
+    entryWorksImg: normalizeImage(site.entryWorksImg)
   };
 }
 
@@ -241,8 +254,8 @@ function toPackages(site) {
     desc: p.desc || '',
     includes: p.includes || [],
     gifts: p.gifts || [],
-    cover: p.cover || '',
-    poster: p.poster || '',
+    cover: normalizeImage(p.cover),
+    poster: normalizeImage(p.poster),
     popular: !!p.hot,
     order: i + 1
   }));
@@ -276,8 +289,8 @@ function toWorks(site) {
     location: w.place || '',
     shoot_date: w.date || '',
     desc: w.desc || '',
-    cover: w.cover,
-    photos: w.photos || [],
+    cover: normalizeImage(w.cover),
+    photos: (w.photos || []).map(normalizeImage).filter(Boolean),
     order: i + 1
   }));
 }
@@ -287,33 +300,6 @@ async function getProfile(force) {
   const site = await getSite(force);
   const fromSite = toProfile(site);
   if (fromSite) {
-    // 头像若存的是云存储对象路径，读取时补签成可访问链接（兼容历史脏数据）
-    if (fromSite.avatar && !/^https?:\/\//.test(fromSite.avatar)) {
-      try {
-        const signed = await signPhotos([fromSite.avatar], 86400 * 365 * 3);
-        fromSite.avatar = (signed && signed[0]) || '';
-      } catch (e) {
-        fromSite.avatar = '';
-      }
-    }
-    // 介绍区背景图同样按对象路径补签
-    if (fromSite.bodyBg && !/^https?:\/\//.test(fromSite.bodyBg)) {
-      try {
-        const signed = await signPhotos([fromSite.bodyBg], 86400 * 365 * 3);
-        fromSite.bodyBg = (signed && signed[0]) || '';
-      } catch (e) {
-        fromSite.bodyBg = '';
-      }
-    }
-    // 首页轮播图同样按对象路径补签，剔除补签失败的脏项
-    if (Array.isArray(fromSite.heroSlides) && fromSite.heroSlides.length) {
-      try {
-        const signed = await signPhotos(fromSite.heroSlides, 86400 * 365 * 3);
-        fromSite.heroSlides = signed.filter(Boolean);
-      } catch (e) {
-        fromSite.heroSlides = [];
-      }
-    }
     cache.profile = fromSite;
     return fromSite;
   }
@@ -356,11 +342,9 @@ async function getPackages(force) {
   return DEFAULT_PACKAGES;
 }
 
-// 作品集内置内容（照片托管在静态托管域名，image 组件可直接显示）
-const CDN = 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/';
-
+// 作品集内置内容（对象已迁入 PG 桶，走私有 fileID 通道）
 function set(base, names) {
-  return names.map((n) => CDN + base + n + '.jpg');
+  return names.map((n) => toCloudFileID('work_photos/' + base + n + '.jpg'));
 }
 
 const DEFAULT_WORKS = [
@@ -372,7 +356,7 @@ const DEFAULT_WORKS = [
     location: '茂名 · 高州',
     shoot_date: '2026.11.16',
     desc: '从家门到车门，那一小段路最长',
-    cover: CDN + 'C01.jpg',
+    cover: toCloudFileID('work_photos/C01.jpg'),
     photos: set('C', ['01', '02', '03', '04', '05', '06', '07', '08']),
     order: 1
   },
@@ -384,7 +368,7 @@ const DEFAULT_WORKS = [
     location: '茂名 · 高州',
     shoot_date: '2026.11.24',
     desc: '人声、红色的纸屑、和不肯散场的午后',
-    cover: CDN + 'D01.jpg',
+    cover: toCloudFileID('work_photos/D01.jpg'),
     photos: set('D', ['01', '02', '03', '04', '05', '06', '07', '08']),
     order: 2
   }
@@ -531,6 +515,7 @@ module.exports = {
   setAdmins,
   uploadCover,
   toCloudFileID,
+  normalizeImage,
   getProfile,
   getPackages,
   getWorks,

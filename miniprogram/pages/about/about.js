@@ -34,7 +34,7 @@ Page({
     return {
       title: '关于我 · WZ摄影',
       path: '/pages/about/about',
-      imageUrl: 'https://wenzi-photo-d5g7d8v4ld307c0af-1307328963.tcloudbaseapp.com/work_photos/share.jpg'
+      imageUrl: '/images/share.jpg'
     };
   }
 });
