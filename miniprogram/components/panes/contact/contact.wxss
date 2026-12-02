@@ -1,19 +1,20 @@
 /* components/panes/contact */
-.page { height: 100%; background: #f7f2ea; padding-bottom: 130rpx; }
+.page { height: 100%; background: #f7f2ea; padding-bottom: 88rpx; }
 .safe-b { height: env(safe-area-inset-bottom); }
 
-.head { padding: 80rpx 40rpx 30rpx; }
-.head .sub { margin-top: 18rpx; }
+.head { padding: 32rpx 40rpx 16rpx; }
+.head .h1 { font-size: 40rpx; }
+.head .sub { margin-top: 10rpx; line-height: 1.7; }
 
 /* 双联系入口（微信绿） */
 .contact-row {
   display: flex; gap: 22rpx;
-  margin: 24rpx 40rpx 0;
+  margin: 14rpx 40rpx 0;
 }
 .c-card {
   flex: 1; min-width: 0;
   border-radius: 16rpx;
-  padding: 36rpx 24rpx; text-align: center; line-height: 1.4;
+  padding: 22rpx 18rpx; text-align: center; line-height: 1.4;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   background: #E8F7EF; border: 1rpx solid #B7E8CC;
 }
@@ -26,29 +27,29 @@ button.c-card {
 .c-badge {
   width: auto; height: auto; border-radius: 0;
   display: flex; align-items: center; justify-content: center;
-  margin-bottom: 18rpx; background: transparent;
+  margin-bottom: 10rpx; background: transparent;
 }
 .c-badge.alt { background: transparent; }
-.c-icon { width: 64rpx; height: 64rpx; opacity: 1; }
+.c-icon { width: 48rpx; height: 48rpx; opacity: 1; }
 
-.c-t { font-size: 28rpx; color: #1f8a4d; letter-spacing: 3rpx; }
-.c-s { font-size: 20rpx; color: #5aa87e; letter-spacing: 1rpx; margin-top: 8rpx; }
+.c-t { font-size: 27rpx; color: #1f8a4d; letter-spacing: 3rpx; }
+.c-s { font-size: 20rpx; color: #5aa87e; letter-spacing: 1rpx; margin-top: 4rpx; }
 
-.form { padding: 26rpx 40rpx 0; }
-.field { margin-bottom: 34rpx; }
-.label { font-size: 23rpx; color: #a8967f; letter-spacing: 2rpx; margin-bottom: 14rpx; }
+.form { padding: 16rpx 40rpx 0; }
+.field { margin-bottom: 18rpx; }
+.label { font-size: 21rpx; color: #a8967f; letter-spacing: 2rpx; margin-bottom: 6rpx; }
 .input {
   width: 100%;
-  min-height: 92rpx;
-  line-height: 92rpx;
-  padding: 0 26rpx;
+  min-height: 72rpx;
+  line-height: 72rpx;
+  padding: 0 22rpx;
   background: #fffaf3;
   border: 1rpx solid #e4d9ca;
   border-radius: 6rpx;
-  font-size: 27rpx;
+  font-size: 26rpx;
   color: #2c2622;
 }
-.input.picker { line-height: 92rpx; }
+.input.picker { line-height: 72rpx; }
 .ph-text { color: #b3a390; }
 .textarea {
   width: 100%;
@@ -62,29 +63,31 @@ button.c-card {
   line-height: 1.7;
 }
 
-.submit { margin-top: 50rpx; }
-.form-note { margin-top: 26rpx; font-size: 22rpx; color: #a8967f; text-align: center; line-height: 1.9; }
+.submit { margin-top: 24rpx; padding: 18rpx 40rpx; }
+.form-note { margin-top: 14rpx; font-size: 21rpx; color: #a8967f; text-align: center; line-height: 1.6; }
 
-.done { margin: 40rpx 40rpx 0; text-align: center; }
-.done-t { font-size: 40rpx; color: #7a5a3f; margin-bottom: 18rpx; }
-.done .btn { margin-top: 36rpx; }
+.done { margin: 18rpx 40rpx 0; text-align: center; }
+.done.card-pad { padding: 24rpx 24rpx; }
+.done-t { font-size: 32rpx; color: #7a5a3f; margin-bottom: 10rpx; }
+.done .sub { line-height: 1.6; }
+.done .btn { margin-top: 24rpx; }
 
 /* 提交成功后的操作按钮 */
 .act {
-  display: flex; align-items: center; gap: 22rpx;
-  margin-top: 22rpx; padding: 26rpx 26rpx;
+  display: flex; align-items: center; gap: 16rpx;
+  margin-top: 14rpx; padding: 18rpx 18rpx;
   border-radius: 14rpx; border: 1rpx solid transparent;
   line-height: 1.35; box-sizing: border-box;
 }
 .act::after { border: none; }
-button.act { margin: 22rpx 0 0; font-family: inherit; line-height: 1.35; }
-.act-ic { width: 48rpx; height: 48rpx; flex: none; }
+button.act { margin: 14rpx 0 0; font-family: inherit; line-height: 1.35; }
+.act-ic { width: 40rpx; height: 40rpx; flex: none; }
 .act-tx { flex: 1; min-width: 0; }
-.act-t { font-size: 27rpx; letter-spacing: 2rpx; }
-.act-s { font-size: 20rpx; letter-spacing: 1rpx; margin-top: 6rpx; }
+.act-t { font-size: 26rpx; letter-spacing: 2rpx; }
+.act-s { font-size: 19rpx; letter-spacing: 1rpx; margin-top: 4rpx; }
 
 .act-primary { background: #E8F7EF; border-color: #B7E8CC; }
-.act-primary .act-ic { width: 52rpx; height: 52rpx; }
+.act-primary .act-ic { width: 44rpx; height: 44rpx; }
 .act-primary .act-t { color: #1f8a4d; }
 .act-primary .act-s { color: #5aa87e; }
 
@@ -95,25 +98,25 @@ button.act { margin: 22rpx 0 0; font-family: inherit; line-height: 1.35; }
 .act-hover { opacity: .85; }
 
 /* 下面两个入口左右并列 */
-.act-row { display: flex; gap: 20rpx; margin-top: 22rpx; }
+.act-row { display: flex; gap: 20rpx; margin-top: 14rpx; }
 .act-col {
   flex: 1; min-width: 0;
-  flex-direction: column; align-items: center; gap: 14rpx;
-  padding: 28rpx 16rpx; text-align: center; margin-top: 0;
+  flex-direction: column; align-items: center; gap: 12rpx;
+  padding: 18rpx 12rpx; text-align: center; margin-top: 0;
 }
 .act-row .act-col { margin-top: 0; }
 .act-col .act-tx { text-align: center; }
 .act-col .act-s { margin-top: 4rpx; word-break: break-all; font-size: 18rpx; }
 
 .act-reset {
-  text-align: center; margin-top: 28rpx;
-  font-size: 23rpx; color: #a8967f; letter-spacing: 2rpx; padding: 10rpx 0;
+  text-align: center; margin-top: 16rpx;
+  font-size: 22rpx; color: #a8967f; letter-spacing: 2rpx; padding: 6rpx 0;
 }
 
 .summary {
-  margin: 24rpx 0 26rpx; padding: 22rpx 22rpx;
+  margin: 14rpx 0; padding: 16rpx;
   background: #f7f2ea; border-left: 3rpx solid #c9a97a;
-  font-size: 24rpx; line-height: 1.9; color: #4a4038; border-radius: 2rpx;
+  font-size: 22rpx; line-height: 1.65; color: #4a4038; border-radius: 2rpx;
 }
 
 
