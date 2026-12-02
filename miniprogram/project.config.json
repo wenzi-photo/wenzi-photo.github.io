@@ -8,7 +8,11 @@
       { "type": "file", "value": "**/*.map" },
       { "type": "file", "value": "**/*.ts" },
       { "type": "file", "value": "qr.png" },
-      { "type": "file", "value": "package-lock.json" }
+      { "type": "file", "value": "package-lock.json" },
+      { "type": "file", "value": "package.json" },
+      { "type": "file", "value": "cloudbaserc.json" },
+      { "type": "file", "value": ".env.local" },
+      { "type": "file", "value": ".gitignore" }
     ],
     "include": []
   },
