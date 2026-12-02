@@ -31,23 +31,23 @@ page { background: #f7f2ea; }
 .wlist { margin: 0 32rpx; }
 .wcard {
   display: flex; align-items: center;
-  background: #fffdfa; border: 1rpx solid #ebe0d0; border-radius: 12rpx;
-  padding: 22rpx; margin-bottom: 18rpx;
+  background: #fffdfa; border: 1rpx solid #ebe0d0; border-radius: 10rpx;
+  padding: 14rpx 16rpx; margin-bottom: 12rpx;
 }
 .wc-cover {
-  width: 124rpx; height: 168rpx; border-radius: 6rpx;
+  width: 96rpx; height: 124rpx; border-radius: 6rpx;
   background: #ece1d2; flex: none;
 }
-.wc-main { flex: 1; padding: 0 24rpx; min-width: 0; }
-.wc-t { font-size: 32rpx; color: #3d3229; letter-spacing: 2rpx; }
-.wc-s { font-size: 21rpx; color: #a8967f; margin-top: 12rpx; letter-spacing: 1rpx; }
+.wc-main { flex: 1; padding: 0 18rpx; min-width: 0; }
+.wc-t { font-size: 27rpx; color: #3d3229; letter-spacing: 1rpx; }
+.wc-s { font-size: 20rpx; color: #a8967f; margin-top: 6rpx; letter-spacing: 1rpx; }
 .wc-s .dot { margin: 0 10rpx; color: #d0bfa8; }
 .wc-cat {
-  display: inline-block; margin-top: 14rpx;
-  font-size: 19rpx; color: #8d7b66; background: #f4ece1;
-  padding: 4rpx 14rpx; border-radius: 4rpx; letter-spacing: 2rpx;
+  display: inline-block; margin-top: 8rpx;
+  font-size: 18rpx; color: #8d7b66; background: #f4ece1;
+  padding: 2rpx 12rpx; border-radius: 4rpx; letter-spacing: 1rpx;
 }
-.wc-arrow { font-size: 36rpx; color: #cbb9a2; flex: none; padding-right: 6rpx; }
+.wc-arrow { font-size: 30rpx; color: #cbb9a2; flex: none; padding-right: 4rpx; }
 
 /* 拖拽中的卡片：悬浮跟随，其余卡片让位 */
 .wcard.dragging {

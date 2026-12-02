@@ -18,7 +18,7 @@
     <view class="wlist">
       <view class="wcard {{dragIndex===index ? 'dragging' : ''}}" wx:for="{{site.works}}" wx:key="id" data-i="{{index}}"
         style="{{dragIndex===index ? 'transform:translateY(' + dragDy + 'px)' : ''}}"
-        bindtouchstart="onWorkTouchStart" bindtouchmove="onWorkTouchMove" bindtouchend="onWorkTouchEnd" bindtouchcancel="onWorkTouchEnd">
+        bindtouchstart="onWorkTouchStart" catchtouchmove="onWorkTouchMove" bindtouchend="onWorkTouchEnd" bindtouchcancel="onWorkTouchEnd">
         <image wx:if="{{item.cover}}" class="wc-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
         <view wx:else class="wc-cover wc-ph">作品</view>
         <view class="wc-main">
