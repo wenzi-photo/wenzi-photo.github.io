@@ -3,6 +3,18 @@
 const cloud = require('./cloud');
 const codec = require('./codec');
 
+// PG 云存储桶名（cloudPath 首段必须为桶名）
+const BUCKET = 'photos';
+
+// 云存储相对路径 → fileID；http / cloud:// 原样返回；本地临时路径置空
+function toFileID(p) {
+  if (!p) return '';
+  if (/^https?:\/\//.test(p) || /^cloud:\/\//.test(p)) return p;
+  if (/^wxfile:|^http:\/\/tmp\//.test(p)) return '';
+  const env = (typeof getApp === 'function' && getApp().globalData && getApp().globalData.env) || '';
+  return env ? ('cloud://' + env + '.' + BUCKET + '/' + String(p).replace(/^\//, '')) : p;
+}
+
 const DEFAULT_PROFILE = {
   name: '文子婚礼摄影',
   brand: '文子婚礼摄影',
@@ -168,11 +180,13 @@ function buildDefaultSite() {
 async function saveSite(site) {
   const db = await cloud.getDB();
   const res = await db.collection('photos').add({
-    event_id: 'site-content',
-    code: 'v' + Date.now(),
-    order: 0,
-    payload: site,
-    saved_at: Date.now()
+    data: {
+      event_id: 'site-content',
+      code: 'v' + Date.now(),
+      order: 0,
+      payload: site,
+      saved_at: Date.now()
+    }
   });
   cache.site = site;
   cache.profile = null;
@@ -191,35 +205,16 @@ async function setAdmins(list) {
   return site.admins;
 }
 
-// 上传一张封面图到云存储，返回可长期使用的访问地址
+// 上传一张封面图到云存储，返回 fileID（<image src> 可直接用，无需配 downloadFile 白名单）
 async function uploadCover(tempPath, name) {
-  const st = await cloud.getStorage();
   const ext = /\.png$/i.test(tempPath) ? '.png' : '.jpg';
   const fileName = (name || Date.now()) + ext;
-  const path = 'site/covers/' + fileName;
-  const contentType = ext === '.png' ? 'image/png' : 'image/jpeg';
-
-  // 关键：SDK 在小程序端若直接把本地临时路径字符串当 body 上传，会把路径文本写进对象；
-  // 先读成二进制再传，保证上传的是图片内容（读取失败才回退路径字符串）。
-  let body = tempPath;
-  try {
-    const fs = wx.getFileSystemManager();
-    body = fs.readFileSync(tempPath);
-  } catch (e) {
-    console.warn('[uploadCover] 读取本地临时文件失败，回退路径直传', e);
+  const cloudPath = BUCKET + '/site/covers/' + fileName;
+  const res = await wx.cloud.uploadFile({ cloudPath, filePath: tempPath });
+  if (!res || !res.fileID) {
+    throw new Error((res && res.errMsg) || '上传失败');
   }
-
-  const up = await st.upload(path, body, { contentType });
-  // SDK 失败时返回 { data:null, error } 而不抛错，必须显式校验，避免把不存在的路径写入库
-  if (!up || up.error || !up.data) {
-    const err = up && up.error;
-    throw new Error((err && (err.message || err.statusCode || err.name)) || '上传失败');
-  }
-  const remote = up.data.path || up.data.fullPath || path;
-  const map = await cloud.signedUrlMap([remote], 86400 * 365 * 3);
-  const signed = map[remote] || Object.values(map).find(Boolean) || '';
-  // 优先签名长链；拿不到时回退对象路径，读取侧会再补签，避免存入不可解析的脏值
-  return signed || remote;
+  return res.fileID;
 }
 
 function toPackages(site) {
@@ -417,19 +412,9 @@ async function getWork(workId) {
   }
 }
 
-// 作品照片：http(s) 直达；云存储对象路径批量换签名链接
-async function signPhotos(paths, expires) {
-  const list = (paths || []).filter(Boolean);
-  if (!list.length) return [];
-  const remote = list.filter((p) => /^https?:\/\//.test(p));
-  if (remote.length === list.length) return list;
-  try {
-    const map = await cloud.signedUrlMap(list.filter((p) => !/^https?:\/\//.test(p)), expires || 3600);
-    return list.map((p) => (/^https?:\/\//.test(p) ? p : map[p] || ''));
-  } catch (e) {
-    console.warn('[data] 签名链接失败', e);
-    return list.map((p) => (/^https?:\/\//.test(p) ? p : ''));
-  }
+// 图片地址归一：http 直达、cloud:// fileID 直读、云存储相对路径拼成 fileID；本地临时路径置空
+async function signPhotos(paths) {
+  return (paths || []).filter(Boolean).map(toFileID);
 }
 
 async function addLead(payload) {
@@ -446,11 +431,11 @@ async function addLead(payload) {
   };
   let saved = false;
   try {
-    await db.collection('photos').add(rec);
+    await db.collection('photos').add({ data: rec });
     saved = true;
   } catch (e) {}
   try {
-    await db.collection('leads').add(doc);
+    await db.collection('leads').add({ data: doc });
     saved = true;
   } catch (e) {}
   if (!saved) throw new Error('save failed');

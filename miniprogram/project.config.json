@@ -1,5 +1,5 @@
 {
-  "description": "蚊子婚礼跟拍选片小程序",
+  "description": "文子婚礼跟拍小程序",
   "packOptions": {
     "ignore": [
       { "type": "folder", "value": "node_modules" },
@@ -28,7 +28,7 @@
   "compileType": "miniprogram",
   "libVersion": "3.0.0",
   "appid": "wxfd6695700c4aa26d",
-  "projectname": "wenzi-photo-select",
+  "projectname": "wenzi-photo",
   "miniprogramRoot": "./",
   "cloudfunctionRoot": "cloudfunctions/",
   "condition": {}

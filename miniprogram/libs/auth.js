@@ -1,6 +1,6 @@
 // libs/auth.js —— 管理员身份校验（openid 白名单）
 // 小程序拿不到微信号本身，只能拿到 openid；白名单存在站点配置 admins 数组里。
-// 取号走 js-sdk callFunction（见 libs/login.js）；仅白名单内的管理者 / 开发者可进入后台。
+// 取号走微信原生云函数 callFunction（见 libs/login.js）；仅白名单内的管理者 / 开发者可进入后台。
 const data = require('./data');
 const login = require('./login');
 

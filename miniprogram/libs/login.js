@@ -1,7 +1,6 @@
-// libs/login.js —— 换取当前微信 openid（独立 CloudBase 环境，不走原生 wx.cloud）
-// 流程：wx.login 拿 code → js-sdk callFunction 调 getopenid → 云函数用 code 换 openid。
+// libs/login.js —— 换取当前微信 openid（微信原生云开发通道）
+// 流程：wx.cloud.callFunction 调 getopenid → 云函数用 getWXContext 取 OPENID。
 // 结果缓存到本地；失败原因写入诊断 storage，供后台编号状态行展示。
-const cloud = require('./cloud');
 
 const OPENID_KEY = 'wz_openid';
 const DBG_KEY = 'wz_openid_dbg';
@@ -11,34 +10,12 @@ function setDbg(msg) {
   return msg;
 }
 
-function wxLoginCode() {
-  return new Promise((resolve, reject) => {
-    wx.login({
-      success: (r) => resolve((r && r.code) || ''),
-      fail: (e) => reject(e)
-    });
-  });
-}
-
 async function fetchOpenid() {
   const cached = wx.getStorageSync(OPENID_KEY);
   if (cached) { setDbg('命中本地缓存编号'); return cached; }
 
-  let code = '';
   try {
-    code = await wxLoginCode();
-  } catch (e) {
-    return setDbg('wx.login 失败：' + String((e && e.errMsg) || e).slice(0, 120));
-  }
-  if (!code) return setDbg('wx.login 未拿到 code');
-
-  try {
-    await cloud.ready();
-    const app = cloud.getApp();
-    if (!app || typeof app.callFunction !== 'function') {
-      return setDbg('js-sdk 实例未就绪，无法调用云函数');
-    }
-    const res = await app.callFunction({ name: 'getopenid', data: { code } });
+    const res = await wx.cloud.callFunction({ name: 'getopenid' });
     const result = res && res.result;
     const openid = (result && result.openid) || '';
     if (openid) {

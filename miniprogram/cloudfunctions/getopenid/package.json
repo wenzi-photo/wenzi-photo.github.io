@@ -1,7 +1,9 @@
 {
   "name": "getopenid",
-  "version": "1.0.0",
-  "description": "用 wx.login 的 code 换取微信 openid（js-sdk callFunction 调用）",
+  "version": "1.1.0",
+  "description": "从云函数上下文取微信 openid（wx-server-sdk getWXContext）",
   "main": "index.js",
-  "dependencies": {}
+  "dependencies": {
+    "wx-server-sdk": "^5.0.1-beta.1"
+  }
 }
