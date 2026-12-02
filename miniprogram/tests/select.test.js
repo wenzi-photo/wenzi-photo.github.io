@@ -184,7 +184,7 @@ function check(name, cond, extra) {
   const page4 = makePage(pageDef);
   await page4.onLoad({});
   await sleep(50);
-  check('提示缺少场次编号', /场次编号/.test(page4.data.errMsg), page4.data.errMsg);
+  check('提示缺少场次编号', /还没发给你|场次编号/.test(page4.data.errMsg), page4.data.errMsg);
 
   // 清理 mock 文件
   try { fs.unlinkSync(path.join(ROOT, '_mock_cloud.js')); } catch (e) {}

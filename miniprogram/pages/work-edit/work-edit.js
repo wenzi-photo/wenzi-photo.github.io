@@ -81,10 +81,11 @@ Page({
   onPhotoTouchEnd() {
     if (this._longTimer) { clearTimeout(this._longTimer); this._longTimer = null; }
     const touch = this._touch || {};
-    this._moved = !!touch.moved;
+    this._moved = !!touch.active;
     this.setData({ dragIndex: -1, dragging: false, dragX: 0, dragY: 0 });
     this._touch = null;
     this._rects = null;
+    if (touch.active) setTimeout(() => { this._moved = false; }, 300);
   },
 
   onLoad() {

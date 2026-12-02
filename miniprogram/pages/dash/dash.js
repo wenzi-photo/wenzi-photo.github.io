@@ -41,7 +41,7 @@ Page({
         loading: false
       });
     } catch (e) {
-      console.log('dash load fail', e);
+      console.error('[dash] 加载失败', e);
       this.setData({ loading: false });
     }
   },

@@ -31,6 +31,7 @@ Component({
 
     async refresh() {
       this.loadProfile();
+      this.reportLock(!this.data.collapsed);
     },
 
     async loadProfile() {

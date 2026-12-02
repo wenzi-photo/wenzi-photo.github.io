@@ -99,8 +99,7 @@ Component({
         });
         const pkg = this.data.pkgNames[f.pkgIndex] || '待定';
         const summary = '你好，我是' + name + '。婚期 ' + (f.date || '待定') +
-          '，想了解' + pkg + '。我的联系方式：' + contact +
-          ((f.message || '').trim() ? '。想说的：' + f.message.trim() : '。');
+          '，想了解' + pkg + '。我的联系方式：' + contact + '。';
         wx.hideLoading();
         this.setData({ submitting: false, done: true, summary });
       } catch (e) {

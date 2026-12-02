@@ -118,6 +118,11 @@
 }
 .hint-left { left: 30rpx; }
 .hint-right { right: 30rpx; }
+.side-hint .chev { animation: hintBreath 2.2s ease-in-out infinite; }
+@keyframes hintBreath {
+  0%, 100% { opacity: .45; }
+  50%      { opacity: 1; }
+}
 .chev {
   width: 18rpx; height: 18rpx;
   border-top: 3rpx solid #fffaf3;
