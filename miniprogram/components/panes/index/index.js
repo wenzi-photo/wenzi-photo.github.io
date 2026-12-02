@@ -11,12 +11,15 @@ Component({
     scrollTop: 0,
     animating: false,
     collapsed: false,
-    bodyBg: '/images/bg-lawn.jpg'
+    bodyBg: '/images/bg-lawn.jpg',
+    tabBarH: 0,
+    heroHeight: 0
   },
 
   lifetimes: {
     attached() {
       this.loadProfile();
+      this.measureChrome();
       this.measureHero();
     }
   },
@@ -38,6 +41,33 @@ Component({
       } catch (e) {
         console.warn('[index] 简介读取失败', e);
       }
+    },
+
+    // 读取窗口高度并实测底部导航栏高度，首屏高度 = 窗口高 − 导航栏高（各机型自适应）
+    measureChrome() {
+      const app = getApp();
+      let winH = 0;
+      try {
+        const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync();
+        winH = info.windowHeight || 0;
+      } catch (e) { /* 兜底走 CSS */ }
+      this._winH = winH;
+      const cached = (app.globalData && app.globalData.tabBarH) || 0;
+      this._applyTabBarH(cached);
+
+      const page = getCurrentPages().pop();
+      const tb = page && typeof page.getTabBar === 'function' && page.getTabBar();
+      if (!tb) return;
+      wx.createSelectorQuery().in(tb).select('.tab-bar').boundingClientRect((r) => {
+        if (r && r.height) {
+          if (app.globalData) app.globalData.tabBarH = r.height;
+          this._applyTabBarH(r.height);
+        }
+      }).exec();
+    },
+
+    _applyTabBarH(h) {
+      this.setData({ tabBarH: h, heroHeight: this._winH && h ? this._winH - h : 0 });
     },
 
     measureHero() {

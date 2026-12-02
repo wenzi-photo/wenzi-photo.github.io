@@ -1,10 +1,10 @@
 /* components/panes/index —— 首页：半屏轮播 + 下方简介内容 */
-.home { height: 100%; background: #f7f2ea; --tabbar-h: calc(120rpx + env(safe-area-inset-bottom)); }
+.home { height: 100%; background: #f7f2ea; }
 .home-scroll { height: 100%; }
 
-/* 近全屏轮播：高度扣掉常驻底部导航栏，避免首屏大图与文案被导航压住 */
+/* 首屏轮播：高度由 JS 按窗口高−实测导航栏高内联下发；这里 100vh 仅作未就绪兜底 */
 .hero {
-  position: relative; height: calc(100vh - var(--tabbar-h)); overflow: hidden;
+  position: relative; height: 100vh; overflow: hidden;
   background: #f7f2ea;
 }
 .hero-swiper {
@@ -193,7 +193,7 @@
   50%      { transform: translateX(7rpx);  opacity: 1; }
 }
 
-.home-safe { height: var(--tabbar-h); }
+.home-safe { height: calc(120rpx + env(safe-area-inset-bottom)); }
 
 
 /* 吸附收起/展开时，主视觉与箭头平滑弹出弹入（拖动跟手时不启用过渡） */

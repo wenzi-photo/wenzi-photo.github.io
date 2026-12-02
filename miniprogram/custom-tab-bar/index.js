@@ -10,6 +10,21 @@ Component({
       { pagePath: '/pages/mine/mine', text: '我的', icon: '/images/tab-mine.png', active: '/images/tab-mine-on.png' }
     ]
   },
+
+  lifetimes: {
+    // 实测导航栏实际高度（px）写入全局，供各页避让，避免写死 rpx 在不同机型上偏差
+    ready() {
+      wx.nextTick(() => {
+        wx.createSelectorQuery().in(this).select('.tab-bar').boundingClientRect((r) => {
+          if (r && r.height) {
+            const app = getApp();
+            if (app && app.globalData) app.globalData.tabBarH = r.height;
+          }
+        }).exec();
+      });
+    }
+  },
+
   methods: {
     onTap(e) {
       const { path, index } = e.currentTarget.dataset;
