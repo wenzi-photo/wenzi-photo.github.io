@@ -106,10 +106,10 @@ async function getSite(force) {
   if (!force && cache.site && fresh()) return cache.site;
   try {
     const db = await cloud.getDB();
-    const q = await db.collection('photos').where({ event_id: 'site-content' }).limit(100).get();
+    // 历史站点版本全部堆叠在同一集合；客户端单次 get 上限 20 条，必须在数据库端按版本号降序只取最新 1 条，避免被旧记录截断。
+    const q = await db.collection('photos').where({ event_id: 'site-content' }).orderBy('code', 'desc').limit(1).get();
     const list = (q.data || []).filter((x) => x && x.payload);
     if (list.length) {
-      list.sort((a, b) => String(b.code || '').localeCompare(String(a.code || '')));
       cache.site = list[0].payload;
       cache.ts = Date.now();
       return cache.site;
