@@ -1,6 +1,6 @@
 /* components/panes/index —— 首页：顶部横幅轮播（原位收缩）+ 下方简介内容 */
-.home { height: 100%; background: #f7f2ea; display: flex; flex-direction: column; }
-.home-scroll { flex: 1; min-height: 0; box-sizing: border-box; }
+.home { position: relative; height: 100%; background: #f7f2ea; }
+.home-scroll { position: absolute; left: 0; right: 0; top: 0; bottom: 0; box-sizing: border-box; }
 
 /* 顶部固定横幅：高度由 JS 按滚动进度内联下发，上滑时在原位连续收缩 */
 .hero {

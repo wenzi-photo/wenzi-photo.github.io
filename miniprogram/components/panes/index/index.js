@@ -98,9 +98,11 @@ Component({
     onHeroStart(e) {
       this._snapping = false;
       this._dragging = true;
+      this._heroDir = null; // null 未定 / h 横滑归轮播 / v 竖滑驱动收缩
       this.setData({ animating: false });
       const t = (e.touches && e.touches[0]) || {};
       this._startY = t.clientY || 0;
+      this._startX = t.clientX || 0;
       this._startP = this._p || 0;
       this._startTime = Date.now();
     },
@@ -109,8 +111,16 @@ Component({
       if (!this._dragging || this._snapping || !this.data.heroHeight) return;
       const t = (e.touches && e.touches[0]) || {};
       const Y = t.clientY || this._startY;
-      const range = Math.max(1, this.data.heroHeight - this.data.miniH);
+      const X = t.clientX || this._startX;
+      const dx = X - this._startX;
       const dy = this._startY - Y; // 上滑为正
+      // 方向锁定：横向位移占优则交给轮播，不触发收缩
+      if (!this._heroDir) {
+        if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 12) this._heroDir = 'h';
+        else if (Math.abs(dy) > 12) this._heroDir = 'v';
+      }
+      if (this._heroDir === 'h') return;
+      const range = Math.max(1, this.data.heroHeight - this.data.miniH);
       const SENS = 1.12; // 跟手灵敏度：略放大手指位移，收缩更跟手
       const p = Math.min(1, Math.max(0, this._startP + (dy / range) * SENS));
       this._applyP(p);
