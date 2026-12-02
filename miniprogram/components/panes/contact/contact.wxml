@@ -26,14 +26,6 @@
       <view class="sub">最后一步：把下面这段发给我，我马上能看到并回你档期。</view>
       <view class="summary">{{summary}}</view>
 
-      <button class="act act-primary" open-type="contact" session-from="booking" hover-class="act-hover">
-        <image class="act-ic" src="/images/ic-wechat.png" mode="aspectFit" />
-        <view class="act-tx">
-          <view class="act-t">微信客服发送</view>
-          <view class="act-s">点开把话术粘贴过来</view>
-        </view>
-      </button>
-
       <view class="act act-ghost" bindtap="copySummary" hover-class="act-hover">
         <image class="act-ic" src="/images/ic-copy.png" mode="aspectFit" />
         <view class="act-tx">
@@ -42,11 +34,20 @@
         </view>
       </view>
 
-      <view class="act act-ghost" bindtap="copyWechat" hover-class="act-hover">
-        <image class="act-ic" src="/images/ic-wechat.png" mode="aspectFit" />
-        <view class="act-tx">
-          <view class="act-t">复制微信号添加</view>
-          <view class="act-s">{{profile.wechat || 'AlangWenzi'}}</view>
+      <view class="act-row">
+        <button class="act act-primary act-col" open-type="contact" session-from="booking" hover-class="act-hover">
+          <image class="act-ic" src="/images/ic-wechat.png" mode="aspectFit" />
+          <view class="act-tx">
+            <view class="act-t">微信客服</view>
+            <view class="act-s">粘贴发送</view>
+          </view>
+        </button>
+        <view class="act act-ghost act-col" bindtap="copyWechat" hover-class="act-hover">
+          <image class="act-ic" src="/images/ic-wechat.png" mode="aspectFit" />
+          <view class="act-tx">
+            <view class="act-t">复制微信号</view>
+            <view class="act-s">{{profile.wechat || 'AlangWenzi'}}</view>
+          </view>
         </view>
       </view>
 

@@ -93,6 +93,18 @@ button.act { margin: 22rpx 0 0; font-family: inherit; line-height: 1.35; }
 .act-ghost .act-s { color: #a8967f; }
 
 .act-hover { opacity: .85; }
+
+/* 下面两个入口左右并列 */
+.act-row { display: flex; gap: 20rpx; margin-top: 22rpx; }
+.act-col {
+  flex: 1; min-width: 0;
+  flex-direction: column; align-items: center; gap: 14rpx;
+  padding: 28rpx 16rpx; text-align: center; margin-top: 0;
+}
+.act-row .act-col { margin-top: 0; }
+.act-col .act-tx { text-align: center; }
+.act-col .act-s { margin-top: 4rpx; word-break: break-all; font-size: 18rpx; }
+
 .act-reset {
   text-align: center; margin-top: 28rpx;
   font-size: 23rpx; color: #a8967f; letter-spacing: 2rpx; padding: 10rpx 0;
