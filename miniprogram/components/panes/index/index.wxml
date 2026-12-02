@@ -1,9 +1,11 @@
 <view class="home">
-  <scroll-view scroll-y class="home-scroll" enhanced show-scrollbar="{{false}}" scroll-top="{{scrollTop}}" scroll-with-animation="{{animating}}" bindscroll="onScroll" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
-
-    <!-- 半屏轮播：图内左右滑换轮播；顶部不触发外层切页，下滑进入介绍 -->
-    <view class="hero {{animating ? 'snapping' : ''}}" style="--p:{{heroP}}; {{heroHeight ? 'height:' + heroHeight + 'px;' : ''}}">
-      <view class="hero-card">
+  <!-- 固定顶部横幅轮播：上滑时在原位连续收缩成小预览条，不弹到别处 -->
+  <view
+    class="hero {{animating ? 'snapping' : ''}} {{collapsed ? 'is-mini' : ''}}"
+    style="--p:{{heroP}}; {{heroBoxH ? 'height:' + heroBoxH + 'px;' : ''}}"
+    bindtap="expandHero"
+  >
+    <view class="hero-card">
       <swiper
         class="hero-swiper"
         circular
@@ -27,7 +29,7 @@
         <text class="en-top">{{profile.brandLine || 'WENZI · WEDDING PHOTOGRAPHY'}}</text>
       </view>
 
-      <!-- 主视觉 -->
+      <!-- 主视觉（全屏态） -->
       <view class="hero-inner">
         <view class="brand-cn serif">{{profile.brand || '文子婚礼摄影'}}</view>
         <view class="brand-en-sub">{{profile.brand_en || 'WENZI WEDDING'}}</view>
@@ -39,6 +41,12 @@
           <text class="dot">·</text>
           <text>单人跟拍</text>
         </view>
+      </view>
+
+      <!-- 收起态小预览标题（收缩时淡入） -->
+      <view class="mini-title">
+        <view class="mini-cn serif">{{profile.brand || '文子婚礼摄影'}}</view>
+        <view class="mini-en">{{profile.brand_en || 'WENZI WEDDING'}}</view>
       </view>
 
       <!-- 左侧轮播引导 -->
@@ -58,10 +66,22 @@
           <view class="dchev dchev-2"></view>
         </view>
       </view>
-      </view>
     </view>
+  </view>
 
-    <!-- 下半屏：个人介绍 / 服务 / 流程 / 设备（背景图 + 恒定淡化遮罩） -->
+  <!-- 介绍区：紧随横幅下方滚动 -->
+  <scroll-view
+    scroll-y
+    class="home-scroll"
+    enhanced
+    show-scrollbar="{{false}}"
+    scroll-top="{{scrollTop}}"
+    scroll-with-animation="{{animating}}"
+    bindscroll="onScroll"
+    bindtouchstart="onTouchStart"
+    bindtouchend="onTouchEnd"
+    style="{{heroBoxH ? 'padding-top:' + heroBoxH + 'px;' : ''}}"
+  >
     <view class="home-body {{collapsed ? 'mini' : ''}}">
       <image class="body-bg" src="{{bodyBg}}" mode="aspectFill" />
       <view class="body-mask"></view>
@@ -96,17 +116,6 @@
       </view>
     </view>
   </scroll-view>
-
-  <!-- 收起态顶部小预览条：大图缩成的缩略，点按还原 -->
-  <view class="mini-preview {{collapsed ? 'show' : ''}}" bindtap="expandHero">
-    <image class="mini-img" src="{{slides[current] || slides[0]}}" mode="aspectFill" />
-    <view class="mini-mask"></view>
-    <view class="mini-tx">
-      <view class="mini-cn serif">{{profile.brand || '文子婚礼摄影'}}</view>
-      <view class="mini-en">{{profile.brand_en || 'WENZI WEDDING'}}</view>
-    </view>
-    <view class="mini-chev"></view>
-  </view>
 
   <!-- 右侧常驻引导：切到作品页（固定右中，同作品页滑动样式） -->
   <view class="swipe-hint {{collapsed ? 'show' : ''}}" bindtap="goWorks">
