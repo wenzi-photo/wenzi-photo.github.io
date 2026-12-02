@@ -81,6 +81,9 @@
     scroll-top="{{scrollTop}}"
     scroll-with-animation="{{animating}}"
     bindscroll="onScroll"
+    bindtouchstart="onBodyStart"
+    bindtouchmove="onBodyMove"
+    bindtouchend="onBodyEnd"
     style="{{heroBoxH ? 'padding-top:' + heroBoxH + 'px;' : ''}}"
   >
     <view class="home-body {{collapsed ? 'mini' : ''}}">

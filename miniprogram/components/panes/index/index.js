@@ -154,6 +154,35 @@ Component({
       if (this.data.collapsed) this.reportLock(false);
     },
 
+    // —— 介绍区顶部下拉：收起态在内容顶部继续下拉，把横幅拉回全屏 ——
+    onBodyStart(e) {
+      if (!this.data.collapsed) return;
+      const t = (e.touches && e.touches[0]) || {};
+      this._bodyStartY = t.clientY || 0;
+      this._bodyTop = (this._lastTop || 0) <= 0;
+      this._bodyDragging = true;
+    },
+
+    onBodyMove(e) {
+      if (!this.data.collapsed || !this._bodyDragging || !this._bodyTop || this._snapping) return;
+      const t = (e.touches && e.touches[0]) || {};
+      const Y = t.clientY || this._bodyStartY;
+      const range = Math.max(1, this.data.heroHeight - this.data.miniH);
+      const dy = Y - this._bodyStartY; // 下拉为正
+      const p = Math.min(1, Math.max(0, 1 - dy / range));
+      this._applyP(p);
+    },
+
+    onBodyEnd() {
+      if (!this.data.collapsed || !this._bodyDragging) return;
+      this._bodyDragging = false;
+      const p = this._p || 0;
+      this._snapping = true;
+      this.setData({ animating: true });
+      if (p < 0.5) this._expand(); else this._collapse();
+      setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 300);
+    },
+
     reportLock(locked) {
       if (this._locked === locked) return;
       this._locked = locked;
