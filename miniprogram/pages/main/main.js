@@ -12,8 +12,8 @@ Page({
     current: 0,
     // 首页顶部轮播区锁定外层横滑；滚到介绍区后由组件上报解锁
     swipeLocked: true,
-    // 底部导航栏仅在「我的」页展示，其余页隐藏
-    tabBarVisible: false
+    // 底部导航栏：所有页常驻显示
+    tabBarVisible: true
   },
 
   onLoad(query) {
@@ -34,12 +34,11 @@ Page({
     }
   },
 
-  // 仅「我的」(index 3) 显示底部导航，首页/作品/预约隐藏
+  // 底部导航栏常驻显示，高亮随当前页切换
   syncTabBarVisible() {
-    const visible = this.data.current === 3;
-    this.setData({ tabBarVisible: visible });
+    this.setData({ tabBarVisible: true });
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
-      this.getTabBar().setData({ visible });
+      this.getTabBar().setData({ visible: true });
     }
   },
 

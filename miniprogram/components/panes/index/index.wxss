@@ -193,7 +193,7 @@
   50%      { transform: translateX(7rpx);  opacity: 1; }
 }
 
-.home-safe { height: calc(40rpx + env(safe-area-inset-bottom)); }
+.home-safe { height: calc(130rpx + env(safe-area-inset-bottom)); }
 
 
 /* 吸附收起/展开时，主视觉与箭头平滑弹出弹入（拖动跟手时不启用过渡） */

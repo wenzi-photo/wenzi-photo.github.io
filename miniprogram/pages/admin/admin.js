@@ -447,17 +447,21 @@ Page({
     });
   },
 
-  // ===== 作品长按拖拽排序 =====
+  // ===== 作品长按拖拽排序（单列相邻交换，按卡片中点判定，避免固定行高在作品多时错位） =====
   _measureWorkCards() {
     this.createSelectorQuery().selectAll('.wcard').boundingClientRect((rects) => {
-      this._rects = (rects || []).map((r) => ({ top: r.top, height: r.height }));
+      this._rects = (rects || []).map((r) => ({
+        top: r.top,
+        height: r.height,
+        center: r.top + r.height / 2
+      }));
     }).exec();
   },
 
   onWorkTouchStart(e) {
     const idx = Number(e.currentTarget.dataset.i);
     const t = e.touches[0];
-    this._touch = { idx, y: t.clientY, active: false, moved: false };
+    this._touch = { idx, cur: idx, y: t.clientY, active: false, moved: false };
     if (this._longTimer) clearTimeout(this._longTimer);
     this._longTimer = setTimeout(() => {
       if (!this._touch) return;
@@ -471,33 +475,42 @@ Page({
   onWorkTouchMove(e) {
     if (!this._touch || !this._touch.active) return;
     const t = e.touches[0];
-    const dy = t.clientY - this._touch.y;
+    const touch = this._touch;
+    const dy = t.clientY - touch.y;
     const list = (this.data.site.works || []).slice();
-    const idx = this.data.dragIndex;
-    const rect = this._rects && this._rects[idx];
-    if (!rect || list.length < 2) {
+    const cur = touch.cur;
+    if (!this._rects || this._rects.length < 2 || list.length < 2) {
       this.setData({ dragDy: dy });
       return;
     }
-    const win = wx.getSystemInfoSync();
-    const gapPx = (18 / 750) * win.windowWidth;
-    const rowH = rect.height + gapPx;
-    const curCenter = rect.top + rect.height / 2 + dy;
-    let target = Math.round((curCenter - rect.height / 2) / rowH);
-    target = Math.max(0, Math.min(list.length - 1, target));
+    const rects = this._rects;
+    const self = rects[cur];
+    if (!self) { this.setData({ dragDy: dy }); return; }
 
-    if (target !== idx) {
-      const [item] = list.splice(idx, 1);
-      list.splice(target, 0, item);
-      // 同步移动缓存的卡片矩形，保持与新顺序对应
-      if (this._rects) {
-        const [rc] = this._rects.splice(idx, 1);
-        this._rects.splice(target, 0, rc);
-      }
-      this._touch.moved = true;
-      this.setData({ 'site.works': list, dragIndex: target });
+    // 被拖卡片跟随手指后的视觉中心；只与上/下相邻卡片比较中点，越过才交换一位
+    const center = self.center + dy;
+    let target = -1;
+    if (dy > 0 && cur + 1 < list.length) {
+      const next = rects[cur + 1];
+      if (next && center > next.center) target = cur + 1;
+    } else if (dy < 0 && cur - 1 >= 0) {
+      const prev = rects[cur - 1];
+      if (prev && center < prev.center) target = cur - 1;
     }
-    this.setData({ dragDy: dy });
+
+    if (target >= 0) {
+      const [item] = list.splice(cur, 1);
+      list.splice(target, 0, item);
+      const [rc] = rects.splice(cur, 1);
+      rects.splice(target, 0, rc);
+      touch.cur = target;
+      touch.moved = true;
+      // 换位后重置跟随基准，偏移归零，避免连续拖动时累积跳动
+      touch.y = t.clientY;
+      this.setData({ 'site.works': list, dragIndex: target, dragDy: 0 });
+    } else {
+      this.setData({ dragDy: dy });
+    }
   },
 
   onWorkTouchEnd() {
@@ -508,6 +521,7 @@ Page({
     // 未进入拖拽态视为轻点：进入编辑
     if (!touch.active && touch.idx != null) this.openEditor(touch.idx);
     this._touch = null;
+    this._rects = null;
   },
 
   openEditor(i) {

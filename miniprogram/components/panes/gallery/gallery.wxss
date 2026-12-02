@@ -1,5 +1,5 @@
 /* components/panes/gallery */
-.page { height: 100%; background: #f7f2ea; padding-bottom: 40rpx; }
+.page { height: 100%; background: #f7f2ea; padding-bottom: 130rpx; }
 
 .head { padding: 80rpx 40rpx 30rpx; }
 .head .sub { margin-top: 18rpx; }
@@ -86,7 +86,7 @@
   50%      { transform: translateX(7rpx);  opacity: 1; }
 }
 
-.tail, .safe-b { height: calc(40rpx + env(safe-area-inset-bottom)); }
+.tail, .safe-b { height: env(safe-area-inset-bottom); }
 .ext-swiper {
   width: 188rpx; height: 150rpx; border-radius: 6rpx; flex-shrink: 0;
   overflow: hidden;
