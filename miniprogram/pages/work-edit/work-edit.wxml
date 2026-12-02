@@ -35,22 +35,30 @@
   <view class="group">
     <view class="group-hd">
       <view class="gh-t serif">照片</view>
-      <view class="gh-n">{{work.photos.length || 0}} 张</view>
+      <view class="gh-right">
+        <view class="gh-n">{{work.photos.length || 0}} 张</view>
+        <view class="edit-btn {{editingPhotos ? 'on' : ''}}" bindtap="onToggleEdit">{{editingPhotos ? '完成' : '管理'}}</view>
+      </view>
     </view>
-    <view class="hint top">点一张设为封面，长按删掉</view>
+    <view class="hint top">{{editingPhotos ? '点箭头调整顺序，点 × 删除；顺序就是作品页展示顺序。' : '点一张设为封面，长按删掉；想拖动排序就进「管理」。'}}</view>
 
     <view class="grid">
       <view
-        class="gcell"
+        class="gcell {{editingPhotos ? 'editing' : ''}}"
         wx:for="{{work.photos}}"
         wx:key="*this"
         data-url="{{item}}"
         data-p="{{index}}"
-        bindtap="onPickPhoto"
-        bindlongpress="onDelPhoto"
+        bindtap="{{editingPhotos ? 'noop' : 'onPickPhoto'}}"
+        bindlongpress="{{editingPhotos ? 'noop' : 'onDelPhoto'}}"
       >
         <image class="gimg {{work.cover === item ? 'cov' : ''}}" src="{{item}}" mode="aspectFill" lazy-load />
         <view wx:if="{{work.cover === item}}" class="gflag">封面</view>
+        <view class="gops" wx:if="{{editingPhotos}}">
+          <view class="gop" data-p="{{index}}" data-dir="-1" catchtap="onMovePhoto">‹</view>
+          <view class="gop" data-p="{{index}}" data-dir="1" catchtap="onMovePhoto">›</view>
+          <view class="gop del" data-p="{{index}}" catchtap="onDelPhoto">×</view>
+        </view>
       </view>
 
       <view class="gadd" bindtap="onAdd">

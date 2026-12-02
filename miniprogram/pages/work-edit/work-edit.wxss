@@ -55,7 +55,7 @@ page { background: #f7f2ea; }
 /* 照片墙 */
 .grid { display: flex; flex-wrap: wrap; }
 .gcell {
-  position: relative; width: 200rpx; height: 266rpx;
+  position: relative; width: calc((100% - 28rpx) / 3); height: 266rpx;
   margin: 0 14rpx 14rpx 0; border-radius: 6rpx; overflow: hidden;
   background: #ece1d2;
 }
@@ -68,12 +68,31 @@ page { background: #f7f2ea; }
   font-size: 17rpx; text-align: center; padding: 4rpx 0; letter-spacing: 2rpx;
 }
 .gadd {
-  width: 200rpx; height: 266rpx; border-radius: 6rpx;
+  width: calc((100% - 28rpx) / 3); height: 266rpx; margin-right: 0; border-radius: 6rpx;
   border: 1rpx dashed #d6c6b0;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .gplus { font-size: 44rpx; color: #c4b19a; line-height: 1; }
 .gadd-t { font-size: 19rpx; color: #a8967f; margin-top: 10rpx; letter-spacing: 1rpx; }
+
+/* 照片管理模式 */
+.gh-right { display: flex; align-items: center; gap: 18rpx; }
+.edit-btn {
+  font-size: 21rpx; color: #7a5a3f; border: 1rpx solid #d6c6b0;
+  padding: 8rpx 22rpx; border-radius: 30rpx; letter-spacing: 2rpx;
+}
+.edit-btn.on { background: #7a5a3f; color: #fffaf3; border-color: #7a5a3f; }
+.gcell.editing .gimg { opacity: .9; }
+.gops {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; justify-content: space-around; align-items: center;
+  background: rgba(61,50,41,.74); padding: 10rpx 0;
+}
+.gop {
+  width: 48rpx; height: 48rpx; line-height: 48rpx; text-align: center;
+  color: #fffaf3; font-size: 30rpx; border-radius: 50%; background: rgba(255,250,243,.18);
+}
+.gop.del { background: #a8664a; }
 
 /* 删除 */
 .delbar {

@@ -7,10 +7,28 @@ Page({
     cats: ['出阁', '喜宴', '婚礼', '婚纱', '纪实', '人像'],
     saving: false,
     uploading: false,
-    showCoverPicker: false
+    showCoverPicker: false,
+    editingPhotos: false
   },
 
   noop() {},
+
+  onToggleEdit() {
+    this.setData({ editingPhotos: !this.data.editingPhotos });
+  },
+
+  // 照片排序：dir -1 上一张 / +1 下一张
+  onMovePhoto(e) {
+    const p = Number(e.currentTarget.dataset.p);
+    const dir = Number(e.currentTarget.dataset.dir);
+    const photos = (this.data.work.photos || []).slice();
+    const q = p + dir;
+    if (q < 0 || q >= photos.length) return;
+    const tmp = photos[p];
+    photos[p] = photos[q];
+    photos[q] = tmp;
+    this.setData({ 'work.photos': photos });
+  },
 
   onLoad() {
     const ctx = wx.getStorageSync('edit_ctx') || {};
