@@ -111,7 +111,8 @@ Component({
       const Y = t.clientY || this._startY;
       const range = Math.max(1, this.data.heroHeight - this.data.miniH);
       const dy = this._startY - Y; // 上滑为正
-      const p = Math.min(1, Math.max(0, this._startP + dy / range));
+      const SENS = 1.12; // 跟手灵敏度：略放大手指位移，收缩更跟手
+      const p = Math.min(1, Math.max(0, this._startP + (dy / range) * SENS));
       this._applyP(p);
     },
 
