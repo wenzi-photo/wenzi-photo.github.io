@@ -22,7 +22,8 @@ Page({
   },
 
   _measurePhotoCells() {
-    this.createSelectorQuery().selectAll('.gcell').boundingClientRect((rects) => {
+    this.createSelectorQuery().selectAll('.photo-cell').boundingClientRect((rects) => {
+      if (!this._touch) return; // 拖拽已结束，丢弃迟到的测量结果
       this._rects = (rects || []).map((r) => ({
         left: r.left, top: r.top, right: r.right, bottom: r.bottom,
         centerX: r.left + r.width / 2, centerY: r.top + r.height / 2
@@ -45,8 +46,18 @@ Page({
   },
 
   onPhotoTouchMove(e) {
-    if (!this._touch || !this._touch.active) return;
+    if (!this._touch) return;
     const t = e.touches[0];
+    // 还没进入拖拽：位移偏大视为页面滚动，取消长按计时，避免误触发拖拽
+    if (!this._touch.active) {
+      const dx0 = t.clientX - this._touch.x;
+      const dy0 = t.clientY - this._touch.y;
+      if (Math.abs(dx0) > 10 || Math.abs(dy0) > 10) {
+        if (this._longTimer) { clearTimeout(this._longTimer); this._longTimer = null; }
+        this._touch.moved = true;
+      }
+      return;
+    }
     const touch = this._touch;
     const dx = t.clientX - touch.x;
     const dy = t.clientY - touch.y;
@@ -66,13 +77,13 @@ Page({
     if (target >= 0 && target !== cur) {
       const [item] = photos.splice(cur, 1);
       photos.splice(target, 0, item);
-      const [rc] = this._rects.splice(cur, 1);
-      this._rects.splice(target, 0, rc);
       touch.cur = target;
       touch.moved = true;
       touch.x = t.clientX;
       touch.y = t.clientY;
       this.setData({ 'work.photos': photos, dragIndex: target, dragX: 0, dragY: 0 });
+      // 换位后格子位置已重排，下一帧重测矩形，避免后续命中按旧坐标错位
+      wx.nextTick(() => this._measurePhotoCells());
     } else {
       this.setData({ dragX: dx, dragY: dy });
     }
@@ -81,7 +92,7 @@ Page({
   onPhotoTouchEnd() {
     if (this._longTimer) { clearTimeout(this._longTimer); this._longTimer = null; }
     const touch = this._touch || {};
-    this._moved = !!touch.active;
+    this._moved = !!touch.active || !!touch.moved;
     this.setData({ dragIndex: -1, dragging: false, dragX: 0, dragY: 0 });
     this._touch = null;
     this._rects = null;

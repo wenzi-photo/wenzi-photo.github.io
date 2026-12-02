@@ -446,6 +446,7 @@ Page({
   // ===== 作品长按拖拽排序（单列相邻交换，按卡片中点判定，避免固定行高在作品多时错位） =====
   _measureWorkCards() {
     this.createSelectorQuery().selectAll('.wcard').boundingClientRect((rects) => {
+      if (!this._touch) return; // 拖拽已结束，丢弃迟到的测量结果
       this._rects = (rects || []).map((r) => ({
         top: r.top,
         height: r.height,
@@ -469,8 +470,17 @@ Page({
   },
 
   onWorkTouchMove(e) {
-    if (!this._touch || !this._touch.active) return;
+    if (!this._touch) return;
     const t = e.touches[0];
+    // 还没进入拖拽：位移偏大视为页面滚动，取消长按计时，避免误触发拖拽
+    if (!this._touch.active) {
+      const dy0 = t.clientY - this._touch.y;
+      if (Math.abs(dy0) > 10) {
+        if (this._longTimer) { clearTimeout(this._longTimer); this._longTimer = null; }
+        this._touch.moved = true;
+      }
+      return;
+    }
     const touch = this._touch;
     const dy = t.clientY - touch.y;
     const list = (this.data.site.works || []).slice();
@@ -497,13 +507,13 @@ Page({
     if (target >= 0) {
       const [item] = list.splice(cur, 1);
       list.splice(target, 0, item);
-      const [rc] = rects.splice(cur, 1);
-      rects.splice(target, 0, rc);
       touch.cur = target;
       touch.moved = true;
       // 换位后重置跟随基准，偏移归零，避免连续拖动时累积跳动
       touch.y = t.clientY;
       this.setData({ 'site.works': list, dragIndex: target, dragDy: 0 });
+      // 换位后卡片位置已重排，下一帧重测矩形，避免后续判定按旧坐标错位
+      wx.nextTick(() => this._measureWorkCards());
     } else {
       this.setData({ dragDy: dy });
     }
@@ -514,8 +524,8 @@ Page({
     const touch = this._touch || {};
     this.setData({ dragIndex: -1, dragging: false, dragDy: 0 });
     if (touch.moved) this._markDirty();
-    // 未进入拖拽态视为轻点：进入编辑
-    if (!touch.active && touch.idx != null) this.openEditor(touch.idx);
+    // 未进入拖拽且没有滑动才视为轻点：进入编辑
+    if (!touch.active && !touch.moved && touch.idx != null) this.openEditor(touch.idx);
     this._touch = null;
     this._rects = null;
   },
@@ -539,26 +549,6 @@ Page({
     });
     this.setData({ 'site.works': list });
     this.openEditor(list.length - 1);
-  },
-
-  onDelWork(e) {
-    const i = Number(e.currentTarget.dataset.i);
-    const list = (this.data.site.works || []).slice();
-    if (list.length <= 1) {
-      wx.showToast({ title: '至少留一场作品', icon: 'none' });
-      return;
-    }
-    wx.showModal({
-      title: '删掉这一场？',
-      content: '客户作品集里就没有这一场了，云上的图不动。',
-      confirmColor: '#a8664a',
-      success: (r) => {
-        if (!r.confirm) return;
-        list.splice(i, 1);
-        this.setData({ 'site.works': list });
-        this._markDirty();
-      }
-    });
   },
 
   async onSave() {

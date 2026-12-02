@@ -49,11 +49,6 @@ page { background: #f7f2ea; }
   padding: 2rpx 12rpx; border-radius: 4rpx; letter-spacing: 1rpx;
 }
 .wc-arrow { font-size: 30rpx; color: #cbb9a2; flex: none; padding-right: 4rpx; }
-.wc-del {
-  position: absolute; top: 10rpx; right: 12rpx;
-  width: 36rpx; height: 36rpx; line-height: 36rpx; text-align: center;
-  font-size: 24rpx; color: #a8664a; border-radius: 50%; background: #fbeee9;
-}
 
 /* 拖拽中的卡片：悬浮跟随，其余卡片让位 */
 .wcard.dragging {

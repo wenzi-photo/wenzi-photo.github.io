@@ -44,13 +44,13 @@
 
     <view class="grid">
       <view
-        class="gcell {{dragIndex===index ? 'dragging' : ''}} {{editingPhotos ? 'editing' : ''}}"
+        class="gcell photo-cell {{dragIndex===index ? 'dragging' : ''}} {{editingPhotos ? 'editing' : ''}}"
         wx:for="{{work.photos}}"
         wx:key="*this"
         data-url="{{item}}"
         data-p="{{index}}"
         bindtouchstart="onPhotoTouchStart"
-        bindtouchmove="onPhotoTouchMove"
+        catchtouchmove="onPhotoTouchMove"
         bindtouchend="onPhotoTouchEnd"
         bindtouchcancel="onPhotoTouchEnd"
         bindtap="onPickPhoto"
