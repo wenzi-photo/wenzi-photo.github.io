@@ -233,11 +233,20 @@
 .home-body.mini .block:nth-child(3) { transition-delay: .12s; }
 .home-body.mini .block:nth-child(4) { transition-delay: .18s; }
 
-/* 吸附收起/展开时，主视觉与箭头平滑弹出弹入（拖动跟手时不启用过渡） */
-.snapping .hero-inner,
-.snapping .hero-top,
-.snapping .side-hint,
-.snapping .down-hint,
-.snapping .hero {
-  transition: opacity .28s ease, transform .28s ease, padding .28s ease;
+/* 吸附收起/展开时：横幅高度、介绍区避让高度平滑过渡；拖动跟手时不启用过渡 */
+.hero.snapping {
+  transition: height .3s cubic-bezier(.22,.61,.36,1),
+              padding .3s ease,
+              opacity .28s ease,
+              transform .28s ease;
+}
+.home-scroll.snapping {
+  transition: padding-top .3s cubic-bezier(.22,.61,.36,1);
+}
+.hero.snapping .hero-inner,
+.hero.snapping .hero-top,
+.hero.snapping .side-hint,
+.hero.snapping .down-hint,
+.hero.snapping .mini-title {
+  transition: opacity .28s ease, transform .28s ease;
 }

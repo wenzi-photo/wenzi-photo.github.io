@@ -96,7 +96,9 @@ Component({
 
     // —— 横幅层手势：首屏触摸落在固定横幅上，跟随手指原位收缩 ——
     onHeroStart(e) {
+      this._snapping = false;
       this._dragging = true;
+      this.setData({ animating: false });
       const t = (e.touches && e.touches[0]) || {};
       this._startY = t.clientY || 0;
       this._startP = this._p || 0;
@@ -113,24 +115,33 @@ Component({
       this._applyP(p);
     },
 
+    // 先挂过渡类，下一帧再切目标高度，保证收/展走平滑动画而不是瞬跳
+    _toggle(fn) {
+      this._snapping = true;
+      this.setData({ animating: true });
+      wx.nextTick(() => {
+        fn();
+        setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 320);
+      });
+    },
+
     onHeroEnd() {
       this._dragging = false;
       if (this._snapping || !this.data.heroHeight) return;
       const p = this._p || 0;
       const dt = Date.now() - (this._startTime || Date.now());
       const v = dt > 0 ? p / (dt / 1000) : 0; // 粗略上滑速度 1/s
-      this._snapping = true;
-      this.setData({ animating: true });
 
-      if (this.data.collapsed) {
-        // 已在介绍态：下拉过半则还原，否则保持收起
-        if (p < 0.5) this._expand(); else this._collapse();
-      } else if (p > 0.4 || v > 0.3) {
-        this._collapse();
-      } else {
-        this._expand();
-      }
-      setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 300);
+      this._toggle(() => {
+        if (this.data.collapsed) {
+          // 已在介绍态：下拉过半则还原，否则保持收起
+          if (p < 0.5) this._expand(); else this._collapse();
+        } else if (p > 0.4 || v > 0.3) {
+          this._collapse();
+        } else {
+          this._expand();
+        }
+      });
     },
 
     _collapse() {
@@ -172,14 +183,14 @@ Component({
       this._bodyDy = Y - this._bodyStartY; // 下拉为正
       if (this._bodyDy > 110) {
         this._bodyDragging = false;
-        this._expand();
+        this._toggle(() => this._expand());
       }
     },
 
     onBodyEnd() {
       if (!this.data.collapsed || !this._bodyDragging) return;
       this._bodyDragging = false;
-      if (this._bodyTop && (this._bodyDy || 0) > 80) this._expand();
+      if (this._bodyTop && (this._bodyDy || 0) > 80) this._toggle(() => this._expand());
     },
 
     reportLock(locked) {
@@ -199,10 +210,7 @@ Component({
     // 点按收起后的小预览横幅：还原成全屏大图
     expandHero() {
       if (this._snapping || !this.data.collapsed) return;
-      this._snapping = true;
-      this.setData({ animating: true });
-      this._expand();
-      setTimeout(() => { this._snapping = false; this.setData({ animating: false }); }, 300);
+      this._toggle(() => this._expand());
     },
 
     goWorks() { this.switchPane(1); },
