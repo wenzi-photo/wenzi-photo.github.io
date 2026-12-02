@@ -3,7 +3,6 @@
 .safe-b { height: env(safe-area-inset-bottom); }
 
 .head { padding: 32rpx 40rpx 16rpx; }
-.head .h1 { font-size: 40rpx; }
 .head .sub { margin-top: 10rpx; line-height: 1.7; }
 
 /* 双联系入口（微信绿） */

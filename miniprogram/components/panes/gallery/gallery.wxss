@@ -1,15 +1,15 @@
 /* components/panes/gallery */
-.page { height: 100%; background: #f7f2ea; padding-bottom: 130rpx; }
+.page { height: 100%; background: #f7f2ea; padding-bottom: 88rpx; }
 
-.head { padding: 80rpx 40rpx 30rpx; }
-.head .sub { margin-top: 18rpx; }
+.head { padding: 32rpx 40rpx 16rpx; }
+.head .sub { margin-top: 10rpx; line-height: 1.7; }
 
-.cats { width: 100%; margin-bottom: 12rpx; }
-.cat-row { display: flex; padding: 20rpx 40rpx 26rpx; }
+.cats { width: 100%; margin-bottom: 8rpx; }
+.cat-row { display: flex; padding: 12rpx 40rpx 16rpx; }
 .cat {
   flex-shrink: 0;
-  margin-right: 18rpx;
-  padding: 12rpx 30rpx;
+  margin-right: 16rpx;
+  padding: 10rpx 24rpx;
   font-size: 24rpx;
   color: #7d6a58;
   border: 1rpx solid #e4d9ca;
@@ -20,20 +20,20 @@
 .cat.on { background: #7a5a3f; border-color: #7a5a3f; color: #f7f2ea; }
 
 .preview-tip {
-  padding: 6rpx 40rpx 20rpx;
+  padding: 4rpx 40rpx 14rpx;
   font-size: 21rpx; color: #b3a493; letter-spacing: 1rpx; line-height: 1.7;
 }
 .grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 16rpx;
-  padding: 10rpx 40rpx 0;
+  gap: 14rpx;
+  padding: 6rpx 40rpx 0;
 }
 .box { position: relative; overflow: hidden; border-radius: 4rpx; background: #ece1d2; }
-.cover { width: 100%; height: 360rpx; display: block; }
+.cover { width: 100%; height: 320rpx; display: block; }
 .cap {
   position: absolute; left: 0; right: 0; bottom: 0;
-  padding: 70rpx 18rpx 18rpx;
+  padding: 56rpx 16rpx 16rpx;
   background: linear-gradient(to top, rgba(20,16,12,.55), rgba(20,16,12,0));
 }
 .cap .t { font-size: 26rpx; color: #fff; letter-spacing: 2rpx; line-height: 1.4; }
@@ -46,18 +46,18 @@
 
 /* 外部作品集引导入口 */
 .ext {
-  display: flex; align-items: center; gap: 24rpx;
-  margin: 36rpx 40rpx 0; padding: 22rpx;
+  display: flex; align-items: center; gap: 20rpx;
+  margin: 20rpx 40rpx 0; padding: 18rpx;
   background: #fffaf3; border: 1rpx solid #e4d9ca; border-radius: 10rpx;
 }
-.ext-img { width: 188rpx; height: 150rpx; border-radius: 6rpx; flex-shrink: 0; }
+.ext-img { width: 160rpx; height: 126rpx; border-radius: 6rpx; flex-shrink: 0; }
 .ext-body { flex: 1; min-width: 0; }
-.ext-kicker { font-size: 18rpx; color: #a8967f; margin-bottom: 8rpx; }
+.ext-kicker { font-size: 18rpx; color: #a8967f; margin-bottom: 6rpx; }
 .ext-title { font-size: 30rpx; color: #2c2622; letter-spacing: 2rpx; }
-.ext-sub { font-size: 23rpx; color: #7d6a58; line-height: 1.6; margin-top: 8rpx; }
+.ext-sub { font-size: 23rpx; color: #7d6a58; line-height: 1.6; margin-top: 6rpx; }
 .ext-arrow { flex-shrink: 0; width: 34rpx; height: 34rpx; padding: 0 10rpx; }
 .pricing-thumb {
-  width: 188rpx; height: 150rpx; border-radius: 6rpx; flex-shrink: 0;
+  width: 160rpx; height: 126rpx; border-radius: 6rpx; flex-shrink: 0;
   background: #7a5a3f; display: flex; align-items: center; justify-content: center;
 }
 .pricing-thumb-t { font-size: 56rpx; color: #f7f2ea; }
@@ -88,7 +88,7 @@
 
 .tail, .safe-b { height: env(safe-area-inset-bottom); }
 .ext-swiper {
-  width: 188rpx; height: 150rpx; border-radius: 6rpx; flex-shrink: 0;
+  width: 160rpx; height: 126rpx; border-radius: 6rpx; flex-shrink: 0;
   overflow: hidden;
 }
 .ext-swiper .ext-img { width: 100%; height: 100%; border-radius: 6rpx; }
