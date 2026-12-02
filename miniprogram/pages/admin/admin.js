@@ -541,6 +541,26 @@ Page({
     this.openEditor(list.length - 1);
   },
 
+  onDelWork(e) {
+    const i = Number(e.currentTarget.dataset.i);
+    const list = (this.data.site.works || []).slice();
+    if (list.length <= 1) {
+      wx.showToast({ title: '至少留一场作品', icon: 'none' });
+      return;
+    }
+    wx.showModal({
+      title: '删掉这一场？',
+      content: '客户作品集里就没有这一场了，云上的图不动。',
+      confirmColor: '#a8664a',
+      success: (r) => {
+        if (!r.confirm) return;
+        list.splice(i, 1);
+        this.setData({ 'site.works': list });
+        this._markDirty();
+      }
+    });
+  },
+
   async onSave() {
     if (this.data.saving) return;
     if (!this.data.dirty) {

@@ -27,6 +27,9 @@
           <view class="wc-cat">{{item.cat || '婚礼'}}</view>
         </view>
         <view class="wc-arrow">›</view>
+        <view class="wc-del" data-i="{{index}}"
+          catchtouchstart="noop" catchtouchmove="noop" catchtouchend="noop"
+          catchtap="onDelWork">×</view>
       </view>
     </view>
 

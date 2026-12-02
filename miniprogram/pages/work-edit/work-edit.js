@@ -8,7 +8,11 @@ Page({
     saving: false,
     uploading: false,
     showCoverPicker: false,
-    editingPhotos: false
+    editingPhotos: false,
+    dragIndex: -1,
+    dragging: false,
+    dragX: 0,
+    dragY: 0
   },
 
   noop() {},
@@ -17,17 +21,70 @@ Page({
     this.setData({ editingPhotos: !this.data.editingPhotos });
   },
 
-  // 照片排序：dir -1 上一张 / +1 下一张
-  onMovePhoto(e) {
+  _measurePhotoCells() {
+    this.createSelectorQuery().selectAll('.gcell').boundingClientRect((rects) => {
+      this._rects = (rects || []).map((r) => ({
+        left: r.left, top: r.top, right: r.right, bottom: r.bottom,
+        centerX: r.left + r.width / 2, centerY: r.top + r.height / 2
+      }));
+    }).exec();
+  },
+
+  onPhotoTouchStart(e) {
     const p = Number(e.currentTarget.dataset.p);
-    const dir = Number(e.currentTarget.dataset.dir);
+    const t = e.touches[0];
+    this._touch = { idx: p, cur: p, x: t.clientX, y: t.clientY, active: false, moved: false };
+    if (this._longTimer) clearTimeout(this._longTimer);
+    this._longTimer = setTimeout(() => {
+      if (!this._touch) return;
+      this._touch.active = true;
+      this.setData({ dragIndex: p, dragging: true, dragX: 0, dragY: 0 });
+      this._measurePhotoCells();
+      if (wx.vibrateShort) wx.vibrateShort({ type: 'light' });
+    }, 450);
+  },
+
+  onPhotoTouchMove(e) {
+    if (!this._touch || !this._touch.active) return;
+    const t = e.touches[0];
+    const touch = this._touch;
+    const dx = t.clientX - touch.x;
+    const dy = t.clientY - touch.y;
     const photos = (this.data.work.photos || []).slice();
-    const q = p + dir;
-    if (q < 0 || q >= photos.length) return;
-    const tmp = photos[p];
-    photos[p] = photos[q];
-    photos[q] = tmp;
-    this.setData({ 'work.photos': photos });
+    const cur = touch.cur;
+
+    let target = -1;
+    if (this._rects && this._rects.length > 1) {
+      for (let i = 0; i < this._rects.length; i++) {
+        const r = this._rects[i];
+        if (t.clientX >= r.left && t.clientX <= r.right && t.clientY >= r.top && t.clientY <= r.bottom) {
+          target = i; break;
+        }
+      }
+    }
+
+    if (target >= 0 && target !== cur) {
+      const [item] = photos.splice(cur, 1);
+      photos.splice(target, 0, item);
+      const [rc] = this._rects.splice(cur, 1);
+      this._rects.splice(target, 0, rc);
+      touch.cur = target;
+      touch.moved = true;
+      touch.x = t.clientX;
+      touch.y = t.clientY;
+      this.setData({ 'work.photos': photos, dragIndex: target, dragX: 0, dragY: 0 });
+    } else {
+      this.setData({ dragX: dx, dragY: dy });
+    }
+  },
+
+  onPhotoTouchEnd() {
+    if (this._longTimer) { clearTimeout(this._longTimer); this._longTimer = null; }
+    const touch = this._touch || {};
+    this._moved = !!touch.moved;
+    this.setData({ dragIndex: -1, dragging: false, dragX: 0, dragY: 0 });
+    this._touch = null;
+    this._rects = null;
   },
 
   onLoad() {
@@ -89,6 +146,7 @@ Page({
   },
 
   onPickPhoto(e) {
+    if (this._moved) { this._moved = false; return; }
     const u = e.currentTarget.dataset.url;
     if (u) this.setCover(u);
   },
